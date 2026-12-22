@@ -6,6 +6,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.4] - 2026-12-22
+
+Patch release: the player now finds working servers for you and pauses when
+the app loses focus.
+
+### Added
+- **Automatic server pre-testing.** Before playback starts, every resolved
+  server link is probed concurrently for a short bounded window and the app
+  automatically starts a confirmed-working server. Preferred providers are
+  kept when they work; otherwise the first working server is chosen. Embed
+  and landing links are resolved first and the resolved stream is tested.
+- **Working / Not working indicators.** The server picker probes links on
+  open, shows per-server **Working**, **Not working**, **Checking…** or
+  **Not tested** badges with short failure reasons (for example `HTTP 403`,
+  `Timed out`, `Web page, not a media stream`), sorts working servers first,
+  and adds a **Working only** filter and a **Recheck** button. TV focus
+  prefers a working server.
+
+### Fixed
+- **Video pauses when the app loses focus.** Playback pauses on Android and
+  Windows when the app is backgrounded, another window takes foreground, or
+  the screen is minimized, and stays paused when returning. Explicit
+  Background Playback and Android Picture-in-Picture still keep playing.
+  The startup watchdog no longer reports false errors while backgrounded.
+
+### Checks
+- Full suite: 1105 tests passed (19 skipped). `flutter analyze`, format
+  verification, theme/shape audits, and the plugin catalog validator pass.
+
+---
+
 ## [2.0.3] - 2026-12-22
 
 Patch release: a faster, clearer app on phones, tablets, desktops, and Android TV.

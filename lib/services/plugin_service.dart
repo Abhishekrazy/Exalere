@@ -26,7 +26,7 @@ class PluginService {
 
   /// Version of the in-app engine manifests. Bump alongside an app release so
   /// installed built-in add-ons are hydrated to the current manifest on launch.
-  static const String builtInEngineVersion = '2.0.3';
+  static const String builtInEngineVersion = '2.0.4';
   http.Client _client = http.Client();
 
   @visibleForTesting

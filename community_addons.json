@@ -84,7 +84,7 @@
       "TV",
       "Built-in"
     ],
-    "version": "2.0.3"
+    "version": "2.0.4"
   },
   {
     "id": "hdhub4u",
@@ -292,7 +292,7 @@
       "TV"
     ],
     "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/cinefreak.png",
-    "version": "2.0.3"
+    "version": "2.0.4"
   },
   {
     "id": "cinemaluxe",
@@ -307,7 +307,7 @@
       "Movies",
       "TV"
     ],
-    "version": "2.0.3"
+    "version": "2.0.4"
   },
   {
     "id": "eonmovies",
@@ -322,7 +322,7 @@
       "TV"
     ],
     "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/eonMovies.png",
-    "version": "2.0.3"
+    "version": "2.0.4"
   },
   {
     "id": "topmovies",
@@ -338,6 +338,6 @@
       "TV"
     ],
     "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/topmovies.png",
-    "version": "2.0.3"
+    "version": "2.0.4"
   }
 ]
