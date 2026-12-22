@@ -23,6 +23,10 @@ class PluginService {
   /// Marks that the first-launch defaults have been installed. Persisted
   /// separately from the plugin list so removing a seeded plugin is permanent.
   static const String _seedMarkerKey = 'exalere_plugins_seeded_v1';
+
+  /// Version of the in-app engine manifests. Bump alongside an app release so
+  /// installed built-in add-ons are hydrated to the current manifest on launch.
+  static const String builtInEngineVersion = '2.0.2';
   http.Client _client = http.Client();
 
   @visibleForTesting
@@ -50,6 +54,46 @@ class PluginService {
     return url;
   }
 
+  /// Compares two add-on versions numerically (`1.0.10` is newer than `1.0.2`).
+  ///
+  /// Manifests use simple dotted versions, sometimes with a leading `v`, a
+  /// pre-release suffix or build metadata. Missing segments count as zero, and a
+  /// non-numeric segment only contributes its leading digits, so a malformed
+  /// remote version can never make an add-on look permanently updatable.
+  static int compareVersions(String a, String b) {
+    List<int> parts(String raw) {
+      var value = raw.trim();
+      if (value.startsWith('v') || value.startsWith('V')) {
+        value = value.substring(1);
+      }
+      value = value.split('+').first.split('-').first;
+      return value
+          .split('.')
+          .map((part) {
+            final match = RegExp(r'^\d+').firstMatch(part.trim());
+            return match == null ? 0 : int.tryParse(match.group(0)!) ?? 0;
+          })
+          .toList(growable: false);
+    }
+
+    final left = parts(a);
+    final right = parts(b);
+    final length = left.length > right.length ? left.length : right.length;
+    for (var i = 0; i < length; i++) {
+      final l = i < left.length ? left[i] : 0;
+      final r = i < right.length ? right[i] : 0;
+      if (l != r) return l.compareTo(r);
+    }
+    return 0;
+  }
+
+  /// Whether [candidate] is a newer version than [installed].
+  static bool isNewerVersion(String candidate, String? installed) {
+    if (candidate.trim().isEmpty) return false;
+    if (installed == null || installed.trim().isEmpty) return true;
+    return compareVersions(candidate, installed) > 0;
+  }
+
   /// Manifests for engines that ship inside the app instead of being hosted
   /// remotely. Their catalog entries use a private scheme (e.g.
   /// `circleftp://engine`) so no network manifest fetch is possible or needed.
@@ -57,7 +101,7 @@ class PluginService {
     'moviebox': ExalerePluginManifest(
       id: 'moviebox',
       name: 'MovieBox',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/moviebox/icon.png',
       description:
           'Catalogue, search and play-info through the MovieBox visitor API. '
@@ -74,7 +118,7 @@ class PluginService {
     'tmdb': ExalerePluginManifest(
       id: 'tmdb',
       name: 'TMDB (The Movie Database)',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       description:
           'Metadata catalogue: trending, popular and genre discovery with '
           'ratings and artwork. Never resolves a stream.',
@@ -85,7 +129,7 @@ class PluginService {
     'circleftp': ExalerePluginManifest(
       id: 'circleftp',
       name: 'CircleFTP (BDIX)',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/circleftp/icon.png',
       description:
           'High-speed local streaming on the Bangladesh Internet Exchange.',
@@ -96,7 +140,7 @@ class PluginService {
     'moviesdrive': ExalerePluginManifest(
       id: 'moviesdrive',
       name: 'MoviesDrive',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon:
           'https://abhishekrazy.github.io/Exalere/plugins/moviesdrive/icon.png',
       description:
@@ -109,7 +153,7 @@ class PluginService {
     'uhdmovies': ExalerePluginManifest(
       id: 'uhdmovies',
       name: 'UHDMovies',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/uhdmovies/icon.png',
       description:
           'Native scraper for UHDMovies. Resolves HubCloud, PixelDrain and CDN '
@@ -121,7 +165,7 @@ class PluginService {
     'moviesmod': ExalerePluginManifest(
       id: 'moviesmod',
       name: 'MoviesMod',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/moviesmod/icon.png',
       description:
           'Native scraper for MoviesMod. Resolves HubCloud, PixelDrain and CDN '
@@ -133,7 +177,7 @@ class PluginService {
     'hdhub4u': ExalerePluginManifest(
       id: 'hdhub4u',
       name: 'HDHub4u',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/hdhub4u/icon.png',
       description:
           'Native scraper for HDHub4u. Resolves HubCloud, PixelDrain and CDN '
@@ -145,7 +189,7 @@ class PluginService {
     'movies4u': ExalerePluginManifest(
       id: 'movies4u',
       name: 'Movies4U',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/movies4u/icon.png',
       description:
           'Native scraper for Movies4U. Follows the release gateway page to its '
@@ -157,7 +201,7 @@ class PluginService {
     'rogmovies': ExalerePluginManifest(
       id: 'rogmovies',
       name: 'RogMovies',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/rogmovies/icon.png',
       description:
           'Native scraper for RogMovies. Reads its JSON search index, follows '
@@ -169,7 +213,7 @@ class PluginService {
     'zeefliz': ExalerePluginManifest(
       id: 'zeefliz',
       name: 'ZeeFliz',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/zeefliz/icon.png',
       description:
           'Native scraper for ZeeFliz (ported from Vega). Resolves HubCloud, FastDL and CDN sources; shortlink-gated links are skipped.',
@@ -180,7 +224,7 @@ class PluginService {
     'torrentio': ExalerePluginManifest(
       id: 'torrentio',
       name: 'Torrentio',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/torrentio/icon.png',
       description:
           'Public torrent index for movies and shows (Stremio add-on API). Returns magnet links played through the built-in torrent engine.',
@@ -191,7 +235,7 @@ class PluginService {
     'kisskh': ExalerePluginManifest(
       id: 'kisskh',
       name: 'KissKh',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/kisskh/icon.png',
       description:
           'Asian dramas and movies via the KissKh public API. The player key is derived in-app (AES-128-CBC), so streams resolve without a gate.',
@@ -202,7 +246,7 @@ class PluginService {
     'kickassanime': ExalerePluginManifest(
       id: 'kickassanime',
       name: 'KickAssAnime',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon:
           'https://abhishekrazy.github.io/Exalere/plugins/kickassanime/icon.png',
       description:
@@ -214,7 +258,7 @@ class PluginService {
     'animestream': ExalerePluginManifest(
       id: 'animestream',
       name: 'AnimeStream',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon:
           'https://abhishekrazy.github.io/Exalere/plugins/animestream/icon.png',
       description:
@@ -226,7 +270,7 @@ class PluginService {
     'animesalt': ExalerePluginManifest(
       id: 'animesalt',
       name: 'AnimeSalt',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/animesalt/icon.png',
       description:
           'Hindi-dubbed anime from AnimeSalt. Series and episode pages are scraped, and its Zypter player resolves to a signed HLS playlist.',
@@ -237,7 +281,7 @@ class PluginService {
     'animeworld': ExalerePluginManifest(
       id: 'animeworld',
       name: 'AnimeWorld',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon:
           'https://abhishekrazy.github.io/Exalere/plugins/animeworld/icon.png',
       description:
@@ -249,7 +293,7 @@ class PluginService {
     'animesub': ExalerePluginManifest(
       id: 'animesub',
       name: 'AnimeSub+',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/animesub/icon.png',
       description:
           'AnimeSub+ torrent add-on. Its Stremio manifest needs configuration, so the engine posts the instance config form once (P2P + every source) and resolves IMDb ids to magnets through the returned token.',
@@ -260,7 +304,7 @@ class PluginService {
     'castle': ExalerePluginManifest(
       id: 'castle',
       name: 'Castle TV',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/castle/icon.png',
       description:
           'Film and series catalogue from the Castle TV backend. Every response is AES-128-CBC; the engine derives the key from the API security key and resolves play URLs to HLS.',
@@ -271,7 +315,7 @@ class PluginService {
     'anikoto': ExalerePluginManifest(
       id: 'anikoto',
       name: 'Anikoto',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/anikoto/icon.png',
       description:
           'Anikoto anime: RC4-guarded episode lists, server hops and a MegaPlay AES-256-CBC payload that decrypts to the HLS master playlist.',
@@ -282,7 +326,7 @@ class PluginService {
     'autoembed': ExalerePluginManifest(
       id: 'autoembed',
       name: 'AutoEmbed',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/autoembed/icon.png',
       description:
           'Cinemeta catalogue with Movy playback: TMDb ids resolve to HLS playlists through a seed-derived keystream, so no browser is involved.',
@@ -293,7 +337,7 @@ class PluginService {
     'gokuhd': ExalerePluginManifest(
       id: 'gokuhd',
       name: 'GokuHD',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/gokuhd/icon.png',
       description:
           'Hindi-dubbed movies and series from GokuHD. Listing pages are scraped and each post resolves through its nexdrive mirrors to a playable CDN file.',
@@ -304,7 +348,7 @@ class PluginService {
     'vegamovies': ExalerePluginManifest(
       id: 'vegamovies',
       name: 'VegaMovies',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon:
           'https://abhishekrazy.github.io/Exalere/plugins/vegamovies/icon.png',
       description:
@@ -318,7 +362,7 @@ class PluginService {
     'fourkhdhub': ExalerePluginManifest(
       id: 'fourkhdhub',
       name: '4KHDHub',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon:
           'https://abhishekrazy.github.io/Exalere/plugins/fourkhdhub/icon.png',
       description:
@@ -330,7 +374,7 @@ class PluginService {
     'extraflix': ExalerePluginManifest(
       id: 'extraflix',
       name: 'ExtraFlix',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon: 'https://abhishekrazy.github.io/Exalere/plugins/extraflix/icon.png',
       description:
           'Hindi-dubbed movies and series from ExtraFlix. The listing is scraped from its blog archive and every post resolves through its LinkHub mirrors to a signed CDN file.',
@@ -341,7 +385,7 @@ class PluginService {
     'internetarchive': ExalerePluginManifest(
       id: 'internetarchive',
       name: 'Internet Archive',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon:
           'https://abhishekrazy.github.io/Exalere/plugins/internetarchive/icon.png',
       description:
@@ -353,7 +397,7 @@ class PluginService {
     'multimovies': ExalerePluginManifest(
       id: 'multimovies',
       name: 'MultiMovies',
-      version: '1.0.0',
+      version: builtInEngineVersion,
       icon:
           'https://abhishekrazy.github.io/Exalere/plugins/multimovies/icon.png',
       description:
@@ -419,6 +463,19 @@ class PluginService {
     return manifest;
   }
 
+  /// Latest manifest for an installed add-on.
+  ///
+  /// Built-in engines ship with the app, so their current manifest is already
+  /// in memory; remote add-ons are asked for their manifest again so a newly
+  /// published version can replace the cached one.
+  Future<ExalerePluginManifest> fetchLatestManifestFor(
+    ExalerePluginConfig config,
+  ) async {
+    final builtIn = builtInEngineFor(config.baseUrl);
+    if (builtIn != null) return builtIn;
+    return fetchManifest(config.baseUrl);
+  }
+
   /// Load all persisted plugins from [SharedPreferences] and register enabled ones
   /// into [ProviderRegistry].
   Future<List<ExalerePluginConfig>> loadInstalledPlugins() async {
@@ -444,6 +501,23 @@ class PluginService {
       // catalogue out of the box, then honour the user's list exactly. Seeding
       // is one-shot: an explicitly uninstalled TMDB must not come back.
       configs = await _seedDefaultPlugins(configs);
+
+      // Built-in engines are part of this build. Hydrate their stored manifest
+      // from the current build so an upgraded app uses the latest provider
+      // metadata and capabilities without requiring a reinstall.
+      var hydrated = false;
+      configs = configs.map((config) {
+        final builtIn = builtInEngineFor(config.baseUrl);
+        if (builtIn == null) return config;
+        final stored = config.manifest;
+        final sameManifest =
+            stored != null &&
+            json.encode(stored.toJson()) == json.encode(builtIn.toJson());
+        if (sameManifest) return config;
+        hydrated = true;
+        return config.copyWith(name: builtIn.name, manifest: builtIn);
+      }).toList();
+      if (hydrated) await _savePlugins(configs);
 
       // Sync ProviderRegistry to match exactly what is installed & enabled.
       // First, clear any previously registered providers so toggled/uninstalled
@@ -497,6 +571,33 @@ class PluginService {
       '[PluginService] Successfully installed Plugin: ${config.name} (${config.id})',
     );
     return config;
+  }
+
+  /// Refresh an installed add-on's manifest, keeping its enabled/default state.
+  ///
+  /// Returns the updated configuration, or null when no add-on with [id] is
+  /// installed. Throws when a remote manifest cannot be fetched so the caller
+  /// can tell the user which add-on failed.
+  Future<ExalerePluginConfig?> updatePlugin(String id) async {
+    final existing = await loadInstalledPlugins();
+    final index = existing.indexWhere((c) => c.id == id);
+    if (index == -1) return null;
+
+    final installed = existing[index];
+    final latest = await fetchLatestManifestFor(installed);
+    final updated = installed.copyWith(name: latest.name, manifest: latest);
+    existing[index] = updated;
+    await _savePlugins(existing);
+
+    if (updated.isEnabled) {
+      ProviderRegistry().registerProvider(createPlugin(updated));
+    } else {
+      ProviderRegistry().unregisterProvider(id);
+    }
+    debugPrint(
+      '[PluginService] Updated Plugin: ${updated.name} to v${latest.version}',
+    );
+    return updated;
   }
 
   /// Uninstall a Plugin by ID.
@@ -611,7 +712,11 @@ class PluginService {
     if (_cachedCatalog.isNotEmpty) {
       return _cachedCatalog;
     }
-    return _getDefaultCommunityCatalog();
+    // The default catalogue derives badges for every entry (which instantiates
+    // each engine). Cache that work instead of rebuilding it on every widget
+    // read before the remote catalogue has arrived.
+    _cachedCatalog = _getDefaultCommunityCatalog();
+    return _cachedCatalog;
   }
 
   /// Load cached catalog from local storage or fallback to defaults.
@@ -920,6 +1025,7 @@ class PluginService {
         author: 'Exalere Community',
         isFeatured: true,
         tags: ['4K HDR', 'UHD', 'Direct', 'Movies', 'TV'],
+        version: '1.0.1',
       ),
       CommunityPluginItem(
         id: 'org.exalere.dramachi',
@@ -933,6 +1039,7 @@ class PluginService {
         author: 'Exalere Community',
         isFeatured: true,
         tags: ['Asian Drama', 'K-Drama', 'Anime', 'Fast CDN', 'Subtitles'],
+        version: '1.0.1',
       ),
       CommunityPluginItem(
         id: 'org.exalere.vidsrc',
@@ -945,6 +1052,7 @@ class PluginService {
         author: 'Exalere Community',
         isFeatured: true,
         tags: ['Free', 'Multi-Mirror', 'Embed', 'Movies', 'TV', 'Catalog'],
+        version: '1.0.0',
       ),
       CommunityPluginItem(
         id: 'circleftp',
@@ -1098,7 +1206,22 @@ class PluginService {
       final reason = VerifiedProviders.unavailableReason(item.id);
       final verified = VerifiedProviders.isVerified(item.id);
       final searchless = !answersSearch(item);
-      if (reason == null && !verified && !searchless) return item;
+      final builtIn = builtInEngineFor(item.manifestUrl);
+      final version = item.version ?? builtIn?.version;
+      if (reason == null && !verified && !searchless) {
+        if (version == null || version == item.version) return item;
+        return CommunityPluginItem(
+          id: item.id,
+          name: item.name,
+          description: item.description,
+          manifestUrl: item.manifestUrl,
+          icon: item.icon,
+          author: item.author,
+          isFeatured: item.isFeatured,
+          tags: item.tags,
+          version: version,
+        );
+      }
 
       final tags = <String>[
         if (reason != null) 'Unavailable' else if (verified) 'Verified',
@@ -1121,6 +1244,7 @@ class PluginService {
         author: item.author,
         isFeatured: item.isFeatured,
         tags: tags,
+        version: version,
       );
     }
 

@@ -1,0 +1,287 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="referrer" content="origin">
+<title>Player</title>
+<link rel="stylesheet" href="/embed/iframe_player/assets/player.css?v=1796575580">
+</head>
+<body>
+<script src="https://vidsrc.sh/assets/adcheck.js?v=1795647930" data-layer="player" data-beacon="/embed/ad_beacon.php"></script><script data-ssr="1" data-cfasync="false" async type="text/javascript" src="//xn.eyewinkabuttal.cyou/r6b2a94e75e227/131608"></script><div id="player" class="jw">
+    <video id="video" playsinline webkit-playsinline x-webkit-airplay="allow" crossorigin="anonymous"></video>
+
+    <div id="poster" class="jw-poster"></div>
+    <div class="jw-gradient"></div>
+
+    <!-- #spinner is created ON DEMAND by player.js (setLoading) and REMOVED from
+         the DOM when idle — the animated SVG costs RAM/CPU, so it only exists
+         while something is actually buffering. src comes from CONFIG.spinnerSrc. -->
+
+    <div id="subs" class="jw-subs"><span id="subText" class="jw-sub-text"></span></div>
+
+    <!-- centre overlay: rewind · big-play · forward -->
+    <div class="jw-center">
+        <button id="rew" class="jw-center-seek" aria-label="Rewind 10s">
+            <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+        </button>
+        <button id="bigPlay" class="jw-bigplay" aria-label="Play">
+            <svg id="iBigPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="iBigPause" viewBox="0 0 24 24" class="hidden"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        </button>
+        <button id="fwd" class="jw-center-seek" aria-label="Forward 10s">
+            <svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z"/></svg>
+        </button>
+    </div>
+
+    <div id="error" class="jw-error" hidden><span id="errorText">This media is unavailable.</span></div>
+
+    <div id="title" class="jw-title"></div>
+
+    <div id="controls" class="jw-controls">
+        <div id="seek" class="jw-seek">
+            <div class="jw-rail">
+                <div id="buffered" class="jw-buffered"></div>
+                <div id="played" class="jw-played"></div>
+                <div id="knob" class="jw-knob"></div>
+            </div>
+            <div id="thumb" class="jw-thumb" hidden>
+                <div class="jw-thumb-box">
+                    <div id="thumbImg" class="jw-thumb-img"></div>
+                    <div id="thumbSpin" class="jw-thumb-spin"></div>
+                </div>
+                <div id="thumbTime" class="jw-thumb-time">0:00</div>
+            </div>
+            <div id="tip" class="jw-tip" hidden>0:00</div>
+        </div>
+
+        <div class="jw-bar">
+            <button id="play" class="jw-btn" aria-label="Play">
+                <svg id="iPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="iPause" viewBox="0 0 24 24" class="hidden"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            </button>
+
+            <div class="jw-vol">
+                <button id="mute" class="jw-btn" aria-label="Mute">
+                    <svg id="iVol" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                    <svg id="iMute" viewBox="0 0 24 24" class="hidden"><path d="M16.5 12A4.5 4.5 0 0014 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0021 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 003.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18z"/></svg>
+                </button>
+                <input id="volume" class="jw-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+            </div>
+
+            <div class="jw-time"><span id="cur">0:00</span> <span class="jw-time-sep">/</span> <span id="dur">0:00</span></div>
+
+            <div class="jw-spacer"></div>
+
+            <button id="ccBtn" class="jw-btn" aria-label="Subtitles">
+                <svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 00-2 2v12a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-4a1 1 0 011-1h3a1 1 0 011 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 01-1 1h-3a1 1 0 01-1-1v-4a1 1 0 011-1h3a1 1 0 011 1v1z"/></svg>
+            </button>
+            <button id="setBtn" class="jw-btn" aria-label="Settings">
+                <svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.5 7.5 0 000-1.88l2.03-1.58a.5.5 0 00.12-.64l-1.92-3.32a.5.5 0 00-.6-.22l-2.39.96a7 7 0 00-1.62-.94l-.36-2.54a.5.5 0 00-.5-.42h-3.84a.5.5 0 00-.5.42l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.5.5 0 00-.6.22L2.74 8.84a.5.5 0 00.12.64l2.03 1.58a7.5 7.5 0 000 1.88l-2.03 1.58a.5.5 0 00-.12.64l1.92 3.32c.14.24.43.34.7.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.06.24.27.42.5.42h3.84c.24 0 .44-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.27.12.56.02.7-.22l1.92-3.32a.5.5 0 00-.12-.64l-2.01-1.58zM12 15.5A3.5 3.5 0 1112 8.5a3.5 3.5 0 010 7z"/></svg>
+            </button>
+            <button id="airBtn" class="jw-btn" aria-label="AirPlay" style="display:none">
+                <svg viewBox="0 0 24 24"><path d="M6 22h12l-6-6-6 6zM21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4v-2H3V5h18v12h-4v2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+            </button>
+            <button id="castBtn" class="jw-btn" aria-label="Cast" style="display:none">
+                <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11z"/></svg>
+            </button>
+            <button id="fsBtn" class="jw-btn" aria-label="Fullscreen">
+                <svg id="iFs" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+                <svg id="iFsExit" viewBox="0 0 24 24" class="hidden"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
+            </button>
+        </div>
+    </div>
+    <!-- Auto-next episode banner (TV shows only) -->
+    <div id="upnext" class="jw-upnext" style="display:none">
+        <div class="jw-upnext-inner">
+            <span class="jw-upnext-label">Up Next</span>
+            <span class="jw-upnext-title" id="upnextTitle"></span>
+            <div class="jw-upnext-actions">
+                <button id="upnextPlay" class="jw-upnext-btn jw-upnext-btn--primary">Play Now</button>
+                <button id="upnextCancel" class="jw-upnext-btn">Cancel</button>
+            </div>
+            <div class="jw-upnext-bar"><div class="jw-upnext-progress" id="upnextProgress"></div></div>
+        </div>
+    </div>
+</div>
+
+<script>window.VS_VV = "";</script><script>window.VS_PV = "";</script>
+<script>window.CONFIG = {"mediaType":"movie","idType":"imdb","mediaId":"tt1160419","imdb":"tt1160419","tmdb":"","autoplay":true,"landing":false,"autoNext":false,"api":"https://data.vidsrc.sh/api.php?type=movie\u0026imdb=tt1160419\u0026stream_urls","metaApi":"https://data.vidsrc.sh/api.php?type=movie\u0026imdb=tt1160419","season":null,"episode":null,"apiToken":"eyJleHAiOjE3OTc5NTI4MDMsImlwIjoiMjQwNDo3YzgwOjAwNWM6ZTM3MDo6LzY0IiwiZmlkIjoibW92aWU6dHQxMTYwNDE5IiwibiI6ImMwOTk0NTQxYzUwM2NlNWEyNDQ3NzFjMGUzNzg3ZDM3In0.mx2rh698LNXTg4nZipWH6oFNQ1tzJj-RAvHrxS777mc","castGate":true,"castVerify":"/embed/verify_cast.php","castTicket":"eyJmaWQiOiJtb3ZpZTp0dDExNjA0MTkiLCJpcCI6IjI0MDQ6N2M4MDowMDVjOmUzNzA6Oi82NCIsImNhcCI6MCwiZXhwIjoxNzk3OTUzNjQzfQ.lG_tmTOxh_D67jeO5azTqhJkcafl5nQ7_xHdAoTysDc","cstApi":"/vs_captcha/public/api.php","cstBase":"/vs_captcha/public","cstVer":"1797720182","cstType":"random","wvBeacon":"/embed/wv_beacon.php","atBeacon":"/embed/at_beacon.php","spinnerSrc":"/embed/iframe_player/rings.svg?v=1786492668","plp":true,"backupPlayer":"/embed/iframe_player/multi.html?v=1796631627","backupMulti":true,"cacheBase":"/embed/iframe_player/cache.php"};</script>
+<script>
+/* Gated pages carry NO apiToken — the verify endpoint mints it after a solve
+ * and returns it here. Store it on the shared CONFIG object (player.js reads
+ * the same object), BEFORE vs:verified boots the stream fetch. */
+window.vsApplyGateToken = function (j) {
+    var C = window.CONFIG || {};
+    if (!j) return;
+    if (j.apiToken) { C.apiToken = j.apiToken; C.rateLimited = false; }
+    else if (j.rateLimited) { C.rateLimited = true; }
+};
+</script>
+<script>
+/* Dynamic hls.js loader — walk the candidate builds (newest first) and load the
+ * FIRST one whose syntax this browser's engine can actually parse.
+ *
+ * Why: hls.js 1.5.x uses optional chaining (`?.`, ES2020), which engines older
+ * than Chrome 80 (WebOS 6.x Smart TVs on Chromium 79, old WebViews) CANNOT
+ * parse — the whole file throws a SyntaxError, `window.Hls` stays undefined and
+ * the player never boots (black screen). So we feature-test each syntax level
+ * and fall back down the list until one passes.
+ *
+ * Each feature test is a string compiled on demand by `new Function(...)`: a
+ * syntax the engine doesn't support throws a *catchable* SyntaxError instead of
+ * aborting page parsing, so this ES5-safe harness never itself breaks an old
+ * browser. document.write loads the chosen script synchronously and in order
+ * (player.js checks `window.Hls` at parse time). */
+(function () {
+    /* Candidate builds, NEWEST first (from config.hls_js_versions). */
+    var VERSIONS = [{"req":"es2020","url":"https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"},{"req":"es2019","url":"https://cdn.jsdelivr.net/npm/hls.js@1.4.14/dist/hls.min.js"},{"req":"es2019","url":"https://cdn.jsdelivr.net/npm/hls.js@1.3.5/dist/hls.min.js"}];
+
+    /* Feature tests keyed by requirement level. Each returns true only if the
+     * engine can parse+run that syntax level. Add a level here when a future
+     * hls.js build needs it. */
+    var TESTS = {
+        // ES2020: optional chaining + nullish coalescing (Chrome 80+)
+        es2020: 'var o={a:{b:1}}; return (o?.a?.b===1) && ((null ?? 2)===2);',
+        // ES2019: array flat + optional catch binding + Object.fromEntries (Chrome 73+/C79 ok).
+        // (No ES2020 tokens — this is the ceiling for Chromium 79.)
+        es2019: 'var a=[1,[2]]; try{null.x}catch{ }; return a.flat().length===2 && Object.fromEntries([[\'k\',1]]).k===1;'
+    };
+
+    function canRun(req) {
+        var body = TESTS[req];
+        if (!body) return true;                 // unknown level -> assume ok
+        try { return new Function(body)() === true; }
+        catch (e) { return false; }             // SyntaxError / ReferenceError -> too old
+    }
+
+    var src = null;
+    for (var i = 0; i < VERSIONS.length; i++) {
+        var v = VERSIONS[i];
+        if (v && v.url && canRun(v.req)) { src = v.url; break; }
+    }
+    if (!src && VERSIONS.length) src = VERSIONS[VERSIONS.length - 1].url;  // last resort: oldest
+    if (src) document.write('<script src="' + src + '"><\/script>');
+})();
+</script>
+<script src="/embed/iframe_player/assets/vsdec.js?v=1796942685"></script>
+<script src="/embed/iframe_player/assets/player-fx.js?v=1796355283"></script>
+<script src="/embed/iframe_player/assets/player.js?v=1797461716"></script>
+<script src="/embed/iframe_player/assets/subtitles.js?v=1791426016"></script>
+<script src="/embed/iframe_player/assets/wvdetect.js?v=1795575640" async></script><!-- TEMP 2026-11-24 android webview detect -->
+<script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1" async></script>
+<link rel="stylesheet" href="/vs_captcha/public/assets/cst-captcha.css?v=1797720182">
+<script>
+/* ── Cast gate (CST captcha before Chromecast / AirPlay) ─────────────────────
+ * window.vsCastChallenge(onSolved, onCancel): shows a dedicated overlay with the
+ * CST captcha; on a solve it POSTs {token, cast_ticket} to verify_cast.php and
+ * calls onSolved(castApiToken). Separate overlay (#castGate) from the playback
+ * gate (#tsGate) so the two never interfere. */
+(function () {
+    var CFG = window.CONFIG || {};
+    if (!CFG.castGate) return;
+    var BASE = CFG.cstBase || '/vs_captcha/public';
+
+    function loadScript(src) {
+        return new Promise(function (res, rej) {
+            var s = document.createElement('script');
+            s.src = src; s.async = false;
+            s.onload = function () { res(); };
+            s.onerror = function () { rej(new Error('load failed: ' + src)); };
+            document.head.appendChild(s);
+        });
+    }
+    function libs() {
+        var chain = window.jQuery ? Promise.resolve() : loadScript('https://code.jquery.com/jquery-3.7.1.min.js');
+        return chain.then(function () {
+            return (window.jQuery && window.jQuery.fn.cstCaptcha) ? null
+                : loadScript(BASE + '/assets/cst-captcha.js' + (CFG.cstVer ? ('?v=' + CFG.cstVer) : ''));
+        });
+    }
+
+    /* Scale the widget to fit the (possibly tiny) iframe — same approach as the
+     * playback gate. */
+    function fit(gate) {
+        var w = gate.querySelector('.jw-gate-ts');
+        if (!w) return;
+        w.style.transform = 'none'; w.style.margin = '0';
+        var nw = w.offsetWidth, nh = w.offsetHeight;
+        if (!nw || !nh) return;
+        var s = Math.min(1.6, (gate.clientWidth - 12) / nw, (gate.clientHeight - 12) / nh);
+        s = Math.max(0.3, s > 0 ? s : 1);
+        if (Math.abs(s - 1) < 0.002) return;
+        w.style.transformOrigin = 'center center';
+        w.style.transform = 'scale(' + s.toFixed(4) + ')';
+        w.style.margin = (-(nh * (1 - s)) / 2).toFixed(1) + 'px ' + (-(nw * (1 - s)) / 2).toFixed(1) + 'px';
+    }
+
+    window.vsCastChallenge = function (onSolved, onCancel) {
+        var old = document.getElementById('castGate');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        var gate = document.createElement('div');
+        gate.id = 'castGate';
+        gate.className = 'jw-gate jw-gate-cst';
+        /* The × sits INSIDE the scaled widget box (.jw-gate-ts), on the captcha's
+         * top-right corner — it moves and scales with the captcha instead of
+         * floating in the far corner of the player. */
+        gate.innerHTML = '<div class="jw-gate-spin"></div>'
+            + '<div class="jw-gate-msg">Verify to start casting&hellip;</div>'
+            + '<div class="jw-gate-ts jw-cast-box">'
+            +   '<button type="button" class="jw-cast-x" aria-label="Cancel">&times;</button>'
+            +   '<div id="castWidget"></div>'
+            + '</div>';
+        (document.getElementById('player') || document.body).appendChild(gate);
+        var msg = gate.querySelector('.jw-gate-msg');
+        var done = false;
+        function close() { done = true; if (gate.parentNode) gate.parentNode.removeChild(gate); window.removeEventListener('resize', refit); }
+        function refit() { fit(gate); }
+        window.addEventListener('resize', refit);
+        gate.querySelector('.jw-cast-x').onclick = function () { close(); if (onCancel) onCancel(); };
+
+        libs().then(function () {
+            if (done) return;
+            var $ = window.jQuery;
+            $('#castWidget').cstCaptcha({
+                type: (CFG.cstType === 'rotate' || CFG.cstType === 'random') ? CFG.cstType : 'slide',
+                api: CFG.cstApi || (BASE + '/api.php'),
+                onSuccess: function (passToken) {
+                    gate.classList.add('cst-solved');
+                    if (msg) msg.textContent = 'Preparing cast\u2026';
+                    fetch(CFG.castVerify, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: 'token=' + encodeURIComponent(passToken) + '&cast_ticket=' + encodeURIComponent(CFG.castTicket || '')
+                    }).then(function (r) { return r.json(); }).then(function (j) {
+                        close();
+                        if (j && j.success && j.castApiToken) onSolved(j.castApiToken);
+                        else if (onCancel) onCancel('verify');
+                    }).catch(function () { close(); if (onCancel) onCancel('network'); });
+                }
+            });
+            gate.classList.add('cst-ready');
+            if (window.ResizeObserver) new ResizeObserver(refit).observe(gate.querySelector('.jw-gate-ts'));
+            gate.addEventListener('load', refit, true);
+            refit();
+        }).catch(function () { close(); if (onCancel) onCancel('load'); });
+    };
+})();
+</script>
+<!-- Anti-tamper: disable browser devtools — https://github.com/theajack/disable-devtool (vendored, toggle in config.php) -->
+<script src="/embed/iframe_player/assets/disable-devtool.js?v=1786492668"></script>
+<script>
+(function () {
+    if (!window.DisableDevtool) return;
+    function kill() {
+        try { var v = document.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } } catch (e) {}
+        try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'VS_DEVTOOLS' }, '*'); } catch (e) {}
+        try { location.replace('about:blank'); } catch (e) { try { document.documentElement.innerHTML = ''; } catch (x) {} }
+    }
+    DisableDevtool({ disableMenu: true, clearLog: true, disableIframeParents: true, ondevtoolopen: kill });
+    // Kill this frame too if a nested/parent frame reports devtools (bubbles via the relay).
+    window.addEventListener('message', function (e) { if (e && e.data && e.data.type === 'VS_DEVTOOLS') kill(); });
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"c608563386b843738ebc044b105174e9","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
+

@@ -1,11 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../models/app_feature.dart';
-import '../../../models/exalere_plugin.dart';
 import '../../../models/user_profile.dart';
 import '../../../models/video_decoder_mode.dart';
 import '../../../providers/app_provider.dart';
@@ -13,26 +10,19 @@ import '../../../providers/plugin_provider.dart';
 import '../../../providers/profile_provider.dart';
 import '../features_showcase_dialog.dart';
 import '../../../services/lan_sync_service.dart';
-import '../../../services/provider_diagnostics_service.dart';
 import '../../../services/storage_service.dart';
+import '../../screens/addons_manager_page.dart';
 import '../../theme/app_themes.dart';
 import '../initial_language_dialog.dart';
 import '../lan_sync_dialog.dart';
 import '../tv_web_remote_dialog.dart';
 import '../../../services/app_logger.dart';
-import '../../../plugins/plugins.dart' show createPlugin;
 import 'logging_settings_dialog.dart';
-import 'provider_bulk_test_dialog.dart';
-import 'provider_health_label.dart';
 import 'network_settings_section.dart';
-import 'plugin_icon_assets.dart';
-import 'plugin_row.dart';
-import 'provider_test_dialog.dart';
 import 'storage_management_dialog.dart';
 import '../profile_selection_dialog.dart';
 import '../provider_selection_dialog.dart';
 import '../tv/tv_donate_dialog.dart';
-import '../tv_focusable.dart';
 import '../update_dialog.dart';
 import 'tv_breadcrumb_header.dart';
 import 'tv_settings_menu_item.dart';
@@ -275,7 +265,7 @@ class _TvSettingsViewState extends State<TvSettingsView> {
       case CornerStyle.rounded:
         return 'Rounded';
       case CornerStyle.sharp:
-        return 'Sharp (90°)';
+        return 'Sharp (90Ã‚Â°)';
       case CornerStyle.cut:
         return 'Cut (Bevel)';
     }
@@ -520,7 +510,7 @@ class _TvSettingsViewState extends State<TvSettingsView> {
                           icon: Icons.rounded_corner_rounded,
                         ),
                         TvSettingChoice(
-                          label: 'Sharp (90°)',
+                          label: 'Sharp (90Ã‚Â°)',
                           description: 'Crisp, modern squared-off corners',
                           value: CornerStyle.sharp,
                           icon: Icons.square_outlined,
@@ -1178,11 +1168,11 @@ class _TvSettingsViewState extends State<TvSettingsView> {
           ),
           const SizedBox(height: 24),
 
-          // 5. Network bypass — same section widget as the phone settings.
+          // 5. Network bypass Ã¢â‚¬â€ same section widget as the phone settings.
           const NetworkSettingsSection(),
           const SizedBox(height: 24),
 
-          // 6. Diagnostics — same dialog as the phone settings, so a log viewed
+          // 6. Diagnostics Ã¢â‚¬â€ same dialog as the phone settings, so a log viewed
           // on the TV is identical to one viewed on a phone. Two tiles keep the
           // section on the same two-column grid as every row above it: a
           // full-width singleton had no vertical neighbour to focus into, so
@@ -1235,7 +1225,7 @@ class _TvSettingsViewState extends State<TvSettingsView> {
                   icon: Icons.info_outline_rounded,
                   title: 'About Exalere',
                   subtitle:
-                      'v${app.currentVersion} • PolyForm Noncommercial 1.0.0',
+                      'v${app.currentVersion} Ã¢â‚¬Â¢ PolyForm Noncommercial 1.0.0',
                   valueText: 'Info',
                   onTap: () => _pushSubpage((BuildContext ctx) {
                     final app = ctx.read<AppProvider>();
@@ -1376,527 +1366,17 @@ class _TvSettingsViewState extends State<TvSettingsView> {
   }
 }
 
-class _TvPluginsSubpage extends StatefulWidget {
-  final VoidCallback onBack;
-
+class _TvPluginsSubpage extends StatelessWidget {
   const _TvPluginsSubpage({required this.onBack});
 
-  @override
-  State<_TvPluginsSubpage> createState() => _TvPluginsSubpageState();
-}
-
-class _TvPluginsSubpageState extends State<_TvPluginsSubpage> {
-  final FocusNode _addBtnFocusNode = FocusNode(
-    debugLabel: 'tv_plugins_add_btn',
-  );
-  String? _installingPluginId;
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    _addBtnFocusNode.dispose();
-    super.dispose();
-  }
-
-  void _showTvInstallDialog(BuildContext context) {
-    final controller = TextEditingController();
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-
-    showDialog(
-      context: context,
-      builder: (dialogCtx) {
-        bool isSubmitting = false;
-        String? localError;
-
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              backgroundColor: tokens.surfaceElevated,
-              shape: tokens.getShapeBorder(
-                radius: tokens.cardRadius * 1.35,
-                side: BorderSide(color: tokens.borderSubtle),
-              ),
-              title: Row(
-                children: [
-                  Icon(
-                    Icons.add_circle_outline_rounded,
-                    color: theme.colorScheme.primary,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Install Add-on',
-                    style: TextStyle(
-                      color: tokens.textPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                    ),
-                  ),
-                ],
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Enter an Add-on or Stremio Addon manifest URL (e.g. stremio://... or https://.../manifest.json)',
-                      style: TextStyle(
-                        color: tokens.textSecondary,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: controller,
-                      style: TextStyle(color: tokens.textPrimary, fontSize: 14),
-                      autofocus: true,
-                      enabled: !isSubmitting,
-                      decoration: InputDecoration(
-                        hintText: 'stremio://torrentio.strem.fun/manifest.json',
-                        hintStyle: TextStyle(color: tokens.textMuted),
-                        filled: true,
-                        fillColor: tokens.surfaceCard,
-                        border: OutlineInputBorder(
-                          borderRadius: tokens.borderRadiusSm,
-                          borderSide: BorderSide(color: tokens.borderSubtle),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: tokens.borderRadiusSm,
-                          borderSide: BorderSide(
-                            color: theme.colorScheme.primary,
-                            width: AppStroke.border,
-                          ),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                      ),
-                    ),
-                    if (localError != null) ...[
-                      const SizedBox(height: 10),
-                      Text(
-                        localError!,
-                        style: TextStyle(
-                          color: tokens.errorColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              actions: [
-                TvFocusable(
-                  onTap: isSubmitting ? null : () => Navigator.pop(dialogCtx),
-                  shape: tokens.shapeSm,
-                  borderRadius: tokens.borderRadiusSm,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    child: Text(
-                      'Cancel',
-                      style: TextStyle(color: tokens.textSecondary),
-                    ),
-                  ),
-                ),
-                TvFocusable(
-                  autofocus: true,
-                  onTap: isSubmitting
-                      ? null
-                      : () async {
-                          final url = controller.text.trim();
-                          if (url.isEmpty) {
-                            setDialogState(
-                              () => localError = 'Please enter a valid URL.',
-                            );
-                            return;
-                          }
-
-                          setDialogState(() {
-                            isSubmitting = true;
-                            localError = null;
-                          });
-
-                          final provider = Provider.of<PluginProvider?>(
-                            dialogCtx,
-                            listen: false,
-                          );
-                          final success =
-                              await provider?.installPlugin(url) ?? false;
-
-                          if (success) {
-                            if (dialogCtx.mounted) {
-                              Navigator.pop(dialogCtx);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Text(
-                                    'Add-on installed successfully!',
-                                  ),
-                                  backgroundColor: tokens.liveColor,
-                                ),
-                              );
-                              ProviderSelectionDialog.show(
-                                context,
-                                isFromSettings: true,
-                              );
-                            }
-                          } else {
-                            setDialogState(() {
-                              isSubmitting = false;
-                              localError =
-                                  provider?.errorMessage ??
-                                  'Failed to connect to add-on.';
-                            });
-                          }
-                        },
-                  shape: tokens.shapeSm,
-                  borderRadius: tokens.borderRadiusSm,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
-                    decoration: tokens.getShapeDecoration(
-                      color: theme.colorScheme.primary,
-                      radius: tokens.cardRadius * 0.5,
-                    ),
-                    child: isSubmitting
-                        ? SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: theme.colorScheme.onPrimary,
-                            ),
-                          )
-                        : Text(
-                            'Install',
-                            style: TextStyle(
-                              color: theme.colorScheme.onPrimary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _confirmDelete(BuildContext context, ExalerePluginConfig plugin) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-
-    showDialog(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        backgroundColor: tokens.surfaceElevated,
-        shape: tokens.getShapeBorder(
-          radius: tokens.cardRadius * 1.35,
-          side: BorderSide(color: tokens.borderSubtle),
-        ),
-        title: Text(
-          'Remove Add-on?',
-          style: TextStyle(
-            color: tokens.textPrimary,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: Text(
-          'Are you sure you want to uninstall "${plugin.name}"?',
-          style: TextStyle(color: tokens.textSecondary),
-        ),
-        actions: [
-          TvFocusable(
-            autofocus: true,
-            onTap: () => Navigator.pop(dialogCtx),
-            shape: tokens.shapeSm,
-            borderRadius: tokens.borderRadiusSm,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Text(
-                'Cancel',
-                style: TextStyle(color: tokens.textSecondary),
-              ),
-            ),
-          ),
-          TvFocusable(
-            onTap: () async {
-              Navigator.pop(dialogCtx);
-              await Provider.of<PluginProvider?>(
-                context,
-                listen: false,
-              )?.uninstallPlugin(plugin.id);
-              if (context.mounted) {
-                unawaited(
-                  Provider.of<AppProvider?>(
-                        context,
-                        listen: false,
-                      )?.loadHomeFeeds() ??
-                      Future<void>.value(),
-                );
-              }
-            },
-            shape: tokens.shapeSm,
-            borderRadius: tokens.borderRadiusSm,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: tokens.getShapeDecoration(
-                color: tokens.errorColor,
-                radius: tokens.cardRadius * 0.5,
-              ),
-              child: Text(
-                'Remove',
-                style: TextStyle(
-                  color: theme.colorScheme.onPrimary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _installCommunityPlugin(CommunityPluginItem item) async {
-    final tokens = context.tokens;
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _installingPluginId = item.id);
-
-    try {
-      final provider = Provider.of<PluginProvider?>(context, listen: false);
-      final success = await provider?.installPlugin(item.manifestUrl) ?? false;
-
-      if (mounted) {
-        setState(() => _installingPluginId = null);
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              success
-                  ? 'Installed "${item.name}" successfully!'
-                  : (provider?.errorMessage ??
-                        'Failed to install ${item.name}'),
-            ),
-            backgroundColor: success ? tokens.liveColor : tokens.errorColor,
-          ),
-        );
-        if (success) {
-          // Home is provider-driven now: a new add-on changes which titles are
-          // available, so rebuild the shelves instead of leaving stale rows.
-          unawaited(
-            Provider.of<AppProvider?>(
-                  context,
-                  listen: false,
-                )?.loadHomeFeeds() ??
-                Future<void>.value(),
-          );
-          ProviderSelectionDialog.show(context, isFromSettings: true);
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _installingPluginId = null);
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text('Installation failed: $e'),
-            backgroundColor: tokens.errorColor,
-          ),
-        );
-      }
-    }
-  }
-
-  /// One row of the community catalogue: the whole row installs, the way every
-  /// other add-on list in the app behaves, and the trailing pill only mirrors
-  /// what clicking the row will do.
-  Widget _buildCommunityPluginRow(
-    BuildContext context,
-    CommunityPluginItem item,
-    PluginProvider? pluginProvider,
-  ) {
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-    final isInstalled =
-        pluginProvider?.isPluginInstalled(item.id, item.manifestUrl) ?? false;
-    final isInstalling = _installingPluginId == item.id;
-
-    final tags = item.tags.take(2).join(' · ');
-
-    return PluginRow(
-      name: item.name,
-      iconUrl: item.icon,
-      iconAsset:
-          PluginIconAssets.assetFor(item.id) ??
-          PluginIconAssets.assetForName(item.name),
-      // Tags live on the metadata line rather than beside the name: in the
-      // two-column layout a wide tag pair pushed the name out of its column.
-      subtitle: tags.isEmpty
-          ? 'by ${item.author}'
-          : 'by ${item.author} · $tags',
-      onTap: () {
-        if (isInstalled) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('${item.name} is already installed!'),
-              backgroundColor: tokens.surfaceElevated,
-            ),
-          );
-        } else if (!isInstalling && _installingPluginId == null) {
-          _installCommunityPlugin(item);
-        }
-      },
-      trailing: isInstalled
-          ? _pluginTag(
-              context,
-              'Installed',
-              color: tokens.liveColor,
-              icon: Icons.check_circle_rounded,
-            )
-          : isInstalling
-          ? SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: theme.colorScheme.primary,
-              ),
-            )
-          : Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: tokens.borderRadiusSm,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.add_rounded,
-                    size: 14,
-                    color: theme.colorScheme.onPrimary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'Install',
-                    style: TextStyle(
-                      color: theme.colorScheme.onPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-    );
-  }
-
-  /// Small tag rendered next to a plugin name (version, state, default marker).
-  Widget _pluginTag(
-    BuildContext context,
-    String label, {
-    required Color color,
-    IconData? icon,
-  }) {
-    final tokens = context.tokens;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: tokens.borderRadiusXs,
-        border: Border.all(
-          color: color.withValues(alpha: 0.4),
-          width: AppStroke.border,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 11, color: color),
-            const SizedBox(width: 3),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// One action button on an installed add-on row.
-  Widget _installedAction(
-    BuildContext context, {
-    required String label,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-    bool danger = false,
-  }) {
-    final tokens = context.tokens;
-    return TvFocusable(
-      scaleFactor: 1.06,
-      shape: tokens.shapeSm,
-      borderRadius: tokens.borderRadiusSm,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: tokens.getShapeDecoration(
-          color: danger
-              ? tokens.errorColor.withValues(alpha: 0.15)
-              : tokens.surfaceElevated,
-          radius: tokens.cardRadius * 0.4,
-          side: BorderSide(
-            color: danger
-                ? tokens.errorColor.withValues(alpha: 0.4)
-                : tokens.borderSubtle,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: color),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final theme = Theme.of(context);
     final pluginProvider = Provider.of<PluginProvider?>(context);
-    final plugins = pluginProvider?.plugins ?? [];
-    final communityCatalog = pluginProvider?.communityCatalog ?? [];
-
+    final installed = pluginProvider?.plugins.length ?? 0;
+    final updates = pluginProvider?.addonUpdateCount ?? 0;
     return Focus(
       onKeyEvent: (node, event) {
         final key = event.logicalKey;
@@ -1905,7 +1385,7 @@ class _TvPluginsSubpageState extends State<_TvPluginsSubpage> {
             key == LogicalKeyboardKey.backspace ||
             key == LogicalKeyboardKey.browserBack) {
           if (event is KeyUpEvent) {
-            widget.onBack();
+            onBack();
           }
           return KeyEventResult.handled;
         }
@@ -1914,442 +1394,66 @@ class _TvPluginsSubpageState extends State<_TvPluginsSubpage> {
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) widget.onBack();
+          if (!didPop) onBack();
         },
-        child: Padding(
-          // The subpage overlay already pads 36/20/36/24; adding it again here
-          // pushed the whole page inward and wasted a third of a TV's width.
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Breadcrumb chips instead of a heading plus a description line:
-              // the list gets ~90 px more height and still shows the path.
-              TvBreadcrumbHeader(
-                crumbs: const ['Settings', 'Add-ons'],
-                trailing: _pluginTag(
-                  context,
-                  '${communityCatalog.length} available',
-                  color: tokens.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Scrollable content area
-              Expanded(
-                // Clipped by default on purpose: the Back button and title sit
-                // above this viewport, and letting the scroll view paint outside
-                // its bounds put cards and the URL button over the header.
-                child: Stack(
-                  children: [
-                    SingleChildScrollView(
-                      // Side padding gives the focus glow somewhere to go: a
-                      // full-width row scales ~1.02 and was being sliced at the
-                      // viewport's left/right edges. The top padding is for the
-                      // URL button: it is the first focusable child, and without
-                      // headroom the viewport clips the top of its focus ring.
-                      padding: const EdgeInsets.only(
-                        left: 14,
-                        right: 14,
-                        top: 10,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Add Plugin by URL Button
-                          Row(
-                            children: [
-                              TvFocusable(
-                                autofocus: true,
-                                focusNode: _addBtnFocusNode,
-                                scaleFactor: 1.02,
-                                shape: tokens.shapeSm,
-                                borderRadius: BorderRadius.circular(
-                                  tokens.cardRadius * 0.6,
-                                ),
-                                onTap: () => _showTvInstallDialog(context),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 12,
-                                  ),
-                                  decoration: tokens.getShapeDecoration(
-                                    color: theme.colorScheme.primary,
-                                    radius: tokens.cardRadius * 0.6,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.add_rounded,
-                                        color: theme.colorScheme.onPrimary,
-                                        size: 20,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        'Add Add-on by URL',
-                                        style: TextStyle(
-                                          color: theme.colorScheme.onPrimary,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 22),
-
-                          // Section: Community Add-ons
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.explore_outlined,
-                                color: theme.colorScheme.primary,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'COMMUNITY ADD-ONS (${communityCatalog.length})',
-                                style: TextStyle(
-                                  color: tokens.textSecondary,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2,
-                                ),
-                                decoration: tokens.getShapeDecoration(
-                                  color: theme.colorScheme.primary.withValues(
-                                    alpha: 0.15,
-                                  ),
-                                  radius: tokens.cardRadius * 0.3,
-                                ),
-                                child: Text(
-                                  'Zero Typing',
-                                  style: TextStyle(
-                                    color: theme.colorScheme.primary,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          // Full-width list: a horizontal shelf of 260 px cards
-                          // used a third of a TV screen and hid most providers to
-                          // the right. Two columns of rows show every plugin at
-                          // once, and the whole row is the install target.
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              // A 720p TV reports ~680 logical px here, so the
-                              // two-column break has to sit below that or every
-                              // row stays full width.
-                              final columns = constraints.maxWidth >= 640
-                                  ? 2
-                                  : 1;
-                              const gap = 12.0;
-                              final itemWidth =
-                                  (constraints.maxWidth - gap * (columns - 1)) /
-                                  columns;
-                              return Wrap(
-                                spacing: gap,
-                                runSpacing: gap,
-                                children: [
-                                  for (final item in communityCatalog)
-                                    SizedBox(
-                                      width: itemWidth,
-                                      child: _buildCommunityPluginRow(
-                                        context,
-                                        item,
-                                        pluginProvider,
-                                      ),
-                                    ),
-                                ],
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 26),
-                          // Section: Installed Plugins
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.extension_rounded,
-                                color: theme.colorScheme.primary,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'INSTALLED ADD-ONS (${plugins.length})',
-                                style: TextStyle(
-                                  color: tokens.textSecondary,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                              const Spacer(),
-                              if (plugins.isNotEmpty)
-                                _installedAction(
-                                  context,
-                                  label: 'Test all',
-                                  icon: Icons.health_and_safety_outlined,
-                                  color: tokens.primaryAccent,
-                                  onTap: () => ProviderBulkTestDialog.show(
-                                    context,
-                                    providers: bulkTestPlugins(
-                                      plugins,
-                                      createPlugin,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-
-                          if (plugins.isEmpty)
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 28,
-                                horizontal: 20,
-                              ),
-                              decoration: tokens.getShapeDecoration(
-                                color: tokens.surfaceCard.withValues(
-                                  alpha: 0.5,
-                                ),
-                                radius: tokens.cardRadius,
-                                side: BorderSide(color: tokens.borderSubtle),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.extension_off_rounded,
-                                    color: tokens.textMuted,
-                                    size: 36,
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    'No Add-ons Installed',
-                                    style: TextStyle(
-                                      color: tokens.textPrimary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'Select any add-on from the Community Add-ons above to install it with 1-click.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: tokens.textMuted,
-                                      fontSize: 12.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          else
-                            ...plugins.map((plugin) {
-                              final isDefault =
-                                  plugin.id ==
-                                  pluginProvider?.defaultProviderId;
-                              final health =
-                                  pluginProvider?.healthFor(plugin.id) ??
-                                  ProviderHealth.untested;
-                              final report = pluginProvider?.reportFor(
-                                plugin.id,
-                              );
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: PluginRow(
-                                  name: plugin.name,
-                                  iconUrl: plugin.manifest?.icon,
-                                  iconAsset: PluginIconAssets.assetFor(
-                                    plugin.id,
-                                  ),
-                                  subtitle: plugin.baseUrl,
-                                  dimmed: !plugin.isEnabled,
-                                  meta: [
-                                    if (plugin.manifest?.version != null)
-                                      _pluginTag(
-                                        context,
-                                        'v${plugin.manifest!.version}',
-                                        color: tokens.textSecondary,
-                                      ),
-                                    _pluginTag(
-                                      context,
-                                      plugin.isEnabled ? 'Active' : 'Disabled',
-                                      color: plugin.isEnabled
-                                          ? tokens.liveColor
-                                          : tokens.textMuted,
-                                    ),
-                                    if (isDefault)
-                                      _pluginTag(
-                                        context,
-                                        'Default',
-                                        color: theme.colorScheme.primary,
-                                        icon: Icons.star_rounded,
-                                      ),
-                                    // The last Test/Test-all verdict is already
-                                    // persisted; show it rather than making the
-                                    // user re-run the check to remember.
-                                    if (PluginHealth.isBadgeWorthy(health))
-                                      _pluginTag(
-                                        context,
-                                        PluginHealth.shortLabel(health, report),
-                                        color: health == ProviderHealth.working
-                                            ? tokens.liveColor
-                                            : (health == ProviderHealth.testing
-                                                  ? tokens.textSecondary
-                                                  : tokens.errorColor),
-                                      ),
-                                  ],
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      _installedAction(
-                                        context,
-                                        label: isDefault
-                                            ? 'Default'
-                                            : 'Set Default',
-                                        icon: isDefault
-                                            ? Icons.star_rounded
-                                            : Icons.star_outline_rounded,
-                                        color: isDefault
-                                            ? theme.colorScheme.primary
-                                            : tokens.textSecondary,
-                                        onTap: () {
-                                          final newDefault = isDefault
-                                              ? null
-                                              : plugin.id;
-                                          Provider.of<PluginProvider?>(
-                                            context,
-                                            listen: false,
-                                          )?.setDefaultProvider(newDefault);
-                                        },
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _installedAction(
-                                        context,
-                                        label: plugin.isEnabled
-                                            ? 'Disable'
-                                            : 'Enable',
-                                        icon: plugin.isEnabled
-                                            ? Icons.visibility_off_outlined
-                                            : Icons.visibility_outlined,
-                                        color: plugin.isEnabled
-                                            ? tokens.textSecondary
-                                            : theme.colorScheme.primary,
-                                        onTap: () {
-                                          Provider.of<PluginProvider?>(
-                                            context,
-                                            listen: false,
-                                          )?.togglePlugin(
-                                            plugin.id,
-                                            !plugin.isEnabled,
-                                          );
-                                          Provider.of<AppProvider?>(
-                                            context,
-                                            listen: false,
-                                          )?.loadHomeFeeds();
-                                        },
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _installedAction(
-                                        context,
-                                        label: 'Test',
-                                        icon: Icons.science_outlined,
-                                        color: tokens.primaryAccent,
-                                        onTap: () => ProviderTestDialog.show(
-                                          context,
-                                          providerId: plugin.id,
-                                          providerName: plugin.name,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _installedAction(
-                                        context,
-                                        label: 'Remove',
-                                        icon: Icons.delete_outline_rounded,
-                                        color: tokens.errorColor,
-                                        danger: true,
-                                        onTap: () =>
-                                            _confirmDelete(context, plugin),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }),
-                          // Last row must be able to scroll clear of the bottom
-                          // edge instead of being cut in half by the viewport.
-                          const SizedBox(height: 64),
-                        ],
-                      ),
-                    ),
-                    // Rows scrolled halfway out of the viewport were sliced
-                    // by a hard clip line. Fade the edges instead, so the list
-                    // reads as continuing rather than as a cut-off card.
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 18,
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                theme.scaffoldBackgroundColor,
-                                theme.scaffoldBackgroundColor.withValues(
-                                  alpha: 0,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      height: 34,
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: [
-                                theme.scaffoldBackgroundColor,
-                                theme.scaffoldBackgroundColor.withValues(
-                                  alpha: 0,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TvBreadcrumbHeader(
+              crumbs: const ['Settings', 'Add-ons'],
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _AddonCountTag(
+                    label: '$installed installed',
+                    color: tokens.textSecondary,
+                  ),
+                  if (updates > 0) ...[
+                    const SizedBox(width: 6),
+                    _AddonCountTag(
+                      label: '$updates update${updates == 1 ? '' : 's'}',
+                      color: tokens.primaryAccent,
                     ),
                   ],
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: AddonsManagerView(horizontalPadding: 6, bottomPadding: 52),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AddonCountTag extends StatelessWidget {
+  const _AddonCountTag({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: tokens.getShapeDecoration(
+        color: color.withValues(alpha: 0.14),
+        radius: tokens.cardRadius * 0.35,
+        side: BorderSide(
+          color: color.withValues(alpha: 0.4),
+          width: AppStroke.border,
+        ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

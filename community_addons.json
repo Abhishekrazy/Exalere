@@ -14,7 +14,8 @@
       "TV",
       "Multi-Audio",
       "Catalog"
-    ]
+    ],
+    "version": "1.0.0"
   },
   {
     "id": "fourkhd",
@@ -30,7 +31,8 @@
       "Direct",
       "Movies",
       "TV"
-    ]
+    ],
+    "version": "1.0.1"
   },
   {
     "id": "dramachi",
@@ -46,7 +48,8 @@
       "Anime",
       "Fast CDN",
       "Subtitles"
-    ]
+    ],
+    "version": "1.0.1"
   },
   {
     "id": "vidsrc",
@@ -63,7 +66,8 @@
       "Movies",
       "TV",
       "Catalog"
-    ]
+    ],
+    "version": "1.0.0"
   },
   {
     "id": "circleftp",
@@ -79,7 +83,8 @@
       "Movies",
       "TV",
       "Built-in"
-    ]
+    ],
+    "version": "2.0.2"
   },
   {
     "id": "hdhub4u",
@@ -286,7 +291,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/cinefreak.png"
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/cinefreak.png",
+    "version": "2.0.2"
   },
   {
     "id": "cinemaluxe",
@@ -300,7 +306,8 @@
       "HD",
       "Movies",
       "TV"
-    ]
+    ],
+    "version": "2.0.2"
   },
   {
     "id": "eonmovies",
@@ -314,7 +321,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/eonMovies.png"
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/eonMovies.png",
+    "version": "2.0.2"
   },
   {
     "id": "topmovies",
@@ -329,6 +337,7 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/topmovies.png"
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/topmovies.png",
+    "version": "2.0.2"
   }
 ]

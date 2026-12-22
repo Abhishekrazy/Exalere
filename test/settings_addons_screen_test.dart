@@ -72,9 +72,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    // The screen landed on the add-ons page: the community list is bound to the
-    // real catalogue and the rows carry their derived badges.
-    expect(find.textContaining('COMMUNITY ADD-ONS'), findsOneWidget);
+    // The screen landed on the dedicated add-ons page. With add-ons installed
+    // it opens on the Installed tab, with the full management surface.
+    expect(find.textContaining('INSTALLED ADD-ONS'), findsOneWidget);
 
     final verifiedBadges = find.textContaining('Verified').evaluate().length;
     expect(
@@ -83,19 +83,22 @@ void main() {
       reason: 'installed add-ons should show their Verified badge',
     );
 
-    // The installed section (with the Test-all action) is further down the page.
-    await tester.scrollUntilVisible(
-      find.textContaining('INSTALLED ADD-ONS'),
-      260,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
-    expect(find.textContaining('INSTALLED ADD-ONS'), findsOneWidget);
     expect(
       find.text('Test all'),
       findsOneWidget,
       reason: 'the one-tap health check must be reachable on TV',
     );
+
+    // Browse opens the community directory on its own tab, filtered by the
+    // search field, so a long catalogue never buries the installed list.
+    await tester.tap(find.textContaining('Browse ('));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('COMMUNITY ADD-ONS'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, '4khdhub');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('COMMUNITY ADD-ONS (1)'), findsOneWidget);
+    expect(find.text('4KHDHub'), findsWidgets);
 
     // D-pad input must not throw anywhere on the screen.
     for (final key in [

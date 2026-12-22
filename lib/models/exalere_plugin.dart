@@ -366,6 +366,12 @@ class CommunityPluginItem {
   final bool isFeatured;
   final List<String> tags;
 
+  /// Version advertised by the add-on directory, when it publishes one.
+  ///
+  /// Older catalogues did not carry a version; a null value simply means the
+  /// store cannot promise which release is current and must ask the manifest.
+  final String? version;
+
   const CommunityPluginItem({
     required this.id,
     required this.name,
@@ -375,6 +381,7 @@ class CommunityPluginItem {
     this.author = 'Community',
     this.isFeatured = false,
     this.tags = const [],
+    this.version,
   });
 
   factory CommunityPluginItem.fromJson(Map<String, dynamic> json) =>
@@ -391,6 +398,7 @@ class CommunityPluginItem {
                 ?.map((t) => t.toString())
                 .toList() ??
             const [],
+        version: json['version']?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -402,5 +410,6 @@ class CommunityPluginItem {
     'author': author,
     'isFeatured': isFeatured,
     'tags': tags,
+    if (version != null && version!.isNotEmpty) 'version': version,
   };
 }

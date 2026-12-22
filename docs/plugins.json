@@ -14,7 +14,8 @@
       "TV",
       "Multi-Audio",
       "Catalog"
-    ]
+    ],
+    "version": "1.0.0"
   },
   {
     "id": "fourkhd",
@@ -30,7 +31,8 @@
       "Direct",
       "Movies",
       "TV"
-    ]
+    ],
+    "version": "1.0.1"
   },
   {
     "id": "dramachi",
@@ -46,7 +48,8 @@
       "Anime",
       "Fast CDN",
       "Subtitles"
-    ]
+    ],
+    "version": "1.0.1"
   },
   {
     "id": "vidsrc",
@@ -63,7 +66,8 @@
       "Movies",
       "TV",
       "Catalog"
-    ]
+    ],
+    "version": "1.0.0"
   },
   {
     "id": "circleftp",
@@ -79,7 +83,8 @@
       "Movies",
       "TV",
       "Built-in"
-    ]
+    ],
+    "version": "2.0.2"
   },
   {
     "id": "hdhub4u",
@@ -286,7 +291,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/zeefliz/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/zeefliz/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "multimovies",
@@ -301,12 +307,13 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/multimovies/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/multimovies/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "internetarchive",
     "name": "Internet Archive",
-    "description": "Public-domain and Creative Commons movies from archive.org. Open advanced-search API, item metadata, and direct MP4 files \u2014 no gate to solve.",
+    "description": "Public-domain and Creative Commons movies from archive.org. Open advanced-search API, item metadata, and direct MP4 files — no gate to solve.",
     "manifestUrl": "internetarchive://engine",
     "author": "Exalere Community",
     "isFeatured": false,
@@ -315,7 +322,8 @@
       "Movies",
       "Archive"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/internetarchive/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/internetarchive/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "torrentio",
@@ -330,7 +338,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/torrentio/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/torrentio/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "kisskh",
@@ -346,7 +355,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/kisskh/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/kisskh/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "kickassanime",
@@ -360,7 +370,8 @@
       "HLS",
       "Series"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/kickassanime/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/kickassanime/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "animestream",
@@ -374,7 +385,8 @@
       "HLS",
       "Series"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/animestream/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/animestream/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "animesalt",
@@ -389,7 +401,8 @@
       "HLS",
       "Series"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/animesalt/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/animesalt/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "animeworld",
@@ -403,7 +416,8 @@
       "HLS",
       "Series"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/animeworld/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/animeworld/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "animesub",
@@ -417,7 +431,8 @@
       "P2P",
       "Series"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/animesub/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/animesub/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "castle",
@@ -432,7 +447,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/castle/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/castle/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "anikoto",
@@ -446,7 +462,8 @@
       "HLS",
       "Series"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/anikoto/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/anikoto/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "autoembed",
@@ -462,7 +479,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/autoembed/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/autoembed/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "gokuhd",
@@ -477,7 +495,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/gokuhd/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/gokuhd/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "vegamovies",
@@ -492,7 +511,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/vegamovies/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/vegamovies/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "fourkhdhub",
@@ -507,7 +527,8 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/fourkhdhub/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/fourkhdhub/icon.png",
+    "version": "2.0.2"
   },
   {
     "id": "extraflix",
@@ -522,6 +543,7 @@
       "Movies",
       "TV"
     ],
-    "icon": "https://abhishekrazy.github.io/Exalere/plugins/extraflix/icon.png"
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/extraflix/icon.png",
+    "version": "2.0.2"
   }
 ]
