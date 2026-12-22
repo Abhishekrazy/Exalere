@@ -19,10 +19,12 @@ import '../../services/pip_service.dart';
 import '../../services/playback_fallback_policy.dart';
 import '../../services/playback_profile.dart';
 import '../../services/player_focus_pause_policy.dart';
+import '../../services/stream_health_service.dart';
 import '../../services/stream_source_classifier.dart';
 import '../../services/torrent_service.dart';
 import '../../services/video_cache_service.dart';
 import '../../services/watch_party_service.dart';
+import '../../services/web_player_policy.dart';
 import '../../services/window_service.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/watch_party_dialog.dart';
@@ -37,6 +39,7 @@ import 'player/player_playback_helper.dart';
 import 'player/player_server_sheet.dart';
 import 'player/player_speed_dialog.dart';
 import 'player/player_video_view.dart';
+import 'player/web_player_screen.dart';
 
 class PlayerScreen extends StatefulWidget {
   final MediaItem mediaItem;
@@ -87,6 +90,10 @@ class _PlayerScreenState extends State<PlayerScreen>
   /// True while a web-player / landing-page link is being resolved to a direct
   /// stream. The startup watchdog pauses during this work.
   bool _isResolvingEmbed = false;
+
+  /// Guards against opening more than one embedded web-player route when the
+  /// startup watchdog and load path race.
+  bool _isOpeningWebPlayer = false;
 
   /// Whether the app/window currently has focus. Playback is paused while this
   /// is false unless background playback or PiP explicitly allows it.
@@ -654,6 +661,12 @@ class _PlayerScreenState extends State<PlayerScreen>
   bool _isDirectSource(StreamSource source) =>
       StreamSourceClassifier.kindOf(source) == StreamSourceKind.direct;
 
+  /// The pre-play probe already confirmed this page has no static direct
+  /// stream and should be played in the embedded web player.
+  bool _isKnownWebPlayer(StreamSource source) =>
+      StreamHealthProbe.instance.cachedFor(source)?.health ==
+      ServerHealth.webPlayer;
+
   /// Resolves the current non-direct source (web player / landing link) and
   /// replaces it in place so retries and the server list use the final URL.
   Future<bool> _resolveEmbedSourceIfNeeded() async {
@@ -670,9 +683,13 @@ class _PlayerScreenState extends State<PlayerScreen>
       });
     }
     try {
-      final resolved = await EmbedStreamResolver.instance.resolve(
-        _activeSource,
-      );
+      // A short direct-extraction attempt: simple embeds resolve within a
+      // second or two, while JavaScript-heavy pages (VidSrc) are better handed
+      // straight to the embedded web player instead of waiting out the full
+      // resolver budget.
+      final resolved = await EmbedStreamResolver.instance
+          .resolve(_activeSource)
+          .timeout(const Duration(seconds: 4));
       if (resolved == null || !_isDirectSource(resolved)) return false;
       _activeSource = resolved;
       if (_currentSourceIndex >= 0 && _currentSourceIndex < _sources.length) {
@@ -690,6 +707,60 @@ class _PlayerScreenState extends State<PlayerScreen>
       if (mounted) {
         setState(() => _isResolvingEmbed = false);
       }
+    }
+  }
+
+  String _webPlayerSubtitle() {
+    final parts = <String>[];
+    if (currentSeason != null && currentEpisode != null) {
+      parts.add('S$currentSeason E$currentEpisode');
+    }
+    final server = _activeSource.server?.trim();
+    if (server != null && server.isNotEmpty) {
+      parts.add(server);
+    }
+    final provider = _activeSource.effectiveProviderName.trim();
+    if (provider.isNotEmpty && provider != server) {
+      parts.add(provider);
+    }
+    parts.add('Web Player');
+    return parts.join(' · ');
+  }
+
+  /// Opens a provider web-player page in the embedded WebView. Used when a
+  /// source is an HTML embed that static extraction could not turn into a
+  /// native-playable URL (for example VidSrc).
+  Future<void> _openWebPlayer() async {
+    if (_isOpeningWebPlayer) return;
+    final source = _activeSource;
+    if (!WebPlayerPolicy.shouldOpenInWebPlayer(source)) return;
+    _isOpeningWebPlayer = true;
+    _sourceWatchdogTimer?.cancel();
+    if (!mounted) return;
+    // Initial loading reaches here from initState; let the first player frame
+    // finish before replacing the route with the embedded web player.
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    try {
+      await navigator.pushReplacement<void, void>(
+        MaterialPageRoute(
+          builder: (_) => WebPlayerScreen(
+            mediaTitle: widget.mediaItem.cleanTitle,
+            subtitle: _webPlayerSubtitle(),
+            source: source,
+          ),
+        ),
+      );
+    } catch (e) {
+      debugPrint('PlayerScreen: failed to open web player: $e');
+      _isOpeningWebPlayer = false;
+      if (!mounted) return;
+      handlePlaybackFailure(
+        'This source is a web player page and the embedded player could not '
+        'be opened. Try opening it in your web browser or choose another '
+        'server.',
+      );
     }
   }
 
@@ -730,21 +801,27 @@ class _PlayerScreenState extends State<PlayerScreen>
       // a playable container. Resolve those bounded hops before deciding the
       // source cannot be played.
       if (!_isDirectSource(_activeSource) &&
-          !TorrentService.isMagnetUrl(_activeSource.url)) {
+          !TorrentService.isMagnetUrl(_activeSource.url) &&
+          !_isKnownWebPlayer(_activeSource)) {
         await _resolveEmbedSourceIfNeeded();
         if (!mounted) return;
       }
 
       // Validate that active stream is a direct playable media stream
       if (!_isDirectSource(_activeSource)) {
+        final isMagnet = _activeSource.url.toLowerCase().startsWith('magnet:');
+        // A chosen web-player server plays in the embedded browser. Do this
+        // before falling back to any other direct server so selecting a
+        // VidSrc-style server actually opens that server.
+        if (!isMagnet && WebPlayerPolicy.shouldOpenInWebPlayer(_activeSource)) {
+          await _openWebPlayer();
+          return;
+        }
         final playableIdx = _sources.indexWhere(_isDirectSource);
         if (playableIdx >= 0) {
           _currentSourceIndex = playableIdx;
           _activeSource = _sources[playableIdx];
         } else {
-          final isMagnet = _activeSource.url.toLowerCase().startsWith(
-            'magnet:',
-          );
           handlePlaybackFailure(
             isMagnet
                 ? 'Torrent stream detected. The internal player cannot decode torrent peer-to-peer protocols directly. Please open with an external player (e.g. VLC / Just Player) or choose another server.'
@@ -1107,13 +1184,18 @@ class _PlayerScreenState extends State<PlayerScreen>
       if (!mounted) return;
 
       if (!_isDirectSource(_activeSource) &&
-          !TorrentService.isMagnetUrl(_activeSource.url)) {
+          !TorrentService.isMagnetUrl(_activeSource.url) &&
+          !_isKnownWebPlayer(_activeSource)) {
         await _resolveEmbedSourceIfNeeded();
         if (!mounted) return;
       }
 
       if (!_isDirectSource(_activeSource)) {
         final isMagnet = TorrentService.isMagnetUrl(_activeSource.url);
+        if (!isMagnet && WebPlayerPolicy.shouldOpenInWebPlayer(_activeSource)) {
+          await _openWebPlayer();
+          return;
+        }
         final reason = isMagnet
             ? 'Server ${idx + 1} (${_activeSource.server ?? "Torrent"}) is a torrent magnet link and cannot be decoded directly by the internal player. Try opening in an external player or select another server.'
             : 'Server ${idx + 1} (${_activeSource.server ?? "Web player"}) is a web player or landing page that did not expose a playable stream. Try another server, or open it in your web browser.';

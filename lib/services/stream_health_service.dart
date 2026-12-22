@@ -7,9 +7,10 @@ import 'package:http/http.dart' as http;
 import '../models/stream_source.dart';
 import 'embed_stream_resolver.dart';
 import 'stream_source_classifier.dart';
+import 'web_player_policy.dart';
 
 /// Result of pre-testing one stream/server link.
-enum ServerHealth { working, notWorking, unknown }
+enum ServerHealth { working, webPlayer, notWorking, unknown }
 
 class ServerProbeResult {
   const ServerProbeResult({
@@ -29,6 +30,7 @@ class ServerProbeResult {
   final StreamSource? resolvedSource;
 
   bool get isWorking => health == ServerHealth.working;
+  bool get isWebPlayer => health == ServerHealth.webPlayer;
   bool get isNotWorking => health == ServerHealth.notWorking;
 }
 
@@ -95,6 +97,15 @@ class StreamHealthProbe {
     _inFlight.clear();
   }
 
+  /// Returns a fresh cached verdict without starting a network probe.
+  ServerProbeResult? cachedFor(StreamSource source) {
+    final cached = _cache[keyFor(source)];
+    if (cached == null || !cached.expiresAt.isAfter(DateTime.now())) {
+      return null;
+    }
+    return cached.result;
+  }
+
   /// Probes [source], reusing a fresh cached verdict unless [force] is true.
   Future<ServerProbeResult> probe(StreamSource source, {bool force = false}) {
     final key = keyFor(source);
@@ -109,7 +120,9 @@ class StreamHealthProbe {
 
     final future = _probeInternal(source)
         .then((result) {
-          final ttl = result.health == ServerHealth.working
+          final ttl =
+              result.health == ServerHealth.working ||
+                  result.health == ServerHealth.webPlayer
               ? cacheTtl
               : Duration(seconds: cacheTtl.inSeconds ~/ 2);
           _cache[key] = _CachedProbe(result, DateTime.now().add(ttl));
@@ -201,6 +214,12 @@ class StreamHealthProbe {
         ? preferredIndex
         : 0;
 
+    final preferredHealth = results[keyFor(sources[safePreferred])]?.health;
+    if (preferredHealth == ServerHealth.working ||
+        preferredHealth == ServerHealth.webPlayer) {
+      return safePreferred;
+    }
+
     final working = <int>[];
     for (var i = 0; i < sources.length; i++) {
       if (results[keyFor(sources[i])]?.health == ServerHealth.working) {
@@ -208,13 +227,24 @@ class StreamHealthProbe {
       }
     }
     if (working.isNotEmpty) {
-      return working.contains(safePreferred) ? safePreferred : working.first;
+      return working.first;
+    }
+
+    // Web-player pages can still play in the embedded browser even though
+    // static extraction found no direct media URL.
+    final webPlayable = <int>[];
+    for (var i = 0; i < sources.length; i++) {
+      if (results[keyFor(sources[i])]?.health == ServerHealth.webPlayer) {
+        webPlayable.add(i);
+      }
+    }
+    if (webPlayable.isNotEmpty) {
+      return webPlayable.first;
     }
 
     // Nothing was confirmed working. Avoid a server known to be dead if an
     // untested/unknown one remains, otherwise fall back to the preferred one
     // (the player still shows the real error and lets the user switch).
-    final preferredHealth = results[keyFor(sources[safePreferred])]?.health;
     if (preferredHealth != ServerHealth.notWorking) return safePreferred;
     for (var i = 0; i < sources.length; i++) {
       final health = results[keyFor(sources[i])]?.health;
@@ -271,11 +301,18 @@ class StreamHealthProbe {
 
   Future<ServerProbeResult> _probeEmbedOrLink(StreamSource source) async {
     final watch = Stopwatch()..start();
+    final canUseWebPlayer = WebPlayerPolicy.canLoadUrl(source.url);
+    ServerProbeResult webPlayerResult() => ServerProbeResult(
+      health: ServerHealth.webPlayer,
+      latencyMs: watch.elapsedMilliseconds,
+      reason: 'May play in Web Player',
+    );
     try {
       final resolved = await EmbedStreamResolver.instance
           .resolve(source)
           .timeout(embedTimeout);
       if (resolved == null) {
+        if (canUseWebPlayer) return webPlayerResult();
         return ServerProbeResult(
           health: ServerHealth.notWorking,
           latencyMs: watch.elapsedMilliseconds,
@@ -291,6 +328,7 @@ class StreamHealthProbe {
           resolvedSource: resolved,
         );
       }
+      if (canUseWebPlayer) return webPlayerResult();
       return ServerProbeResult(
         health: ServerHealth.notWorking,
         latencyMs: watch.elapsedMilliseconds,

@@ -209,14 +209,29 @@ void main() {
       },
     );
 
-    test('an embed page with no media is Not working', () async {
+    test('an embed page with no media is playable as a Web Player', () async {
       final probe = StreamHealthProbe(client: client);
       final result = await probe.probe(
         _source('https://provider.example/embed/empty', format: 'Web Embed'),
       );
-      expect(result.health, ServerHealth.notWorking);
-      expect(result.reason, contains('No playable stream'));
+      expect(result.health, ServerHealth.webPlayer);
+      expect(result.isWebPlayer, isTrue);
+      expect(result.reason, contains('Web Player'));
     });
+
+    test(
+      'cachedFor exposes a fresh verdict without another HTTP request',
+      () async {
+        final probe = StreamHealthProbe(client: client);
+        final source = _source('https://cdn.example/good.mp4');
+        expect(probe.cachedFor(source), isNull);
+        await probe.probe(source);
+        final before = requests.length;
+        final cached = probe.cachedFor(source);
+        expect(cached?.health, ServerHealth.working);
+        expect(requests.length, before);
+      },
+    );
 
     test('torrent magnets are reported as Not tested (unknown)', () async {
       final probe = StreamHealthProbe(client: client);
@@ -331,6 +346,61 @@ void main() {
         );
       },
     );
+
+    test('pickBestIndex prefers a Web Player page over unknown and dead', () {
+      final sources = [
+        _source('https://a.example/dead.mp4', server: 'Dead'),
+        _source('https://b.example/unknown.mp4', server: 'Unknown'),
+        _source(
+          'https://vidsrc2.ru/embed/movie/tt1',
+          format: 'Web Embed',
+          server: 'VidSrc',
+        ),
+      ];
+      final results = {
+        StreamHealthProbe.keyFor(sources[0]): const ServerProbeResult(
+          health: ServerHealth.notWorking,
+        ),
+        StreamHealthProbe.keyFor(sources[2]): const ServerProbeResult(
+          health: ServerHealth.webPlayer,
+          reason: 'Plays in Web Player',
+        ),
+      };
+      expect(
+        StreamHealthProbe.pickBestIndex(sources, results, preferredIndex: 0),
+        2,
+      );
+      // A preferred web player is kept.
+      expect(
+        StreamHealthProbe.pickBestIndex(sources, results, preferredIndex: 2),
+        2,
+      );
+      // An explicitly preferred Web Player is kept even if another source
+      // also probes as directly playable.
+      final withWorking = {
+        ...results,
+        StreamHealthProbe.keyFor(sources[1]): const ServerProbeResult(
+          health: ServerHealth.working,
+        ),
+      };
+      expect(
+        StreamHealthProbe.pickBestIndex(
+          sources,
+          withWorking,
+          preferredIndex: 2,
+        ),
+        2,
+      );
+      // Without preferring it, a direct confirmed-working source outranks it.
+      expect(
+        StreamHealthProbe.pickBestIndex(
+          sources,
+          withWorking,
+          preferredIndex: 0,
+        ),
+        1,
+      );
+    });
 
     test('findBest returns the working choice and resolved source', () async {
       final probe = StreamHealthProbe(client: client);

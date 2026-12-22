@@ -152,6 +152,50 @@ void main() {
     expect(selected, 1);
   });
 
+  testWidgets('shows Web Player as playable and sorts it above unknown/dead', (
+    tester,
+  ) async {
+    final sources = [
+      _server('Dead Server', 'https://a.example/dead.mp4'),
+      _server(
+        'VidSrc (vidsrc2.ru)',
+        'https://vidsrc2.ru/embed/movie/tt1',
+        format: 'Web Embed',
+      ),
+      _server('Unknown Server', 'https://c.example/unknown.mp4'),
+    ];
+    final initialHealth = {
+      StreamHealthProbe.keyFor(sources[0]): const ServerProbeResult(
+        health: ServerHealth.notWorking,
+      ),
+      StreamHealthProbe.keyFor(sources[1]): const ServerProbeResult(
+        health: ServerHealth.webPlayer,
+        reason: 'Plays in Web Player',
+      ),
+    };
+
+    await tester.pumpWidget(
+      _wrap(
+        PlayerServerDialog(
+          sources: sources,
+          currentSourceIndex: 0,
+          onSourceSelected: (_) {},
+          autoProbe: false,
+          initialHealth: initialHealth,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('1 web player'), findsWidgets);
+    expect(find.text('Web Player'), findsOneWidget);
+    final webY = tester.getTopLeft(find.text('VidSrc (vidsrc2.ru)')).dy;
+    final unknownY = tester.getTopLeft(find.text('Unknown Server')).dy;
+    final deadY = tester.getTopLeft(find.text('Dead Server')).dy;
+    expect(webY, lessThan(unknownY));
+    expect(unknownY, lessThan(deadY));
+  });
+
   testWidgets('recheck button forces a fresh probe', (tester) async {
     var calls = 0;
     StreamHealthProbe.instance

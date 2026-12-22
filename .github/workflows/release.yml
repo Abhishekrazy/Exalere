@@ -336,6 +336,21 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
+      - name: Ensure NuGet CLI for WebView2 Dependencies
+        shell: pwsh
+        run: |
+          $nugetCmd = Get-Command nuget -ErrorAction SilentlyContinue
+          if (-not $nugetCmd) {
+            $nugetDir = Join-Path $env:RUNNER_TEMP 'nuget-cli'
+            New-Item -ItemType Directory -Force -Path $nugetDir | Out-Null
+            $nugetPath = Join-Path $nugetDir 'nuget.exe'
+            Invoke-WebRequest -Uri 'https://dist.nuget.org/win-x86-commandline/latest/nuget.exe' -OutFile $nugetPath
+            $nugetDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            & $nugetPath help | Select-Object -First 1
+          } else {
+            Write-Host "NuGet CLI already available at $($nugetCmd.Source)"
+          }
+
       - name: Build Windows Desktop Release
         run: |
           flutter build windows --release `

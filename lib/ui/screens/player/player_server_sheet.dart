@@ -189,8 +189,9 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
           int rank(int index) {
             final health = _healthFor(sources[index])?.health;
             if (health == ServerHealth.working) return 0;
-            if (health == ServerHealth.notWorking) return 2;
-            return 1;
+            if (health == ServerHealth.webPlayer) return 1;
+            if (health == ServerHealth.notWorking) return 3;
+            return 2;
           }
 
           final byHealth = rank(a.index).compareTo(rank(b.index));
@@ -200,10 +201,12 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
       for (final source in sources) source.effectiveProviderName,
     };
     var workingCount = 0;
+    var webPlayerCount = 0;
     var failedCount = 0;
     for (final source in sources) {
       final health = _healthFor(source)?.health;
       if (health == ServerHealth.working) workingCount++;
+      if (health == ServerHealth.webPlayer) webPlayerCount++;
       if (health == ServerHealth.notWorking) failedCount++;
     }
     final firstWorkingVisible = visible
@@ -228,6 +231,11 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
 
     final summaryParts = <String>[];
     if (workingCount > 0) summaryParts.add('$workingCount working');
+    if (webPlayerCount > 0) {
+      summaryParts.add(
+        '$webPlayerCount web player${webPlayerCount == 1 ? '' : 's'}',
+      );
+    }
     if (failedCount > 0) summaryParts.add('$failedCount not working');
     if (_probing) summaryParts.add('checking…');
     final baseSubtitle = sources.isEmpty
@@ -794,6 +802,10 @@ class _HealthBadge extends StatelessWidget {
       label = 'Working';
       color = tokens.liveColor;
       icon = Icons.check_circle_rounded;
+    } else if (status == ServerHealth.webPlayer) {
+      label = 'Web Player';
+      color = tokens.primaryAccent;
+      icon = Icons.language_rounded;
     } else if (status == ServerHealth.notWorking) {
       label = 'Not working';
       color = tokens.errorColor;
