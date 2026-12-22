@@ -74,9 +74,9 @@ class _DetailsScreenState extends State<DetailsScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: tokens.surfaceElevated,
-        shape: RoundedRectangleBorder(
-          borderRadius: tokens.borderRadiusMd,
-          side: BorderSide(color: tokens.borderSubtle),
+        shape: tokens.getShapeBorder(
+          radius: tokens.cardRadius,
+          side: BorderSide(color: tokens.borderSubtle, width: AppStroke.border),
         ),
         title: Row(
           children: [
@@ -110,9 +110,7 @@ class _DetailsScreenState extends State<DetailsScreen>
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
-              shape: RoundedRectangleBorder(
-                borderRadius: tokens.borderRadiusSm,
-              ),
+              shape: tokens.shapeSm,
             ),
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('OK'),
@@ -145,19 +143,41 @@ class _DetailsScreenState extends State<DetailsScreen>
       builder: (ctx) => Center(
         child: Container(
           padding: const EdgeInsets.all(26),
-          decoration: BoxDecoration(
+          decoration: tokens.getShapeDecoration(
             color: tokens.surfaceElevated,
-            borderRadius: tokens.borderRadiusLg,
-            border: Border.all(color: tokens.borderSubtle),
-            boxShadow: tokens.getCardShadows(),
-          ),
-          child: SizedBox(
-            width: 42,
-            height: 42,
-            child: CircularProgressIndicator(
-              strokeWidth: 3.5,
-              color: theme.colorScheme.primary,
+            radius: tokens.cardRadius * 1.35,
+            side: BorderSide(
+              color: tokens.borderSubtle,
+              width: AppStroke.border,
             ),
+            shadows: tokens.getCardShadows(),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 42,
+                height: 42,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3.5,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Looking for servers…',
+                style: TextStyle(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Waiting for provider responses',
+                style: TextStyle(color: tokens.textMuted, fontSize: 12),
+              ),
+            ],
           ),
         ),
       ),
@@ -198,7 +218,7 @@ class _DetailsScreenState extends State<DetailsScreen>
       _showErrorDialog(
         resolutionError != null
             ? 'Failed to resolve streaming sources: $resolutionError'
-            : 'No active streams found. Try another title or streaming provider.',
+            : 'No server returned a playable stream in time. Some providers may still be slow or temporarily unavailable — try again or choose another title.',
       );
       return;
     }
@@ -341,9 +361,9 @@ class _DetailsScreenState extends State<DetailsScreen>
         duration: const Duration(seconds: 2),
         backgroundColor: tokens.surfaceElevated,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: tokens.borderRadiusSm,
-          side: BorderSide(color: tokens.borderSubtle),
+        shape: tokens.getShapeBorder(
+          radius: tokens.cardRadius * 0.65,
+          side: BorderSide(color: tokens.borderSubtle, width: AppStroke.border),
         ),
       ),
     );

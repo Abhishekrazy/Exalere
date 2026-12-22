@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 
 import '../../../models/stream_source.dart';
+import '../../../services/stream_source_classifier.dart';
 import '../../theme/app_tokens.dart';
 import '../../widgets/tv/tv_popup_scope.dart';
 import '../../widgets/tv_focusable.dart';
@@ -9,43 +10,11 @@ import 'playback_quality.dart';
 
 enum PlayerServerSheetSection { all, servers, quality }
 
-class _ProviderGroup {
-  final String providerName;
-  final String providerId;
-  final List<({int originalIndex, StreamSource source})> items;
-
-  _ProviderGroup({
-    required this.providerName,
-    required this.providerId,
-    required this.items,
-  });
-
-  bool hasActiveSource(int currentIdx) =>
-      items.any((i) => i.originalIndex == currentIdx);
-
-  String summaryLabel() {
-    final count = items.length;
-    final qualities = items
-        .map(
-          (i) => i.source.resolution.isNotEmpty
-              ? i.source.resolution
-              : i.source.quality,
-        )
-        .where((q) => q.isNotEmpty)
-        .toSet()
-        .take(3)
-        .join(', ');
-    final streamWord = count == 1 ? 'stream' : 'streams';
-    if (qualities.isNotEmpty) {
-      return '$count $streamWord • $qualities';
-    }
-    return '$count $streamWord available';
-  }
-}
-
-/// Centered modal popup dialog for selecting streaming servers.
-/// Step 1: Choose provider (e.g. 4K HD Hub, MovieBox, Dramachi, CircleFTP).
-/// Step 2: Choose stream if multiple streams are available for that provider.
+/// Centered modal popup dialog for selecting a streaming server/source.
+///
+/// Lists every source in one scannable place â€” no provider drill-down â€” with the
+/// provider, quality, format and connection kind visible on each row. A filter
+/// row narrows long lists to Direct, Web player, Torrent or Link sources.
 class PlayerServerDialog extends StatefulWidget {
   final List<StreamSource> sources;
   final int currentSourceIndex;
@@ -112,22 +81,7 @@ class PlayerServerDialog extends StatefulWidget {
 }
 
 class _PlayerServerDialogState extends State<PlayerServerDialog> {
-  String? _selectedProvider;
-
-  Map<String, _ProviderGroup> _buildGroups() {
-    final Map<String, _ProviderGroup> groups = {};
-    for (int i = 0; i < widget.sources.length; i++) {
-      final src = widget.sources[i];
-      final pName = src.effectiveProviderName;
-      final pId = src.effectiveProviderId;
-      groups.putIfAbsent(
-        pName,
-        () => _ProviderGroup(providerName: pName, providerId: pId, items: []),
-      );
-      groups[pName]!.items.add((originalIndex: i, source: src));
-    }
-    return groups;
-  }
+  StreamSourceKind? _filter;
 
   @override
   Widget build(BuildContext context) {
@@ -137,27 +91,37 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
     final screenHeight = mediaQuery.size.height;
     final screenWidth = mediaQuery.size.width;
     final isCompact = screenHeight < 550 || screenWidth < 500;
-    final dialogWidth = (screenWidth * 0.90).clamp(320.0, 520.0);
-    final dialogMaxHeight = (screenHeight * 0.85).clamp(240.0, 540.0);
+    final dialogWidth = (screenWidth * 0.92).clamp(320.0, 560.0);
+    final dialogMaxHeight = (screenHeight * 0.86).clamp(260.0, 620.0);
 
-    final groups = _buildGroups();
-    final selectedGroup = _selectedProvider != null
-        ? groups[_selectedProvider]
-        : null;
+    final sources = widget.sources;
+    final kinds = [
+      for (final source in sources) StreamSourceClassifier.kindOf(source),
+    ];
+    final counts = <StreamSourceKind, int>{};
+    for (final kind in kinds) {
+      counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+    final availableFilters = [
+      for (final kind in StreamSourceKind.values)
+        if ((counts[kind] ?? 0) > 0) kind,
+    ];
+    final activeIndexValid =
+        widget.currentSourceIndex >= 0 &&
+        widget.currentSourceIndex < sources.length;
+    final visible = [
+      for (var i = 0; i < sources.length; i++)
+        if (_filter == null || kinds[i] == _filter) (index: i, kind: kinds[i]),
+    ];
+    final providerNames = {
+      for (final source in sources) source.effectiveProviderName,
+    };
 
     return PopScope(
-      canPop: _selectedProvider == null,
-      onPopInvokedWithResult: (didPop, result) {
-        if (didPop) return;
-        if (_selectedProvider != null) {
-          setState(() {
-            _selectedProvider = null;
-          });
-        }
-      },
+      canPop: true,
       child: Center(
         child: Material(
-          color: Colors.transparent,
+          color: tokens.shadowColor.withValues(alpha: 0),
           child: Container(
             width: dialogWidth,
             constraints: BoxConstraints(maxHeight: dialogMaxHeight),
@@ -173,85 +137,53 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
               child: SafeArea(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: isCompact ? 14 : 20,
+                    horizontal: isCompact ? 14 : 18,
                     vertical: isCompact ? 12 : 16,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Header
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          Icon(
+                            Icons.dns_rounded,
+                            color: theme.colorScheme.primary,
+                            size: isCompact ? 18 : 22,
+                          ),
+                          const SizedBox(width: 8),
                           Expanded(
-                            child: Row(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                if (_selectedProvider != null) ...[
-                                  TvFocusable(
-                                    borderRadius: tokens.borderRadiusPill,
-                                    onTap: () {
-                                      setState(() {
-                                        _selectedProvider = null;
-                                      });
-                                    },
-                                    child: Padding(
-                                      padding: EdgeInsets.all(
-                                        isCompact ? 4 : 6,
-                                      ),
-                                      child: Icon(
-                                        Icons.arrow_back_rounded,
-                                        color: tokens.textPrimary,
-                                        size: isCompact ? 20 : 22,
-                                      ),
-                                    ),
+                                Text(
+                                  'Select Server',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: isCompact ? 15 : 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: tokens.textPrimary,
                                   ),
-                                  const SizedBox(width: 8),
-                                ] else ...[
-                                  Icon(
-                                    Icons.dns_rounded,
-                                    color: theme.colorScheme.primary,
-                                    size: isCompact ? 18 : 22,
-                                  ),
-                                  const SizedBox(width: 8),
-                                ],
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        _selectedProvider != null
-                                            ? _selectedProvider!
-                                            : 'Select Provider',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: isCompact ? 15 : 18,
-                                          fontWeight: FontWeight.bold,
-                                          color: tokens.textPrimary,
-                                        ),
-                                      ),
-                                      Text(
-                                        _selectedProvider != null
-                                            ? 'Choose a stream from this provider'
-                                            : '${groups.length} ${groups.length == 1 ? 'server' : 'servers'} available',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: isCompact ? 11 : 12,
-                                          color: tokens.textMuted,
-                                        ),
-                                      ),
-                                    ],
+                                ),
+                                Text(
+                                  sources.isEmpty
+                                      ? 'No servers available'
+                                      : '${sources.length} ${sources.length == 1 ? 'source' : 'sources'} from '
+                                            '${providerNames.length} ${providerNames.length == 1 ? 'provider' : 'providers'}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: isCompact ? 11 : 12,
+                                    color: tokens.textMuted,
                                   ),
                                 ),
                               ],
                             ),
                           ),
                           TvFocusable(
-                            borderRadius: tokens.borderRadiusPill,
+                            shape: tokens.shapePill,
                             onTap: () {
                               if (Navigator.of(context).canPop()) {
                                 Navigator.of(context).pop();
@@ -268,11 +200,47 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
                           ),
                         ],
                       ),
-                      SizedBox(height: isCompact ? 10 : 14),
-
-                      // List: Step 1 (Providers) or Step 2 (Streams)
+                      if (activeIndexValid) ...[
+                        SizedBox(height: isCompact ? 8 : 10),
+                        _ActiveSourceBanner(
+                          source: sources[widget.currentSourceIndex],
+                          kind: kinds[widget.currentSourceIndex],
+                          isCompact: isCompact,
+                        ),
+                      ],
+                      if (availableFilters.length > 1) ...[
+                        SizedBox(height: isCompact ? 8 : 10),
+                        SizedBox(
+                          height: 42,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            clipBehavior: Clip.none,
+                            child: Row(
+                              children: [
+                                _FilterChip(
+                                  label: 'All (${sources.length})',
+                                  selected: _filter == null,
+                                  isCompact: isCompact,
+                                  onTap: () => setState(() => _filter = null),
+                                ),
+                                for (final kind in availableFilters) ...[
+                                  const SizedBox(width: 8),
+                                  _FilterChip(
+                                    label:
+                                        '${StreamSourceClassifier.label(kind)} (${counts[kind]})',
+                                    selected: _filter == kind,
+                                    isCompact: isCompact,
+                                    onTap: () => setState(() => _filter = kind),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      SizedBox(height: isCompact ? 8 : 12),
                       Flexible(
-                        child: widget.sources.isEmpty
+                        child: sources.isEmpty
                             ? Padding(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 24,
@@ -287,21 +255,54 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
                                   ),
                                 ),
                               )
-                            : (selectedGroup != null
-                                  ? _buildStreamsList(
-                                      context,
-                                      theme,
-                                      tokens,
-                                      selectedGroup,
-                                      isCompact,
-                                    )
-                                  : _buildProvidersList(
-                                      context,
-                                      theme,
-                                      tokens,
-                                      groups.values.toList(),
-                                      isCompact,
-                                    )),
+                            : ListView.builder(
+                                key: const ValueKey('player_servers_flat_list'),
+                                shrinkWrap: true,
+                                clipBehavior: Clip.none,
+                                cacheExtent: 350.0,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 4,
+                                ),
+                                itemCount: visible.length,
+                                itemBuilder: (ctx, position) {
+                                  final entry = visible[position];
+                                  final index = entry.index;
+                                  final source = sources[index];
+                                  final kind = entry.kind;
+                                  final isSelected =
+                                      index == widget.currentSourceIndex;
+                                  final autofocus =
+                                      activeIndexValid &&
+                                          visible.any(
+                                            (e) =>
+                                                e.index ==
+                                                widget.currentSourceIndex,
+                                          )
+                                      ? isSelected
+                                      : position == 0;
+
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                      bottom: isCompact ? 6 : 8,
+                                    ),
+                                    child: _ServerSourceRow(
+                                      index: index,
+                                      source: source,
+                                      kind: kind,
+                                      isSelected: isSelected,
+                                      autofocus: autofocus,
+                                      isCompact: isCompact,
+                                      onTap: () {
+                                        if (Navigator.of(context).canPop()) {
+                                          Navigator.of(context).pop();
+                                        }
+                                        widget.onSourceSelected(index);
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
                       ),
                     ],
                   ),
@@ -313,331 +314,311 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
       ),
     );
   }
+}
 
-  Widget _buildProvidersList(
-    BuildContext context,
-    ThemeData theme,
-    AppDesignTokens tokens,
-    List<_ProviderGroup> groups,
-    bool isCompact,
-  ) {
-    final hasActiveGroup = groups.any(
-      (g) => g.hasActiveSource(widget.currentSourceIndex),
-    );
+class _ActiveSourceBanner extends StatelessWidget {
+  const _ActiveSourceBanner({
+    required this.source,
+    required this.kind,
+    required this.isCompact,
+  });
 
-    return ListView.builder(
-      key: const ValueKey('player_servers_providers_list'),
-      clipBehavior: Clip.none,
-      cacheExtent: 350.0,
-      shrinkWrap: true,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      itemCount: groups.length,
-      itemBuilder: (ctx, idx) {
-        final group = groups[idx];
-        final isActive = group.hasActiveSource(widget.currentSourceIndex);
-        final count = group.items.length;
+  final StreamSource source;
+  final StreamSourceKind kind;
+  final bool isCompact;
 
-        return Padding(
-          padding: EdgeInsets.only(bottom: isCompact ? 6 : 8),
-          child: TvFocusable(
-            autofocus: hasActiveGroup ? isActive : (idx == 0),
-            scaleFactor: 1.04,
-            shape: tokens.shapeSm,
-            borderRadius: tokens.borderRadiusSm,
-            onTap: () {
-              if (count == 1) {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                }
-                widget.onSourceSelected(group.items.first.originalIndex);
-              } else {
-                setState(() {
-                  _selectedProvider = group.providerName;
-                });
-              }
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: isCompact ? 10 : 14,
-                vertical: isCompact ? 10 : 14,
-              ),
-              decoration: tokens.getShapeDecoration(
-                color: isActive
-                    ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                    : tokens.surfaceCard.withValues(alpha: 0.5),
-                radius: tokens.cardRadius * 0.7,
-                side: BorderSide(
-                  color: isActive
-                      ? theme.colorScheme.primary
-                      : tokens.borderSubtle,
-                  width: isActive ? 1.5 : 1,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    isActive
-                        ? Icons.check_circle_rounded
-                        : Icons.cloud_outlined,
-                    color: isActive
-                        ? theme.colorScheme.primary
-                        : tokens.textMuted,
-                    size: isCompact ? 18 : 22,
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final title = (source.server?.trim().isNotEmpty ?? false)
+        ? source.server!.trim()
+        : source.effectiveProviderName;
+    final details = [
+      if (source.effectiveProviderName.isNotEmpty &&
+          source.effectiveProviderName != title)
+        source.effectiveProviderName,
+      if (source.quality.isNotEmpty) source.quality,
+      if (source.format.isNotEmpty) source.format,
+    ].join(' Â· ');
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: isCompact ? 10 : 12,
+        vertical: isCompact ? 8 : 10,
+      ),
+      decoration: tokens.getShapeDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.10),
+        radius: tokens.cardRadius * 0.65,
+        side: BorderSide(
+          color: theme.colorScheme.primary.withValues(alpha: 0.45),
+          width: AppStroke.border,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.play_circle_fill_rounded,
+            color: theme.colorScheme.primary,
+            size: isCompact ? 18 : 20,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Now playing',
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.4,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                group.providerName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: isActive
-                                      ? theme.colorScheme.primary
-                                      : tokens.textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: isCompact ? 13 : 15,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: tokens.getShapeDecoration(
-                                color: tokens.surfaceElevated,
-                                radius: tokens.cardRadius * 0.4,
-                              ),
-                              child: Text(
-                                'Server ${idx + 1}',
-                                style: TextStyle(
-                                  color: tokens.textSecondary,
-                                  fontSize: isCompact ? 10 : 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: tokens.getShapeDecoration(
-                                color: isActive
-                                    ? theme.colorScheme.primary.withValues(
-                                        alpha: 0.2,
-                                      )
-                                    : tokens.surfaceElevated,
-                                radius: tokens.cardRadius * 0.4,
-                              ),
-                              child: Text(
-                                '$count ${count == 1 ? 'stream' : 'streams'}',
-                                style: TextStyle(
-                                  color: isActive
-                                      ? theme.colorScheme.primary
-                                      : tokens.textSecondary,
-                                  fontSize: isCompact ? 10 : 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                ),
+                Text(
+                  details.isEmpty ? title : '$title Â· $details',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: tokens.textPrimary,
+                    fontSize: isCompact ? 12 : 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          _KindBadge(kind: kind, isCompact: isCompact),
+        ],
+      ),
+    );
+  }
+}
 
-                        const SizedBox(height: 3),
-                        Text(
-                          group.summaryLabel(),
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.isCompact,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final bool isCompact;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    return TvFocusable(
+      scaleFactor: 1.04,
+      shape: tokens.shapePill,
+      onTap: onTap,
+      child: Container(
+        height: isCompact ? 32 : 34,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.center,
+        decoration: tokens.getShapeDecoration(
+          color: selected
+              ? theme.colorScheme.primary.withValues(alpha: 0.18)
+              : tokens.surfaceCard.withValues(alpha: 0.5),
+          radius: tokens.cardRadius * 2,
+          side: BorderSide(
+            color: selected ? theme.colorScheme.primary : tokens.borderSubtle,
+            width: AppStroke.border,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? theme.colorScheme.primary : tokens.textSecondary,
+            fontSize: isCompact ? 11 : 12,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ServerSourceRow extends StatelessWidget {
+  const _ServerSourceRow({
+    required this.index,
+    required this.source,
+    required this.kind,
+    required this.isSelected,
+    required this.autofocus,
+    required this.isCompact,
+    required this.onTap,
+  });
+
+  final int index;
+  final StreamSource source;
+  final StreamSourceKind kind;
+  final bool isSelected;
+  final bool autofocus;
+  final bool isCompact;
+  final VoidCallback onTap;
+
+  IconData get _icon {
+    switch (kind) {
+      case StreamSourceKind.direct:
+        return Icons.play_circle_outline_rounded;
+      case StreamSourceKind.embed:
+        return Icons.language_rounded;
+      case StreamSourceKind.torrent:
+        return Icons.cloud_download_outlined;
+      case StreamSourceKind.link:
+        return Icons.link_rounded;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    final providerName = source.effectiveProviderName;
+    final rawServer = source.server?.trim() ?? '';
+    final title = rawServer.isNotEmpty
+        ? rawServer
+        : (providerName.isNotEmpty ? providerName : 'Source ${index + 1}');
+    final details = [
+      if (providerName.isNotEmpty && providerName != title) providerName,
+      if (source.quality.isNotEmpty) source.quality,
+      if (source.format.isNotEmpty) source.format,
+    ].join(' Â· ');
+
+    return TvFocusable(
+      autofocus: autofocus,
+      scaleFactor: 1.03,
+      shape: tokens.shapeSm,
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: isCompact ? 10 : 13,
+          vertical: isCompact ? 9 : 11,
+        ),
+        decoration: tokens.getShapeDecoration(
+          color: isSelected
+              ? theme.colorScheme.primary.withValues(alpha: 0.15)
+              : tokens.surfaceCard.withValues(alpha: 0.5),
+          radius: tokens.cardRadius * 0.7,
+          side: BorderSide(
+            color: isSelected ? theme.colorScheme.primary : tokens.borderSubtle,
+            width: isSelected ? AppStroke.focus : AppStroke.border,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isSelected ? Icons.check_circle_rounded : _icon,
+              color: isSelected
+                  ? theme.colorScheme.primary
+                  : tokens.textSecondary,
+              size: isCompact ? 18 : 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: tokens.textMuted,
-                            fontSize: isCompact ? 11 : 12,
+                            color: isSelected
+                                ? theme.colorScheme.primary
+                                : tokens.textPrimary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: isCompact ? 13 : 14,
+                          ),
+                        ),
+                      ),
+                      if (isSelected) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          'Playing',
+                          style: TextStyle(
+                            color: theme.colorScheme.primary,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],
+                    ],
+                  ),
+                  if (details.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      details,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: tokens.textMuted,
+                        fontSize: isCompact ? 11 : 12,
+                      ),
                     ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: tokens.textSecondary,
-                    size: isCompact ? 18 : 22,
-                  ),
+                  ],
                 ],
               ),
             ),
-          ),
-        );
-      },
+            const SizedBox(width: 8),
+            _KindBadge(kind: kind, isCompact: isCompact),
+          ],
+        ),
+      ),
     );
   }
+}
 
-  Widget _buildStreamsList(
-    BuildContext context,
-    ThemeData theme,
-    AppDesignTokens tokens,
-    _ProviderGroup group,
-    bool isCompact,
-  ) {
-    final hasSelectedInGroup = group.items.any(
-      (it) => it.originalIndex == widget.currentSourceIndex,
-    );
+class _KindBadge extends StatelessWidget {
+  const _KindBadge({required this.kind, required this.isCompact});
 
-    return ListView.builder(
-      key: ValueKey(
-        'player_servers_streams_${group.providerId}_${group.providerName}',
+  final StreamSourceKind kind;
+  final bool isCompact;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final Color color;
+    switch (kind) {
+      case StreamSourceKind.direct:
+        color = tokens.liveColor;
+      case StreamSourceKind.torrent:
+        color = tokens.vipColor;
+      case StreamSourceKind.embed:
+      case StreamSourceKind.link:
+        color = tokens.primaryAccent;
+    }
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: isCompact ? 6 : 8, vertical: 3),
+      decoration: tokens.getShapeDecoration(
+        color: color.withValues(alpha: 0.14),
+        radius: tokens.cardRadius * 0.35,
+        side: BorderSide(
+          color: color.withValues(alpha: 0.38),
+          width: AppStroke.border,
+        ),
       ),
-      clipBehavior: Clip.none,
-      cacheExtent: 350.0,
-      shrinkWrap: true,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      itemCount: group.items.length,
-      itemBuilder: (ctx, idx) {
-        final item = group.items[idx];
-        final src = item.source;
-        final isSelected = item.originalIndex == widget.currentSourceIndex;
-        final detailsList = [
-          if (src.formattedSize.isNotEmpty) src.formattedSize,
-          if (src.codec != null && src.codec!.isNotEmpty) src.codec!,
-          if (src.resolution.isNotEmpty) src.resolution,
-        ];
-
-        return Padding(
-          padding: EdgeInsets.only(bottom: isCompact ? 6 : 8),
-          child: TvFocusable(
-            autofocus: hasSelectedInGroup ? isSelected : (idx == 0),
-            scaleFactor: 1.04,
-            shape: tokens.shapeSm,
-            borderRadius: tokens.borderRadiusSm,
-            onTap: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              }
-              widget.onSourceSelected(item.originalIndex);
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: isCompact ? 10 : 14,
-                vertical: isCompact ? 8 : 12,
-              ),
-              decoration: tokens.getShapeDecoration(
-                color: isSelected
-                    ? theme.colorScheme.primary.withValues(alpha: 0.15)
-                    : tokens.surfaceCard.withValues(alpha: 0.5),
-                radius: tokens.cardRadius * 0.7,
-                side: BorderSide(
-                  color: isSelected
-                      ? theme.colorScheme.primary
-                      : tokens.borderSubtle,
-                  width: isSelected ? 1.5 : 1,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    isSelected
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: isSelected
-                        ? theme.colorScheme.primary
-                        : tokens.textMuted,
-                    size: isCompact ? 18 : 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                src.server != null && src.server!.isNotEmpty
-                                    ? src.server!
-                                    : 'Stream ${idx + 1}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? theme.colorScheme.primary
-                                      : tokens.textPrimary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: isCompact ? 13 : 14,
-                                ),
-                              ),
-                            ),
-                            if (src.quality.isNotEmpty) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: tokens.getShapeDecoration(
-                                  color: theme.colorScheme.primary.withValues(
-                                    alpha: 0.2,
-                                  ),
-                                  radius: tokens.cardRadius * 0.4,
-                                ),
-                                child: Text(
-                                  src.quality,
-                                  style: TextStyle(
-                                    color: theme.colorScheme.primary,
-                                    fontSize: isCompact ? 10 : 11,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                            if (src.format.isNotEmpty) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: tokens.getShapeDecoration(
-                                  color: tokens.surfaceCard,
-                                  radius: tokens.cardRadius * 0.4,
-                                ),
-                                child: Text(
-                                  src.format,
-                                  style: TextStyle(
-                                    color: tokens.textSecondary,
-                                    fontSize: isCompact ? 9 : 10,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        if (detailsList.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 3),
-                            child: Text(
-                              detailsList.join(' • '),
-                              style: TextStyle(
-                                color: tokens.textMuted,
-                                fontSize: isCompact ? 11 : 12,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+      child: Text(
+        StreamSourceClassifier.label(kind),
+        style: TextStyle(
+          color: color,
+          fontSize: isCompact ? 9.5 : 10.5,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }
@@ -780,7 +761,7 @@ class PlayerQualityDialog extends StatelessWidget {
                           ),
                         ),
                         TvFocusable(
-                          borderRadius: tokens.borderRadiusPill,
+                          shape: tokens.shapePill,
                           onTap: () {
                             if (Navigator.of(context).canPop()) {
                               Navigator.of(context).pop();
@@ -1062,7 +1043,6 @@ class PlayerQualityDialog extends StatelessWidget {
       autofocus: autofocus,
       scaleFactor: 1.04,
       shape: tokens.shapeSm,
-      borderRadius: tokens.borderRadiusSm,
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(

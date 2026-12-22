@@ -32,19 +32,41 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
       builder: (ctx) => Center(
         child: Container(
           padding: const EdgeInsets.all(26),
-          decoration: BoxDecoration(
+          decoration: ctx.tokens.getShapeDecoration(
             color: ctx.tokens.surfaceElevated,
-            borderRadius: ctx.tokens.borderRadiusLg,
-            border: Border.all(color: ctx.tokens.borderSubtle),
-            boxShadow: ctx.tokens.getCardShadows(),
-          ),
-          child: SizedBox(
-            width: 42,
-            height: 42,
-            child: CircularProgressIndicator(
-              strokeWidth: 3.5,
-              color: ctx.tokens.primaryAccent,
+            radius: ctx.tokens.cardRadius * 1.35,
+            side: BorderSide(
+              color: ctx.tokens.borderSubtle,
+              width: AppStroke.border,
             ),
+            shadows: ctx.tokens.getCardShadows(),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 42,
+                height: 42,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3.5,
+                  color: ctx.tokens.primaryAccent,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Looking for servers…',
+                style: TextStyle(
+                  color: ctx.tokens.textPrimary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Waiting for provider responses',
+                style: TextStyle(color: ctx.tokens.textMuted, fontSize: 12),
+              ),
+            ],
           ),
         ),
       ),
@@ -94,15 +116,15 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
             TvFocusable(
               autofocus: true,
               onTap: () => Navigator.of(ctx).pop(),
-              borderRadius: tokens.borderRadiusSm,
+              shape: tokens.shapeSm,
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 8,
                 ),
-                decoration: BoxDecoration(
+                decoration: tokens.getShapeDecoration(
                   color: tokens.primaryAccent,
-                  borderRadius: tokens.borderRadiusSm,
+                  radius: tokens.cardRadius * 0.65,
                 ),
                 child: Text(
                   'OK',
@@ -175,7 +197,7 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
 
       if (streams.isEmpty) {
         showErrorDialog(
-          'No active stream found for this episode. Try another title or provider.',
+          'No server returned a playable stream for this episode in time. Some providers may still be slow or temporarily unavailable — try again.',
         );
         return;
       }
@@ -317,7 +339,7 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
 
       if (streams.isEmpty) {
         showErrorDialog(
-          'No active stream found for this movie. Try another title or provider.',
+          'No server returned a playable stream for this movie in time. Some providers may still be slow or temporarily unavailable — try again.',
         );
         return;
       }

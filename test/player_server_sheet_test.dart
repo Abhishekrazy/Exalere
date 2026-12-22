@@ -8,7 +8,7 @@ import 'package:exalere/ui/theme/app_themes.dart';
 void main() {
   group('PlayerServerDialog & PlayerQualityDialog Tests', () {
     testWidgets(
-      'PlayerServerDialog renders providers and selects single-stream provider',
+      'PlayerServerDialog lists every source with its provider and selects directly',
       (tester) async {
         int? selectedIdx;
 
@@ -44,17 +44,20 @@ void main() {
           ),
         );
 
-        // Header & provider names must be present
-        expect(find.text('Select Provider'), findsOneWidget);
-        expect(find.text('MovieBox Engine'), findsOneWidget);
-        expect(find.text('4K HD Hub'), findsOneWidget);
+        // Header & provider names must be present in the flat list.
+        expect(find.text('Select Server'), findsOneWidget);
+        expect(find.text('Select Provider'), findsNothing);
+        expect(find.textContaining('MovieBox Engine'), findsWidgets);
+        expect(find.textContaining('4K HD Hub'), findsWidgets);
+        // Two rows + the active-source banner badge.
+        expect(find.text('Direct'), findsNWidgets(3));
 
         // Video Quality options must NOT be present
         expect(find.text('Video Quality'), findsNothing);
         expect(find.text('Auto (Adaptive Bitrate)'), findsNothing);
 
-        // Tap second provider (single stream -> immediately selects)
-        await tester.tap(find.text('4K HD Hub'));
+        // Tapping a source selects it immediately.
+        await tester.tap(find.text('4KHDHub Backup'));
         await tester.pumpAndSettle();
 
         expect(selectedIdx, equals(1));
@@ -62,7 +65,7 @@ void main() {
     );
 
     testWidgets(
-      'PlayerServerDialog drills down into multi-stream provider and supports back navigation',
+      'PlayerServerDialog shows multiple streams from one provider and filters by kind',
       (tester) async {
         int? selectedIdx;
 
@@ -91,6 +94,14 @@ void main() {
             server: 'MovieBox Stream',
             providerName: 'MovieBox Engine',
           ),
+          StreamSource(
+            quality: '1080p',
+            resolution: '1920x1080',
+            format: 'Web Embed',
+            url: 'https://vidsrc.sh/embed/movie/tt1160419',
+            server: 'VidSrc Mirror',
+            providerName: 'VidSrc Engine',
+          ),
         ];
 
         await tester.pumpWidget(
@@ -106,32 +117,26 @@ void main() {
           ),
         );
 
-        // In Step 1: Providers view
-        expect(find.text('Select Provider'), findsOneWidget);
-        expect(find.text('4K HD Hub'), findsOneWidget);
-        expect(find.text('2 streams'), findsOneWidget);
-        expect(find.text('MovieBox Engine'), findsOneWidget);
-
-        // Tap 4K HD Hub (has 2 streams -> drills down to Step 2)
-        await tester.tap(find.text('4K HD Hub'));
-        await tester.pumpAndSettle();
-
-        // Step 2: Streams view for 4K HD Hub
+        // All streams are visible without a provider drill-down.
+        expect(find.text('Select Server'), findsOneWidget);
+        expect(find.textContaining('4K HD Hub'), findsWidgets);
+        expect(find.textContaining('MovieBox Engine'), findsWidgets);
         expect(find.text('Cloudflare R2 (4K)'), findsOneWidget);
         expect(find.text('Cloudflare R2 (1080p)'), findsOneWidget);
-        expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+        expect(find.text('MovieBox Stream'), findsOneWidget);
+        expect(find.text('VidSrc Mirror'), findsOneWidget);
 
-        // Test back button navigation
-        await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+        // Connection-kind filters work without losing the active selection.
+        expect(find.text('Direct (3)'), findsOneWidget);
+        expect(find.text('Web player (1)'), findsOneWidget);
+        await tester.tap(find.text('Web player (1)'));
+        await tester.pumpAndSettle();
+        expect(find.text('VidSrc Mirror'), findsOneWidget);
+        expect(find.text('Cloudflare R2 (4K)'), findsNothing);
+        await tester.tap(find.text('All (4)'));
         await tester.pumpAndSettle();
 
-        // Should return to Step 1
-        expect(find.text('Select Provider'), findsOneWidget);
-
-        // Drill down again and select the second stream (index 1)
-        await tester.tap(find.text('4K HD Hub'));
-        await tester.pumpAndSettle();
-
+        // Select the second stream from 4K HD Hub (index 1).
         await tester.tap(find.text('Cloudflare R2 (1080p)'));
         await tester.pumpAndSettle();
 
@@ -285,7 +290,7 @@ void main() {
           ),
         );
 
-        expect(find.text('Select Provider'), findsOneWidget);
+        expect(find.text('Select Server'), findsOneWidget);
         expect(find.text('Test Server'), findsOneWidget);
       },
     );
