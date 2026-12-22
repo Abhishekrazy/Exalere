@@ -1,147 +1,185 @@
-# Exalere — Nocturne TV
+# Exalere — TV design, Signal Red edition
 
-**The 10-foot redesign. A cinema you can drive with a remote.**
+**Design only. TV only for now. Target: Android TV / Fire TV at 1920 × 1080 (960 × 540 dp at xhdpi).**
 
-Design only — no Flutter code, app tokens, gradients or player logic were changed. The earlier desktop/mobile concept was captured in full and kept at [../exalere-nocturne-v1/](../exalere-nocturne-v1/) for comparison.
+This folder is the current Exalere TV direction. It started as the green “Nocturne” TV redesign and was then pushed further in a second pass requested by the user: add the missing TV destinations, and move from an all-green art-directed theme to the familiar streaming look — a black room, white type, a single red action, big cinematic rows. The theme is called **Signal Red**. It is Exalere's own wordmark, copy and artwork; no third-party logo, UI or artwork is copied.
 
-![Nocturne TV — all six screens](exports/overview.jpg)
+Open a screen from this folder in the design workbench or a browser at 1920 × 1080:
 
----
-
-## Why this replaced the first direction
-
-The first Nocturne concept was made for a desktop window. It was editorial, but the controls were built for reading, not for a sofa: 11–15 px labels, small navigation, no visible remote focus, and a layout that hid the real decisions (resume, source, downloads) in small type.
-
-The TV redesign keeps the room — bottle-green velvet, lamplight cream and projector orange — but rebuilds every interaction for Android TV / Fire TV:
-
-- **10-foot type, mapped to TV units.** At 1920 × 1080 / Android TV xhdpi (960 × 540 dp): **28 px = 14 sp**, **32 px = 16 sp**, **40 px = 20 sp**, **64 px = 32 sp**, **112 px = 56 sp**. Nothing visible is smaller than 28 px; body copy is 32 px. Each screen uses 4–6 distinct sizes (the checker allows 7).
-- **Open, bundled fonts — no Windows-only faces.** The screens render with **Noto Serif** (film titles, page titles), **Roboto** (UI, body, labels) and **Roboto Mono** (clocks, timecodes, sync values). Font files and their licence texts are in [fonts/](fonts/); all are open-licensed and locally bundled so the mockup, Android TV and Fire TV use the same families.
-- **One obvious action per screen.** Home and Film detail focus **Resume from 00:42:10**. Search focuses the first result. Library focuses the first watchlist title. Player opens **More** with its first tool focused. Sources focuses the installed Northlight source.
-- **A real focus state, not a hover state.** Focus is a 4 px lamplight-cream ring (`--focus: #fff8e8`), with a restrained scale/lift on cards and a warm orange halo on primary buttons. Active navigation is shown separately with an orange underline, so “where I am” and “what is selected” never look the same.
-- **A persistent top bar with labels.** Home · Search · Library · Downloads · Sources appear on every browse screen, alongside live source health, the clock and a profile button. On a TV, labels stay visible; nothing collapses to an icon-only rail.
-- **Content first.** Two rows of six 16:9 cards fill the viewport with progress bars, provider badges and large metadata. Supporting metadata on the 6-column shelves is shortened to `year · runtime` so titles and values stay complete and legible at 28 px.
-- **The real Exalere decisions are visible.** Resume progress, four source-health states, a web-player source, source management (check / prioritise / disable / remove / add), in-library downloads with pause and cancel, storage budget and the grouped **More** player tools all have a place on the main path.
-
----
-
-## Screen set — 1920 × 1080
-
-| # | Screen | File | Focus in this capture | What it proves |
+| # | Screen | File | What it covers | Focus ring drawn in capture (design mock) |
 | --- | --- | --- | --- | --- |
-| 01 | Home | [home.html](home.html) | **Resume from 00:42:10** | A hero with a clear next action, Continue watching with progress and time left, and a New from your sources shelf with 12 complete cards. |
-| 02 | Search & browse | [search.html](search.html) | **First result card** | A real search state (“night”), Voice and Clear controls, source/type filters with counts, per-result provider/quality badges and eight readable results. |
-| 03 | Film detail | [title.html](title.html) | **Resume from 00:42:10** | Film facts, synopsis and credits; four actionable sources at a glance (Working, Web player, Checking…, Not tested) and a More like this row. |
-| 04 | Player | [player.html](player.html) | **Audio enhancements** inside the open More menu | Subtitle preview, chaptered timeline, large transport controls, Audio & Subtitles, More (open) with the five advanced tools, and a live source status pill that opens Sources. |
-| 05 | My Library | [library.html](library.html) | **Low Meridian** card in Watchlist | Tabs for Watchlist / Continue watching / Already watched / Playlists / Downloads. The active Watchlist tab shows a six-title grid; the clearly labelled “Quick access” Downloads panel is persistent and contains playable offline rows, pause/cancel for an active download, storage readout and Manage downloads. |
-| 06 | Sources | [sources.html](sources.html) | **Northlight** row in Installed sources | Real source management: Working / Web player / Checking… / Not tested states, a selected-source detail panel, Check now, Move up, Disable, Remove, and Add source. |
+| 01 | Home | [home.html](home.html) | Tonight's feature, Continue watching, New from your sources | Resume from 00:42:10 |
+| 02 | Search & browse | [search.html](search.html) | Query “night”, voice/clear, result filters, 8 results with source tags | First result, The Quiet Hours |
+| 03 | Live TV | [live.html](live.html) | Channel **categories** rail, category filters, M3U playlist management link, channels grid | First channel, Exalere Sport 1 |
+| 04 | Film detail | [title.html](title.html) | Feature info, Resume/My List, Where to watch with source health, More like this | Resume from 00:42:10 |
+| 05 | Player | [player.html](player.html) | Chaptered timeline, transport controls, Audio & Subtitles, More options open | Audio enhancements inside More |
+| 06 | My Library | [library.html](library.html) | Watchlist grid, watchlist tabs, persistent Quick access Downloads panel | Low Meridian card |
+| 07 | Downloads | [downloads.html](downloads.html) | Full Downloads manager, inside Library: filters, storage, offline play, pause/cancel, failed/retry | Play offline on The Quiet Hours |
+| 08 | Sources | [sources.html](sources.html) | Source manager, inside Settings: four source-health states, details, Check now / Move up / Disable / Remove, Add source | Northlight row |
+| 09 | Settings | [settings.html](settings.html) | Settings root with eight hash-targeted panels: seven real Exalere sections + Sources; Content & Playback is the default | Parental Controls toggle (each section has its own first-control focus when targeted) |
 
-All internal links work as static links: Home → Search → Film detail → Player → back; Library cards → Film detail; player status pill → Sources; Downloads links point into the Library downloads panel.
+Exports: [exports/overview.jpg](exports/overview.jpg) and `exports/01-home.jpg` through `exports/09-settings.jpg`.
 
-### Final captures
+## What changed in this pass
 
-- [01-home.jpg](exports/01-home.jpg)
-- [02-search.jpg](exports/02-search.jpg)
-- [03-title.jpg](exports/03-title.jpg)
-- [04-player.jpg](exports/04-player.jpg)
-- [05-library.jpg](exports/05-library.jpg)
-- [06-sources.jpg](exports/06-sources.jpg)
-- [overview.jpg](exports/overview.jpg)
+### 1. From green-green to a streaming-style Signal Red theme
 
-### Captured before the redesign
+- Near-black room: `--bg #08080a`, surface steps `#141416 → #1d1d21 → #2a2a30`; borders are translucent white, not green.
+- White ink and warm-neutral greys; one signal-red action colour: `--primary #e50914` (hover `#f6121d`). Primary buttons and focused primary buttons are red with white text; the focus ring stays white.
+- Green is now reserved for **healthy/ready status dots and labels** only (`--lime #46d369`). Amber marks web-player items, red marks failures/live/progress.
+- Display type is now **Roboto Bold**, not the old Noto Serif: film titles are big white sans headings with a red full-stop, and section headings are bold sans. Roboto (Regular/Medium/Bold) and Roboto Mono (Regular/Medium) are the only bundled faces, with licences in `fonts/`.
+- Top bar is calmer: red Exalere wordmark, Home · Search · Live TV · Library, then a settings gear, clock and avatar. The old source-health pill was removed too; health lives in Settings → Sources (and the Where to watch panel).
+- Original CSS/SVG still art was regraded into a wider cinematic palette (midnight blue, violet, crimson, amber) so the page no longer reads as a wall of green. The hero film frame `assets/quiet-hours-wide.svg` was recoloured from green/teal to midnight blue and amber.
 
-The first direction’s full-page captures are preserved, unmodified, at [../exalere-nocturne-v1/exports/](../exalere-nocturne-v1/exports/): Tonight, Discover, Film detail, Player, Library and Mobile. Those were the reference for this redesign.
+### 2. Live TV is now built around TV channel categories
 
----
+The current Exalere Live TV screen already filters IPTV channels by **Category**, Country, Languages, Favorites, M3U Playlists and Search (see `lib/ui/screens/live_tv_screen.dart` and `lib/models/live_channel.dart`). This design makes Category the primary way to browse:
 
-## Remote / D-pad model
+- A persistent **Categories** rail on the left with All channels (120), **Sports 26** (selected), News 20, Movies 22, Entertainment 18, Kids 10, Music 12, Documentary 12.
+- A category-first channel grid on the right: 15 Sports channel cards visible (3 rows × 5), each 16:9 with resolution + LIVE tag, channel monogram, channel name and Sports / English meta.
+- Category toolbar: **Worldwide** (country), **English** (language), **Favorites**, **Playlists**, and channel search.
+- A “3 M3U playlists · Manage →” link goes to `settings.html#live-tv`, which selects the Live TV & Stream Plugins panel where Custom M3U Playlist / Live TV Playlist / Content Discovery Source live.
+- Channel names, counts, logos/monograms and category numbers are fictional prototype data. The category model reflects the real app filter; real IPTV categories are generated from the M3U playlist and will vary. No fake “on now” schedules or programme data are used.
 
-The design files show one focused element per screen. That is deliberate: on TV, focus is a single cursor, not a hover effect.
+### 3. Settings — mapped to what Exalere actually has today
 
-| Screen | On entry | D-pad order | OK | Back |
-| --- | --- | --- | --- | --- |
-| Home | Resume button | Left/right: Resume ↔ My List; Down: Continue watching row → New from your sources row; Up: top navigation | Opens the player or details | Returns to navigation / exits from top level |
-| Search | First result | Left/right walks the result grid; Up returns to the filter chips and search field; Down reaches the second result row | Opens Film detail | Backs out one level; clears query when the field is focused |
-| Film detail | Resume button | Left/right: Resume ↔ My List; Down: source tiles; then More like this row | Plays the selected source, or opens the related film | Returns to previous screen |
-| Player | First More tool while the menu is open | Up/down through the five tools; Left leaves the menu to the transport row; Right enters values where available | Runs the focused action | Closes More, then exits playback |
-| My Library | First Watchlist card | Left/right through cards; Down: next row; Up: tabs; the Downloads quick-access panel sits on the right | Opens film detail, plays a downloaded title, or pauses/cancels an active download | Returns to previous top-level tab |
-| Sources | First installed source | Up/down through sources and Add source; Right: selected-source details → Check now / Move up / Disable / Remove | Opens detail / runs the action | Returns to previous screen |
+The current TV Settings implementation is `lib/ui/widgets/settings/tv_settings_view.dart`. It is a scrollable root list grouped into these sections:
 
-Rules applied to every control:
+| Current TV Settings section | Items in the current app |
+| --- | --- |
+| Profiles & Local Sync | Viewer Profiles · Local Wi-Fi Sync · Web Remote · Storage & Cache |
+| Appearance & Themes | App Theme · Interface Scale · Corner Style · TV Interface Mode |
+| Content & Playback | Parental Controls · External Player Handoff · Default Audio Language · Auto Skip Intro · Auto Next Episode · Auto-Play Trailers · Only Available Content · Video Decoder |
+| Live TV & Stream Plugins | Custom M3U Playlist · Live TV Playlist · Content Discovery Source |
+| Add-ons & Updates | Add-ons · Refresh Add-on Catalog · Check for Updates · Auto-Check for Updates |
+| Diagnostics | View Captured Log |
+| Support & About | Support & Donate · About Exalere |
 
-- Minimum focusable target is **66 × 66 px**; primary buttons are 72 px high; the pause control is 80 px; the `Check now` / single-row actions are 64 px.
-- Focus rings use `outline`, never a layout-shifting border, so the grid stays still when focus moves.
-- Focused cards lift at 1.035× (1.025× in the denser Library grid) with an opaque shadow; nothing depends on colour alone.
-- `prefers-reduced-motion` removes the breathing lamp and blink transitions.
-- Hover styling exists for the design-workbench mouse, but no control depends on hover.
+The Settings design keeps those real section names and item counts in the left rail, and adds **Sources** as the entry point for the source manager that used to sit in the top bar. All eight root sections now have a preview panel. Pure-CSS `:target` hash switching shows the matching panel and moves the red active-rail highlight to that section — no script is used:
 
----
+- `settings.html#profiles-sync` → Profiles & Local Sync (Viewer Profiles, Local Wi-Fi Sync, Web Remote, Storage & Cache)
+- `settings.html#appearance` → Appearance & Themes (App Theme, Interface Scale, Corner Style, TV Interface Mode)
+- `settings.html` / `#content-playback` → **Content & Playback** (default; the eight real items below)
+- `settings.html#live-tv` → Live TV & Stream Plugins (Custom M3U Playlist, Live TV Playlist, Content Discovery Source)
+- `settings.html#sources` → Sources panel (Northlight, VidSrc, Orion Streams, Local P2P with health states and an **Open Sources** button to [sources.html](sources.html))
+- `settings.html#addons`, `#diagnostics`, `#support` → Add-ons & Updates, Diagnostics, Support & About
 
-## Design tokens, type and TV scale
+The default **Content & Playback** panel uses those eight real item labels, descriptions and control types:
 
-All visual values are in [tokens.css](tokens.css). The final 10-foot type/layout pass is appended to the end of [app.css](app.css).
+- Parental Controls (filter 18+ titles from catalogues and search) — off, focused.
+- External Player Handoff (forward streams to VLC or Just Player) — off.
+- Default Audio Language (auto-select for movies & series) — English.
+- Auto Skip Intro — on.
+- Auto Next Episode (advance when current ends) — on.
+- Auto-Play Trailers (backdrop trailers on details) — off.
+- Only Available Content (filter feeds/search to active streaming plugins) — on.
+- Video Decoder (Hardware, software, or automatic decoding) — Auto (Recommended).
 
-| Role | Token | Value |
+Switch/select values shown are one example profile; the actual app defaults and saved values come from its providers. Item labels and counts on the seven real panels come from the current TV Settings code; Content & Playback uses exact source strings, while brief descriptions on the other panels are paraphrased where the app uses longer or dynamic copy. The current app opens each item in its own TV subpage; those deeper subpages are not drawn yet. The Sources panel is a design addition, not a current Flutter settings section.
+
+### 4. Navigation is decluttered; Sources and Downloads now live where they belong
+
+- **Top bar:** Home · Search · Live TV · Library + Settings gear. Sources and Downloads are no longer top-bar tabs.
+- **Sources → Settings:** Settings' left rail has a **Sources** entry (4 installed; red count) that opens the `#sources` panel; its **Open Sources** button (the control carrying the mock focus ring when that panel is targeted) opens [sources.html](sources.html). The source manager keeps the gear marked current and its **← Settings** crumb points back to `settings.html#sources`. In the player, the source pill is a status readout only; the separate “Choose a different source” circle button is the in-player control for that flow (its overlay is not drawn).
+- **Downloads → Library:** The Library's **Downloads 6** tab, the Quick access panel's **Manage downloads** button and the per-item download rows all lead to [downloads.html](downloads.html). That screen keeps **Library** active in the top bar and shows a **← Library** crumb. The Library quick access rows now mirror the Downloads page: The Quiet Hours (Ready), A Room Facing North (Ready), Salt & Static (62% Downloading) and Night Bus 44 (Failed).
+- **Live TV** remains a top-level tab because it is a channel source of its own; its M3U Playlist controls point to Settings.
+
+## D-pad and focus model
+
+Every screen has exactly one high-contrast white focus ring plus a red glow where the control is a primary action. In this static prototype the ring is drawn with the `.tv-focus` CSS class: it is a **design-only visual mock, not live DOM focus management** (the final HTML has no scripts). The `:focus-visible` selector is also defined for the eventual real UI. The order below is the focus-order specification for implementation; the eventual Flutter screen must move real D-pad focus into the active panel and restore it on Back.
+
+- Home: first focus on Resume; Down moves into Continue watching; Right follows the shelf.
+- Search: click/OK opens query; filters are a competing row group; Down enters results, first result focused.
+- Live TV: focus starts on the selected category's first channel card; Left returns to Categories (selected = Sports); Up reaches filter tools; OK plays channel.
+- Film detail: Resume is focused first; Down reaches Where to watch; source tiles keep their selected state distinct from focus.
+- Player: focus on paused/playing controls; More opens as an overlay; Audio enhancements is the first focused tool; Back closes More.
+- Library: tabs are a separate row group; Down enters the watchlist; the Quick access panel is reached from the right/tabs; Manage downloads opens the full Library → Downloads screen.
+- Downloads: filters are Up; Down moves through rows; Row 1 Play offline is focused; row actions are Pause/Cancel, Retry/Remove or Play offline/Delete; Back returns to Library.
+- Sources (Settings → Sources): row list is left; Down moves rows; Right reaches the detail actions; Add source sits below the list; Back returns to Settings.
+- Settings: Up/Down moves along the left rail; OK follows the rail link (e.g. `#live-tv`, `#sources`), which shows that panel and moves the active highlight; Right must move actual focus into the panel. The mock draws its focus ring on the intended first control of each panel: Content & Playback → Parental Controls switch; Profiles & Local Sync → viewer-profile select; Appearance & Themes → App Theme select; Live TV & Stream Plugins → Custom M3U Playlist select; Sources → Open Sources; Add-ons & Updates → Add-ons select; Diagnostics → View log; Support & About → Donate. Back returns to the rail/item. Live focus handoff is implementation work, not wired in this design.
+
+## Visual system
+
+- Artboard: **1920 × 1080**, 96 px side gutters, 104 px top bar. 8–14 px radii; 2 px interactive borders.
+- Text scale at 1920: **28 / 32 / 40 / 64 / 112 px** = **14 / 16 / 20 / 32 / 56 sp** at Android TV xhdpi. Minimum visible text 28 px; body/synopsis 28–32 px; page titles 64 px; Home/Film detail hero title 112 px.
+- Card titles: single-line with ellipsis on dense shelves; hero titles wrap and the hero grows from its min-height rather than clipping. The full title is always on Film detail.
+- Spacing & states: focus ring `outline: 4px solid #ffffff; outline-offset: 5px`; selected source/channel rows use a red border and tinted background; progress bars and played timeline use signal red; failure states use `--danger #ff5c5c`.
+- Tokens live in [tokens.css](tokens.css); page layouts, theme override, component states and the three new pages' styles live in [app.css](app.css).
+- Fonts are local: `fonts/Roboto-Regular.ttf`, `Roboto-Medium.ttf`, `Roboto-Bold.ttf`, `RobotoMono-Regular.ttf`, `RobotoMono-Medium.ttf`, with Roboto-OFL.txt and RobotoMono-OFL.txt. No system-only font is required.
+- App artwork is original CSS studies plus one SVG hero frame carried over from the earlier design; film titles, people, channels, counts, download sizes and source names are fictional prototype data. No stock photography.
+
+### Readability and measured contrast
+
+**Minimum text at 1920×1080:** 28 px (14 sp on an Android TV xhdpi 960×540 dp layout). Body/synopsis 28–32 px; labels/buttons/chips 28–32 px; section headings 40 px; page titles 64 px; film hero titles 112 px. Settings, Live TV, Downloads and Player stay within 28/32/40/64 px (plus the 112 px hero only on Home/Film detail). The workbench `check_design` pass found no tiny-text issues.
+
+**Measured WCAG 2.x relative-luminance contrast** (sRGB values from the actual tokens):
+
+| Pair | Ratio | Use |
 | --- | --- | --- |
-| Room | `--bg` / `--bg-deep` | `#06120f` / `#030b09` |
-| Raised surfaces | `--surface` / `--surface-2` / `--surface-3` | `#0c1e19` / `#122a23` / `#1b3a30` |
-| Primary ink | `--text` | `#f6f1e4` |
-| Supporting ink | `--text-soft` / `--muted` / `--faint` | `#d8e0d3` / `#a9baaf` / `#8b9f93` |
-| Projector flame | `--primary` / `--primary-ink` | `#ff7448` / `#241008` |
-| Focus | `--focus` | `#fff8e8` |
-| Healthy source | `--lime` | `#c4ed78` |
-| Warning / accent inside art | `--amber` | `#f3c782` |
-| Fragile/error reserve | `--danger` | `#ff9c88` |
+| `#ffffff` on `#08080a` near-black | 20.01:1 | primary text |
+| `#ffffff` on `#141416` card surface | 18.40:1 | titles/labels on cards |
+| `#a7a7b0` muted text on `#141416` | 7.71:1 | metadata/descriptions |
+| `#84848d` faint text on `#141416` | 4.96:1 | tertiary notes (≥ 4.5:1) |
+| `#ff7a80` accessible red text on `#141416` | 7.31:1 | menus/links/active counts where red is text |
+| `#ff666d` accessible red text on `#141416` | 6.46:1 | progress %, live-status text, tool values |
+| `#ff5c5c` failure red on `#141416` | 6.08:1 | Failed/error text |
+| `#46d369` healthy green on `#141416` | 9.45:1 | Working/Ready status |
+| `#f5c56b` amber on `#141416` | 11.46:1 | Web player state/rating |
+| `#ffffff` on `#e50914` signal red | 4.79:1 | primary button/chip labels |
 
-**Font stacks (bundled in `fonts/`):**
+`#e50914` on `#08080a` is 4.17:1. It is therefore **not** used for normal-sized body copy: raw signal red is restricted to the ≥ 32 px bold wordmark, the 112 px hero full-stop, filled action backgrounds with white labels, and non-text accents. Red text at small sizes uses `#ff7a80` / `#ff666d` / `#ff5c5c` above. The focus ring is `#ffffff` at 4 px with a 5 px offset: 20.01:1 against the page near-black and 18.40:1 against card surfaces; on focused primary red buttons the offset leaves the white ring over the dark surrounding room. `check_design` reported no contrast findings; these ratios are computed from the token hex values for the evidence the automated checker does not print.
 
-- Display: `Noto Serif` (regular, semibold, italic).
-- UI and labels: `Roboto` (regular, medium, bold).
-- Clocks, timecodes and sync values: `Roboto Mono` (regular, medium).
+**Scaling:** the 1920×1080 artboard equals 960×540 dp at Android TV xhdpi; logical dp/sp values (28 px → 14 sp, 32 → 16, 40 → 20, 64 → 32, 112 → 56) are the implementation contract. At 720p the same logical 960×540 dp layout relies on TV density/OS scaling; at 4K it should render the same logical layout and let the platform scale. Neither 720p nor 4K has been independently rendered/previewed here.
 
-**Layout:** 1920 × 1080 fixed stage, 96 px side gutters (5% of width), 104 px top bar; a 6-column shelf grid (18 px gaps) on Home and Film detail, 4-column results grid on Search, 3-column Watchlist plus a 512 px quick-access panel on Library, and a 1080 px source list plus 620 px detail panel on Sources. 8–18 px radii; 2 px borders on interactive cards and buttons.
+## What is designed vs. what is real
 
-**Scaling and safe area:** the artboard is 1920 × 1080 = 960 × 540 dp at xhdpi; all screen sizes above are derived from that mapping. For 720p and 4K, implement the same dp/sp layout and let Android TV density scaling render it (no independent reflow): 28 px artboard text is 14 sp on every TV density. The mockups use 96 px title-safe side gutters and keep the top bar within 104 px. Android TV runtime window insets should be honoured for the outermost top and bottom 16 dp; this build has been validated at 1920 × 1080 only, not re-previewed at 720p or 4K.
+**Real, read from the Flutter app to ground this design (no Flutter files changed):**
 
-**Long-title handling:** shelf and card titles are one line with a designed ellipsis (`white-space: nowrap; overflow: hidden; text-overflow: ellipsis`) and tighter tracking on the dense 6-column shelves. The long fictional title **The Glasshouse Tapes** fits the 6-column card at 28 px, and the full name is always available on Film detail. Hero titles use `white-space: normal; text-wrap: balance; overflow-wrap: break-word`; the hero block grows from its min-height instead of clipping, with the shelves following below. For unusually long hero titles, the shelves should scroll in implementation.
+- TV Settings section names, item labels/counts, descriptions and Yes/No option semantics from `tv_settings_view.dart`; settings module list from `settings_screen.dart`.
+- Live TV's category/country/language/favorites/playlists/search filter model from `live_tv_screen.dart`, `live_tv_filter_bar.dart` and `live_channel.dart`; IPTV channel fields (category, language, country, resolution, logo, stream URL).
 
----
+**Design prototype (static HTML/CSS, not wired):**
+
+- All nine screens are static handoff mockups. Buttons like Check now, Pause, Cancel, Retry, Delete and preferences toggles are drawn states, not live logic. Clicking a channel card/Play button opens the existing player mockup. Links resolve to the correct designed screen, but repeated links to the same file are placeholders, not full routes.
+- All eight Settings root sections have a preview panel (seven real sections + Sources). Not drawn yet: the deeper D-pad subpages that each setting opens in the current app; the Add source dialog; the audio sync/subtitle style/storage dialogs; the closed-More player state and the in-player source picker. Those remain the next design scope.
+- Only **1920 × 1080** has been rendered and checked. The density mapping for 720p/4K is intent; it has not been independently previewed.
+- No Flutter implementation was edited. `git show --stat` for this iteration should list only `design/`.
 
 ## File map
 
 ```
 design/exalere-nocturne-tv/
-├── tokens.css                 palette, bundled @font-face, TV primitives, original thumbnail art
-├── app.css                    per-screen layouts, focus / D-pad states, final type/scale pass
-├── home.html                  Home / Continue watching / New from your sources
-├── search.html                Search & browse with filters and results
-├── title.html                 Film detail with Where to watch
-├── player.html                TV player with More options open
-├── library.html               Watchlist + persistent Downloads quick access
-├── sources.html               Installed sources + selected-source actions
-├── fonts/
-│   ├── NotoSerif-*.ttf, Roboto-*.ttf, RobotoMono-*.ttf
-│   └── *-OFL.txt              open-font licence texts
+├── tokens.css                 palette, bundled @font-face, TV primitives, original CSS artwork
+├── app.css                    page layouts, focus/D-pad states, Signal Red theme, Live/Settings/Downloads styles
+├── home.html                  Home / Continue watching / New from sources
+├── search.html                Search & browse
+├── live.html                  Live TV: channel categories + M3U channel grid
+├── title.html                 Film detail / Where to watch / More like this
+├── player.html                Player with More options open
+├── library.html               My Library / Watchlist + Downloads quick access
+├── downloads.html             Library → Downloads manager
+├── sources.html               Settings → Sources manager
+├── settings.html              Settings root: 8 hash-targeted panels (7 real + Sources)
 ├── assets/
-│   └── quiet-hours-wide.svg   wide film frame, re-used from the captured direction
-├── exports/
-│   ├── 01-home.jpg … 06-sources.jpg
-│   └── overview.jpg
+│   └── quiet-hours-wide.svg   midnight-blue/amber hero frame
+├── fonts/                     Roboto + Roboto Mono + OFL licences
+├── exports/                   01-home.jpg … 09-settings.jpg + overview.jpg
+├── page-settings.json         Design workbench metadata (bigscreen, 1920×1080)
 └── README.md
 ```
 
 ## Validation
 
-- `check_design` at **1920 × 1080** on all six screens: **no issues** — no overflow, overlap, contrast, tiny-text or broken-link findings; every page is exactly one viewport tall (`1080`).
-- Type audited per screen: **28 px minimum; 4–5 distinct sizes per screen** (Home, Search, Title, Library, Sources), Player uses 28 / 32 / 40 px. The final `fonts/` bundle is Noto Serif + Roboto + Roboto Mono so no system-only face is required.
-- All internal destination files exist: `home.html`, `search.html`, `title.html`, `player.html`, `library.html`, `sources.html`.
-- **Focus coverage:** every capture shows one focused control: Home → Resume button; Search → first result card; Film detail → Resume button; Player → Audio enhancements tool inside More; Library → Low Meridian card; Sources → Northlight row. The shared `:focus-visible` / `.tv-focus` style is also defined for top-bar tabs, chips, buttons, source tiles, library tabs and mini download buttons, so the same lamplight ring and orange halo apply wherever focus moves.
-- Selected, open, downloading, ready and source-health states are each drawn explicitly on the screen where they matter, distinct from the focus ring.
+- `check_design` on all **9 screens × 1920 × 1080**: **no issues** — no overflow, overlap, text-out-of-box, contrast, tiny-text or broken-link findings; every page is exactly one viewport tall (1080 px). In addition, all seven non-default Settings panels were each loaded through a temporary hash-setting preview copy and passed the same layout checks at 1920×1080; those temporary copies (and their hash-setting scripts) were deleted. The final design source contains no scripts (pure HTML/CSS/SVG).
+- Every default screen shows one mock focus ring drawn with the `.tv-focus` CSS class; every targeted Settings panel shows its ring on the intended first control. **These are static visual mock states, not real DOM focus:** the prototype has no script/runtime focus handoff. The D-pad section above is the focus-order specification for implementation. All internal links checked by the workbench resolve to an existing screen, including `settings.html#live-tv` and `settings.html#sources`.
+- Type audited: minimum 28 px; per-screen distinct sizes 3–5 (limit 7).
+- Measured contrast ratios are in the Readability table above; green is status-only, raw `#e50914` is fill/large-display only, and small red text uses the lighter accessible reds.
+- Manual visual inspection at 1920×1080, per screen: all nine default screens in `exports/` were viewed. Per Settings panel: Content & Playback was viewed via the default capture; Profiles & Local Sync, Appearance & Themes, Live TV & Stream Plugins, Sources, Add-ons & Updates, Diagnostics and Support & About were each viewed via a temporary hash-target preview and also passed `check_design`. So all **8 Settings panels** have both visual inspection and layout checks; only the nine default screens are kept in `exports/`.
 
-## Scope, fixed items and honest limits
+## Known limits / next scope
 
-- **Design only for TV now.** No mobile, tablet or desktop layouts are in this folder; the previous cross-device draft is kept as the v1 record. Nothing under `lib/`, `test/`, `android/` or `windows/` was changed.
-- **Review pass addressed:** the type scale was raised from 22/26 px to 28/32 px after a 10-foot usability review; fonts were changed from Windows-only faces to bundled Noto Serif / Roboto / Roboto Mono; a Sources screen and player-source link were added; downloads gained per-item pause/cancel and offline play links inside a persistent but clearly separate “Quick access” panel; the redundant Watchlist-page playlist strip was removed so tab content is unambiguous; card and hero titles have explicit overflow rules.
-- **Not wired yet.** This is a static HTML/CSS design handoff for the TV experience; the focus order above describes intent for the eventual TV implementation. Sources actions and download actions are designed affordances, not live logic.
-- **Asset note.** Stock photography is not used. The wide film frame is original SVG art carried over from v1; supporting thumbnails are original CSS studies. Film titles, people, durations, ratings and source names are fictional prototype data.
-- **Known missing destinations (next design scope):** the `Add source` control on Sources and `Manage downloads` on Library are present as designed affordances but their full flows are not drawn yet. Next screens would cover an Add source sheet (URL / manifest, type, quality, validation, cancel and error states) and a dedicated Downloads manager (active, ready and failed states, retry, remove, storage limits). Audio sync, subtitle style and storage settings sub-sheets, the closed-More player state and empty/error states are also still to design. In this static capture those controls link back to their current screen or play a downloaded row; they are not live logic.
-- **Not yet previewed:** 1280 × 720 and 3840 × 2160 rendering. These should be checked on target devices before implementation handoff.
+- Static prototype only; not connected to Flutter or provider APIs. Labels/controls are grounded in current TV Settings but values are illustrative example-profile state. All eight root Settings panels are drawn; deeper Settings subpages are still to design.
+- Live TV names/counts/art are fictional; real categories are derived from the loaded M3U playlist. No programme-guide data or playback streams are included.
+- Add source dialog, Settings subpages, in-player source picker and deeper player submenus are not drawn yet.
+- 720p and 4K rendering have not been separately previewed.
+- No Flutter implementation files were changed. This is a design-only handoff.

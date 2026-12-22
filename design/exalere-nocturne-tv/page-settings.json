@@ -12,7 +12,19 @@
         "size": "1920x1080"
       }
     },
+    "live.html": {
+      "original": {
+        "kind": "bigscreen",
+        "size": "1920x1080"
+      }
+    },
     "title.html": {
+      "original": {
+        "kind": "bigscreen",
+        "size": "1920x1080"
+      }
+    },
+    "player.html": {
       "original": {
         "kind": "bigscreen",
         "size": "1920x1080"
@@ -24,7 +36,19 @@
         "size": "1920x1080"
       }
     },
-    "player.html": {
+    "downloads.html": {
+      "original": {
+        "kind": "bigscreen",
+        "size": "1920x1080"
+      }
+    },
+    "sources.html": {
+      "original": {
+        "kind": "bigscreen",
+        "size": "1920x1080"
+      }
+    },
+    "settings.html": {
       "original": {
         "kind": "bigscreen",
         "size": "1920x1080"

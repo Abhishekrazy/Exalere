@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="dsh-design" content="bigscreen 1920x1080">
   <meta name="dsh-capsule" content="black">
-  <title>Sources · Exalere — Nocturne TV</title>
+  <title>Sources · Exalere — Exalere TV</title>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="app.css">
 </head>
@@ -27,13 +27,12 @@
       <nav class="tv-nav" aria-label="Primary">
         <a href="home.html">Home</a>
         <a href="search.html">Search</a>
+        <a href="live.html">Live TV</a>
         <a href="library.html">Library</a>
-        <a href="library.html#downloads">Downloads</a>
-        <a class="is-current" href="sources.html" aria-current="page">Sources</a>
       </nav>
     </div>
     <div class="tv-top-right">
-      <span class="tv-online"><span class="dot"></span>3 sources online</span>
+      <a class="tv-gear is-current" href="settings.html" aria-label="Settings" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 14.9a1.65 1.65 0 0 0 .33 1.82l.06.06-2.66 2.66-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-3.76v-.05a1.65 1.65 0 0 0-1.08-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06-2.66-2.66.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-3.76h.05a1.65 1.65 0 0 0 1.5-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06 2.66-2.66.06.06a1.65 1.65 0 0 0 1.82.33h.02A1.65 1.65 0 0 0 9.72 3.05V3h3.76v.05a1.65 1.65 0 0 0 1.05 1.5 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.66 2.66-.06.06a1.65 1.65 0 0 0-.33 1.82v.02a1.65 1.65 0 0 0 1.51 1.05H21v3.76h-.05a1.65 1.65 0 0 0-1.65 1.27Z"/></svg></a>
       <span class="tv-clock">21:48</span>
       <button class="tv-avatar" type="button" aria-label="Open profile menu">A</button>
     </div>
@@ -42,7 +41,7 @@
   <main class="tv-main">
     <div class="src-head">
       <h1>Sources</h1>
-      <p>Check sources before playback. A failing source is skipped automatically.</p>
+      <p><a class="src-crumb" href="settings.html#sources">← Settings</a> · Check sources before playback. A failing source is skipped automatically.</p>
     </div>
 
     <div class="sources-layout">

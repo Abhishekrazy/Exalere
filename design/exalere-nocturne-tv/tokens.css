@@ -1,30 +1,7 @@
-/* EXALERE / NOCTURNE TV
+/* EXALERE / NOCTURNE TV — SIGNAL RED
    A ten-foot cinema interface for the sofa and the D-pad.
-   Fonts are bundled locally (Noto Serif, Roboto, Roboto Mono — all open licensed). */
-
-@font-face {
-  font-family: "Noto Serif";
-  src: url("fonts/NotoSerif-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Noto Serif";
-  src: url("fonts/NotoSerif-SemiBold.ttf") format("truetype");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Noto Serif";
-  src: url("fonts/NotoSerif-Italic.ttf") format("truetype");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
+   Neutral near-black surfaces, white ink, signal-red actions.
+   Fonts are bundled locally (Roboto and Roboto Mono — both open licensed). */
 
 @font-face {
   font-family: "Roboto";
@@ -67,28 +44,28 @@
 }
 
 :root {
-  --bg: #06120f;
-  --bg-deep: #030b09;
-  --surface: #0c1e19;
-  --surface-2: #122a23;
-  --surface-3: #1b3a30;
-  --line: #294238;
-  --line-soft: rgba(236, 232, 214, 0.12);
-  --line-strong: rgba(236, 232, 214, 0.24);
-  --text: #f6f1e4;
-  --text-soft: #d8e0d3;
-  --muted: #a9baaf;
-  --faint: #8b9f93;
-  --primary: #ff7448;
-  --primary-hi: #ff8d64;
-  --primary-ink: #241008;
-  --primary-soft: rgba(255, 116, 72, 0.16);
-  --lime: #c4ed78;
-  --lime-soft: rgba(196, 237, 120, 0.14);
-  --amber: #f3c782;
-  --danger: #ff9c88;
-  --info: #9bc4f1;
-  --focus: #fff8e8;
+  --bg: #08080a;
+  --bg-deep: #020203;
+  --surface: #141416;
+  --surface-2: #1d1d21;
+  --surface-3: #2a2a30;
+  --line: #38383f;
+  --line-soft: rgba(255, 255, 255, 0.11);
+  --line-strong: rgba(255, 255, 255, 0.24);
+  --text: #ffffff;
+  --text-soft: #d8d8dc;
+  --muted: #a7a7b0;
+  --faint: #84848d;
+  --primary: #e50914;
+  --primary-hi: #f6121d;
+  --primary-ink: #ffffff;
+  --primary-soft: rgba(229, 9, 20, 0.18);
+  --lime: #46d369;
+  --lime-soft: rgba(70, 211, 105, 0.14);
+  --amber: #f5c56b;
+  --danger: #ff5c5c;
+  --info: #7fb6ff;
+  --focus: #ffffff;
   --shadow-md: 0 24px 60px -24px rgba(0, 0, 0, 0.78);
   --shadow-lg: 0 40px 100px -34px rgba(0, 0, 0, 0.9);
   --r-sm: 8px;
@@ -96,7 +73,7 @@
   --r-lg: 18px;
   --r-xl: 24px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-display: "Noto Serif", Georgia, serif;
+  --font-display: "Roboto", "Noto Sans", "Segoe UI", sans-serif;
   --font-sans: "Roboto", "Noto Sans", "Segoe UI", system-ui, sans-serif;
   --font-label: "Roboto", "Noto Sans", "Segoe UI", sans-serif;
   --font-mono: "Roboto Mono", Consolas, ui-monospace, monospace;

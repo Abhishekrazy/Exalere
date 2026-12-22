@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="bigscreen 1920x1080">
+  <meta name="dsh-capsule" content="black">
+  <title>Settings · Exalere</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="tv-screen tv-settings">
+  <div class="tv-grain"></div>
+
+  <header class="tv-top">
+    <div class="tv-top-left">
+      <a class="tv-brand" href="home.html" aria-label="Exalere Home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="tv-nav" aria-label="Primary">
+        <a href="home.html">Home</a>
+        <a href="search.html">Search</a>
+        <a href="live.html">Live TV</a>
+        <a href="library.html">Library</a>
+      </nav>
+    </div>
+    <div class="tv-top-right">
+      <a class="tv-gear is-current" href="settings.html" aria-label="Settings" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 14.9a1.65 1.65 0 0 0 .33 1.82l.06.06-2.66 2.66-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-3.76v-.05a1.65 1.65 0 0 0-1.08-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06-2.66-2.66.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-3.76h.05a1.65 1.65 0 0 0 1.5-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06 2.66-2.66.06.06a1.65 1.65 0 0 0 1.82.33h.02A1.65 1.65 0 0 0 9.72 3.05V3h3.76v.05a1.65 1.65 0 0 0 1.05 1.5 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.66 2.66-.06.06a1.65 1.65 0 0 0-.33 1.82v.02a1.65 1.65 0 0 0 1.51 1.05H21v3.76h-.05a1.65 1.65 0 0 0-1.65 1.27Z"/></svg></a>
+      <span class="tv-clock">21:56</span>
+      <button class="tv-avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <div class="set-head">
+      <h1>Settings</h1>
+      <p>Living Room TV · Profile: Abhishek · Exalere 3.2</p>
+    </div>
+
+    <div class="settings-layout">
+      <nav class="set-cats" aria-label="Settings sections">
+        <a class="set-cat" href="#profiles-sync">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+          Profiles &amp; Local Sync
+          <span class="n" aria-hidden="true">4</span>
+        </a>
+        <a class="set-cat" href="#appearance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.5 0 2.2-1 2.2-2 0-1.4-1-1.9-1-3 0-.8.6-1.3 1.5-1.3h1.9c2 0 3.4-1.2 3.4-3.4A8.2 8.2 0 0 0 12 3.5Z"/><circle cx="8" cy="11" r=".8" fill="currentColor" stroke="none"/><circle cx="11" cy="7.8" r=".8" fill="currentColor" stroke="none"/><circle cx="15" cy="8.5" r=".8" fill="currentColor" stroke="none"/></svg>
+          Appearance &amp; Themes
+          <span class="n" aria-hidden="true">4</span>
+        </a>
+        <a class="set-cat is-current" href="#content-playback">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="m10 8.3 5 3.7-5 3.7Z" fill="currentColor" stroke="none"/></svg>
+          Content &amp; Playback
+          <span class="n" aria-hidden="true">8</span>
+        </a>
+        <a class="set-cat" href="#live-tv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="12" rx="1.6"/><path d="M8 20h8M12 17v3"/></svg>
+          Live TV &amp; Stream Plugins
+          <span class="n" aria-hidden="true">3</span>
+        </a>
+        <a class="set-cat" href="#sources">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5Z"/><path d="m4 7.5 8 3.5 8-3.5M12 11v9"/></svg>
+          Sources
+          <span class="n" aria-hidden="true">4</span>
+        </a>
+        <a class="set-cat" href="#addons">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.7 5.7l2.8 2.8M15.5 15.5l2.8 2.8M18.3 5.7l-2.8 2.8M8.5 15.5l-2.8 2.8"/><circle cx="12" cy="12" r="3"/></svg>
+          Add-ons &amp; Updates
+          <span class="n" aria-hidden="true">4</span>
+        </a>
+        <a class="set-cat" href="#diagnostics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16v12H4zM8 10h8M8 14h5"/></svg>
+          Diagnostics
+          <span class="n" aria-hidden="true">1</span>
+        </a>
+        <a class="set-cat" href="#support">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg>
+          Support &amp; About
+          <span class="n" aria-hidden="true">2</span>
+        </a>
+      </nav>
+
+      <section class="set-panel" id="profiles-sync" aria-labelledby="profiles-sync-title">
+        <h2 id="profiles-sync-title">Profiles &amp; Local Sync</h2>
+        <p>Viewer profiles and ways to keep Exalere in sync across screens.</p>
+        <div class="set-rows">
+          <div class="set-row">
+            <div><span class="set-label">Viewer Profiles</span><div class="set-desc">Switch, create or edit viewer profiles</div></div>
+            <button class="set-select tv-focus" type="button">Abhishek<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Local Wi-Fi Sync</span><div class="set-desc">P2P watch history &amp; progress sync</div></div>
+            <button class="tv-toggle is-on" type="button" role="switch" aria-checked="true" aria-label="Local Wi-Fi Sync, on"></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Web Remote</span><div class="set-desc">Smartphone browser virtual remote</div></div>
+            <button class="set-select" type="button">Zero Install<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Storage &amp; Cache</span><div class="set-desc">Clean stream buffers &amp; image caches</div></div>
+            <button class="set-select" type="button">Manage<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="set-note">Changes are saved on this TV.</div>
+      </section>
+
+      <section class="set-panel" id="appearance" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">Appearance &amp; Themes</h2>
+        <p>Choose how Exalere looks and how much of the screen its interface takes.</p>
+        <div class="set-rows">
+          <div class="set-row">
+            <div><span class="set-label">App Theme</span><div class="set-desc">Select color scheme and ambiance</div></div>
+            <button class="set-select tv-focus" type="button">Signal Red<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Interface Scale</span><div class="set-desc">Make text and controls larger or smaller</div></div>
+            <button class="set-select" type="button">100%<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Corner Style</span><div class="set-desc">Shape of cards, buttons and dialogs</div></div>
+            <button class="set-select" type="button">Rounded<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">TV Interface Mode</span><div class="set-desc">Leanback layout with D-pad navigation</div></div>
+            <button class="tv-toggle is-on" type="button" role="switch" aria-checked="true" aria-label="TV Interface Mode, on"></button>
+          </div>
+        </div>
+        <div class="set-note">Changes apply immediately.</div>
+      </section>
+
+      <section class="set-panel" id="content-playback" aria-labelledby="content-playback-title">
+        <h2 id="content-playback-title">Content &amp; Playback</h2>
+        <p>Choose what appears in feeds and how playback behaves. Values below are one example profile.</p>
+        <div class="set-rows">
+          <div class="set-row">
+            <div><span class="set-label">Parental Controls</span><div class="set-desc">Filter 18+ titles from catalogues and search</div></div>
+            <button class="tv-toggle tv-focus" type="button" role="switch" aria-checked="false" aria-label="Parental Controls filtering, off"></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">External Player Handoff</span><div class="set-desc">Forward streams to VLC or Just Player</div></div>
+            <button class="tv-toggle" type="button" role="switch" aria-checked="false" aria-label="External Player Handoff, off"></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Default Audio Language</span><div class="set-desc">Auto-select language for movies &amp; series</div></div>
+            <button class="set-select" type="button">English<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Auto Skip Intro</span><div class="set-desc">Skip opening themes automatically</div></div>
+            <button class="tv-toggle is-on" type="button" role="switch" aria-checked="true" aria-label="Auto Skip Intro, on"></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Auto Next Episode</span><div class="set-desc">Automatically advance to next episode when current ends</div></div>
+            <button class="tv-toggle is-on" type="button" role="switch" aria-checked="true" aria-label="Auto Next Episode, on"></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Auto-Play Trailers</span><div class="set-desc">Play backdrop trailers on details screen</div></div>
+            <button class="tv-toggle" type="button" role="switch" aria-checked="false" aria-label="Auto-Play Trailers, off"></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Only Available Content</span><div class="set-desc">Filter feeds and search to active streaming plugins</div></div>
+            <button class="tv-toggle is-on" type="button" role="switch" aria-checked="true" aria-label="Only Available Content, on"></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Video Decoder</span><div class="set-desc">Hardware, software, or automatic decoding</div></div>
+            <button class="set-select" type="button">Auto (Recommended)<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="set-note">Changes apply to this profile. Back returns to the item you came from.</div>
+      </section>
+
+      <section class="set-panel" id="live-tv" aria-labelledby="live-tv-title">
+        <h2 id="live-tv-title">Live TV &amp; Stream Plugins</h2>
+        <p>Manage the IPTV playlists and catalogue that feed Live TV and search.</p>
+        <div class="set-rows">
+          <div class="set-row">
+            <div><span class="set-label">Custom M3U Playlist</span><div class="set-desc">Custom IPTV Playlist URL; uses the built-in verified playlist when empty</div></div>
+            <button class="set-select tv-focus" type="button">Built-in verified<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Live TV Playlist</span><div class="set-desc">Add, label and manage multiple IPTV M3U playlists and regional feeds</div></div>
+            <button class="set-select" type="button">3 playlists<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Content Discovery Source</span><div class="set-desc">Select home feed &amp; search catalog provider</div></div>
+            <button class="set-select" type="button">TMDB<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="set-note">Custom URL or the built-in verified playlist is used for Live TV.</div>
+      </section>
+
+      <section class="set-panel" id="sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sources</h2>
+        <p>Installed stream sources, their health and their playback priority.</p>
+        <div class="set-rows">
+          <div class="set-row">
+            <div><span class="set-label">Northlight</span><div class="set-desc">Direct plugin · 4K HDR · priority 1 of 4</div></div>
+            <span class="set-state is-working">● Working</span>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">VidSrc</span><div class="set-desc">Web player · in-app browser · 4K</div></div>
+            <span class="set-state is-web">● Web player</span>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Orion Streams</span><div class="set-desc">Direct plugin · 1080p</div></div>
+            <span class="set-state is-muted">● Checking…</span>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Local P2P</span><div class="set-desc">Torrent engine · MKV</div></div>
+            <span class="set-state is-muted">● Not tested</span>
+          </div>
+        </div>
+        <div class="set-panel-foot">
+          <a class="set-open tv-focus" href="sources.html">Open Sources
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <span class="set-foot-note">4 installed · 2 working now</span>
+        </div>
+      </section>
+
+      <section class="set-panel" id="addons" aria-labelledby="addons-title">
+        <h2 id="addons-title">Add-ons &amp; Updates</h2>
+        <p>Community add-ons and Exalere release updates.</p>
+        <div class="set-rows">
+          <div class="set-row">
+            <div><span class="set-label">Add-ons</span><div class="set-desc">Manage community add-ons</div></div>
+            <button class="set-select tv-focus" type="button">Manage<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Refresh Add-on Catalog</span><div class="set-desc">Reload the available add-on list</div></div>
+            <button class="set-select" type="button">Refresh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Check for Updates</span><div class="set-desc">Current version v3.2</div></div>
+            <button class="set-select" type="button">Check<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">Auto-Check for Updates</span><div class="set-desc">Check for new releases automatically on startup</div></div>
+            <button class="tv-toggle is-on" type="button" role="switch" aria-checked="true" aria-label="Auto-Check for Updates, on"></button>
+          </div>
+        </div>
+        <div class="set-note">Updates are checked over your current connection.</div>
+      </section>
+
+      <section class="set-panel" id="diagnostics" aria-labelledby="diagnostics-title">
+        <h2 id="diagnostics-title">Diagnostics</h2>
+        <p>Inspect this session when something goes wrong.</p>
+        <div class="set-rows">
+          <div class="set-row">
+            <div><span class="set-label">View Captured Log</span><div class="set-desc">Read the current session log</div></div>
+            <button class="set-select tv-focus" type="button">View log<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="set-note">Logs stay on this device.</div>
+      </section>
+
+      <section class="set-panel" id="support" aria-labelledby="support-title">
+        <h2 id="support-title">Support &amp; About</h2>
+        <p>About Exalere and ways to support the project.</p>
+        <div class="set-rows">
+          <div class="set-row">
+            <div><span class="set-label">Support &amp; Donate</span><div class="set-desc">Help keep Exalere free and independent</div></div>
+            <button class="set-select tv-focus" type="button">Donate<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <div class="set-row">
+            <div><span class="set-label">About Exalere</span><div class="set-desc">Version, licences and credits</div></div>
+            <button class="set-select" type="button">Info<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="set-note">Exalere is free to use. Thank you for supporting it.</div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

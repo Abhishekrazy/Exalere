@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="bigscreen 1920x1080">
+  <meta name="dsh-capsule" content="black">
+  <title>Downloads · Exalere</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="tv-screen tv-downloads">
+  <div class="tv-grain"></div>
+
+  <header class="tv-top">
+    <div class="tv-top-left">
+      <a class="tv-brand" href="home.html" aria-label="Exalere Home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="tv-nav" aria-label="Primary">
+        <a href="home.html">Home</a>
+        <a href="search.html">Search</a>
+        <a href="live.html">Live TV</a>
+        <a class="is-current" href="library.html" aria-current="true">Library</a>
+      </nav>
+    </div>
+    <div class="tv-top-right">
+      <a class="tv-gear" href="settings.html" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 14.9a1.65 1.65 0 0 0 .33 1.82l.06.06-2.66 2.66-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-3.76v-.05a1.65 1.65 0 0 0-1.08-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06-2.66-2.66.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-3.76h.05a1.65 1.65 0 0 0 1.5-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06 2.66-2.66.06.06a1.65 1.65 0 0 0 1.82.33h.02A1.65 1.65 0 0 0 9.72 3.05V3h3.76v.05a1.65 1.65 0 0 0 1.05 1.5 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.66 2.66-.06.06a1.65 1.65 0 0 0-.33 1.82v.02a1.65 1.65 0 0 0 1.51 1.05H21v3.76h-.05a1.65 1.65 0 0 0-1.65 1.27Z"/></svg></a>
+      <span class="tv-clock">21:54</span>
+      <button class="tv-avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <div class="dl-page-head">
+      <div>
+        <h1>Downloads</h1>
+        <p class="page-summary"><a class="dl-crumb" href="library.html">← Library</a> · Available offline on this TV · 6 titles</p>
+      </div>
+      <div class="dl-page-storage">
+        <div class="dl-storage-label"><span>68.4 of 128 GB used</span><span>4.2 GB queued</span></div>
+        <div class="dl-storage-bar" aria-hidden="true"><span class="used"></span><span class="queued"></span></div>
+      </div>
+    </div>
+
+    <div class="dl-filterbar" role="navigation" aria-label="Filter downloads">
+      <a class="tv-chip is-active" href="downloads.html">All <span class="n">6</span></a>
+      <a class="tv-chip" href="downloads.html">Downloading <span class="n">1</span></a>
+      <a class="tv-chip" href="downloads.html">Ready <span class="n">4</span></a>
+      <a class="tv-chip" href="downloads.html">Failed <span class="n">1</span></a>
+      <span class="spacer"></span>
+      <span class="dl-sort">Sorted by recent activity</span>
+    </div>
+
+    <div class="dl-list-page">
+      <div class="dl-item is-selected">
+        <div class="dl-item-thumb thumb t-quiet" aria-hidden="true"><span class="pole"></span><span class="lamp"></span></div>
+        <div class="dl-item-main">
+          <span class="dl-item-title">The Quiet Hours</span>
+          <div class="dl-item-meta"><span>4K HDR</span><span class="dot"></span><span>7.8 GB</span><span class="dot"></span><span>1h 48m</span><span class="dot"></span><span class="st">Ready</span></div>
+        </div>
+        <div class="dl-item-actions">
+          <a class="dl-action dl-action--primary tv-focus" href="player.html">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+            Play offline
+          </a>
+          <button class="dl-action dl-action--ghost" type="button">Delete</button>
+        </div>
+      </div>
+
+      <div class="dl-item">
+        <div class="dl-item-thumb thumb t-north" aria-hidden="true"><span class="beam"></span><span class="window"></span></div>
+        <div class="dl-item-main">
+          <span class="dl-item-title">A Room Facing North</span>
+          <div class="dl-item-meta"><span>HD</span><span class="dot"></span><span>3.1 GB</span><span class="dot"></span><span>1h 42m</span><span class="dot"></span><span class="st">Ready</span></div>
+        </div>
+        <div class="dl-item-actions">
+          <a class="dl-action dl-action--primary" href="player.html">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+            Play offline
+          </a>
+          <button class="dl-action dl-action--ghost" type="button">Delete</button>
+        </div>
+      </div>
+
+      <div class="dl-item">
+        <div class="dl-item-thumb thumb t-salt" aria-hidden="true"><span class="cut"></span><span class="sun"></span></div>
+        <div class="dl-item-main">
+          <span class="dl-item-title">Salt &amp; Static</span>
+          <div class="dl-item-meta"><span>Downloading</span><span class="dot"></span><span>4K</span><span class="dot"></span><span>5.4 of 8.7 GB</span><span class="dot"></span><span class="st is-progress">62%</span><span class="dot"></span><span>about 4 min left</span></div>
+          <div class="dl-progress" aria-hidden="true"><i style="width:62%"></i></div>
+        </div>
+        <div class="dl-item-actions">
+          <button class="dl-action dl-action--ghost" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg>
+            Pause
+          </button>
+          <button class="dl-action dl-action--ghost" type="button">Cancel</button>
+        </div>
+      </div>
+
+      <div class="dl-item is-failed">
+        <div class="dl-item-thumb thumb t-night" aria-hidden="true"><span class="lane"></span></div>
+        <div class="dl-item-main">
+          <span class="dl-item-title">Night Bus 44</span>
+          <div class="dl-item-meta"><span class="st is-failed">Failed</span><span class="dot"></span><span>Connection lost</span><span class="dot"></span><span>HD</span><span class="dot"></span><span>1.4 of 2.8 GB</span></div>
+          <div class="dl-progress" aria-hidden="true"><i style="width:48%"></i></div>
+        </div>
+        <div class="dl-item-actions">
+          <button class="dl-action dl-action--primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 8a8 8 0 1 0 .5 8M19 4v4h-4"/></svg>
+            Retry
+          </button>
+          <button class="dl-action dl-action--ghost" type="button">Remove</button>
+        </div>
+      </div>
+
+      <div class="dl-item">
+        <div class="dl-item-thumb thumb t-glass" aria-hidden="true"><span class="glow"></span><span class="dome"></span></div>
+        <div class="dl-item-main">
+          <span class="dl-item-title">The Glasshouse Tapes</span>
+          <div class="dl-item-meta"><span>4K</span><span class="dot"></span><span>2.4 GB</span><span class="dot"></span><span>1h 14m</span><span class="dot"></span><span class="st">Ready</span></div>
+        </div>
+        <div class="dl-item-actions">
+          <a class="dl-action dl-action--primary" href="player.html">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+            Play offline
+          </a>
+          <button class="dl-action dl-action--ghost" type="button">Delete</button>
+        </div>
+      </div>
+
+      <div class="dl-item">
+        <div class="dl-item-thumb thumb t-harbour" aria-hidden="true"><span class="water"></span></div>
+        <div class="dl-item-main">
+          <span class="dl-item-title">Harbour Lights</span>
+          <div class="dl-item-meta"><span>4K</span><span class="dot"></span><span>5.9 GB</span><span class="dot"></span><span>1h 52m</span><span class="dot"></span><span class="st">Ready</span></div>
+        </div>
+        <div class="dl-item-actions">
+          <a class="dl-action dl-action--primary" href="player.html">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+            Play offline
+          </a>
+          <button class="dl-action dl-action--ghost" type="button">Delete</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+</body>
+</html>

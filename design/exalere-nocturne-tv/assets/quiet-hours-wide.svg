@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A widescreen film frame: a rain-wet night street, a glowing streetlamp, and a lone figure by the tram lines.">
     <defs>
       <linearGradient id="p-sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#17483f"/>
-        <stop offset="0.46" stop-color="#0d2d29"/>
-        <stop offset="1" stop-color="#040b09"/>
+        <stop offset="0" stop-color="#1c2f4d"/>
+        <stop offset="0.46" stop-color="#101b2f"/>
+        <stop offset="1" stop-color="#05070c"/>
       </linearGradient>
       <radialGradient id="p-lamp" cx="50%" cy="50%" r="50%">
         <stop offset="0" stop-color="#ffe3b2" stop-opacity="0.96"/>
@@ -12,14 +12,14 @@
         <stop offset="1" stop-color="#ff723f" stop-opacity="0"/>
       </radialGradient>
       <linearGradient id="p-street" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#12342f"/>
-        <stop offset="0.35" stop-color="#0b201d"/>
-        <stop offset="1" stop-color="#020807"/>
+        <stop offset="0" stop-color="#1b263b"/>
+        <stop offset="0.35" stop-color="#121927"/>
+        <stop offset="1" stop-color="#05070b"/>
       </linearGradient>
       <linearGradient id="p-glass" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#cbe8dc" stop-opacity="0.1"/>
-        <stop offset="0.45" stop-color="#cbe8dc" stop-opacity="0.02"/>
-        <stop offset="1" stop-color="#cbe8dc" stop-opacity="0.08"/>
+        <stop offset="0" stop-color="#d4e2f3" stop-opacity="0.1"/>
+        <stop offset="0.45" stop-color="#d4e2f3" stop-opacity="0.02"/>
+        <stop offset="1" stop-color="#d4e2f3" stop-opacity="0.08"/>
       </linearGradient>
       <radialGradient id="p-vignette" cx="50%" cy="46%" r="72%">
         <stop offset="0.36" stop-color="#020706" stop-opacity="0"/>
@@ -36,7 +36,7 @@
     <rect width="1280" height="800" fill="url(#p-sky)"/>
 
     <!-- distant city -->
-    <g fill="#0a211e">
+    <g fill="#111727">
       <rect x="0" y="250" width="138" height="300"/>
       <rect x="118" y="190" width="92" height="360"/>
       <rect x="194" y="286" width="150" height="264"/>
@@ -49,7 +49,7 @@
       <rect x="1064" y="250" width="122" height="300"/>
       <rect x="1170" y="214" width="110" height="336"/>
     </g>
-    <g fill="#143b34" opacity="0.72">
+    <g fill="#1d2940" opacity="0.72">
       <rect x="20" y="282" width="9" height="12"/><rect x="94" y="302" width="8" height="12"/>
       <rect x="152" y="228" width="8" height="10"/><rect x="214" y="318" width="10" height="14"/>
       <rect x="286" y="350" width="9" height="13"/><rect x="350" y="258" width="8" height="12"/>
@@ -71,9 +71,9 @@
 
     <!-- street / wet ground -->
     <path d="M0 520 L1280 540 L1280 800 L0 800Z" fill="url(#p-street)"/>
-    <path d="M0 540 L1280 560" stroke="#3a6157" stroke-width="1.4" opacity="0.35"/>
-    <path d="M0 598 L1280 626" stroke="#2c4a42" stroke-width="1" opacity="0.35"/>
-    <path d="M0 676 L1280 710" stroke="#223c36" stroke-width="1" opacity="0.3"/>
+    <path d="M0 540 L1280 560" stroke="#3d5570" stroke-width="1.4" opacity="0.35"/>
+    <path d="M0 598 L1280 626" stroke="#2c3a50" stroke-width="1" opacity="0.35"/>
+    <path d="M0 676 L1280 710" stroke="#232b3c" stroke-width="1" opacity="0.3"/>
     <!-- tram rails catching the lamp -->
     <g fill="none" stroke="#ff9a5c" stroke-width="2.2" opacity="0.3" filter="url(#p-soft)">
       <path d="M758 552 L642 800"/><path d="M798 552 L898 800"/>
@@ -81,8 +81,8 @@
 
     <!-- lamp -->
     <circle cx="890" cy="288" r="272" fill="url(#p-lamp)" filter="url(#p-blur)"/>
-    <rect x="887" y="282" width="7" height="278" fill="#030b09"/>
-    <path d="M890 284 Q890 250 848 242" fill="none" stroke="#030b09" stroke-width="7" stroke-linecap="round"/>
+    <rect x="887" y="282" width="7" height="278" fill="#060810"/>
+    <path d="M890 284 Q890 250 848 242" fill="none" stroke="#060810" stroke-width="7" stroke-linecap="round"/>
     <ellipse cx="827" cy="243" rx="32" ry="12" fill="#ffd9a5"/>
     <ellipse cx="827" cy="243" rx="12" ry="7" fill="#fff0d8"/>
     <ellipse cx="862" cy="607" rx="216" ry="34" fill="#ff8a4b" opacity="0.19" filter="url(#p-blur)"/>
@@ -96,21 +96,21 @@
     </g>
 
     <!-- the traveller -->
-    <g fill="#020908">
+    <g fill="#05070c">
       <circle cx="478" cy="430" r="23"/>
       <path d="M454 459 Q478 445 505 460 L521 557 L497 565 L488 672 L461 672 L458 563 L439 670 L411 670 L425 556Z"/>
-      <path d="M456 468 Q409 530 412 599" fill="none" stroke="#020908" stroke-width="14" stroke-linecap="round"/>
+      <path d="M456 468 Q409 530 412 599" fill="none" stroke="#05070c" stroke-width="14" stroke-linecap="round"/>
       <rect x="386" y="590" width="48" height="66" rx="9"/>
-      <path d="M472 480 Q488 602 480 660" fill="none" stroke="#0a1a17" stroke-width="2" opacity="0.8"/>
+      <path d="M472 480 Q488 602 480 660" fill="none" stroke="#0d1019" stroke-width="2" opacity="0.8"/>
     </g>
-    <g fill="none" stroke="#a6bfb0" stroke-width="1.4" opacity="0.25">
+    <g fill="none" stroke="#b4c3d6" stroke-width="1.4" opacity="0.25">
       <path d="M456 461 Q478 448 505 462"/>
       <path d="M493 496 Q502 532 498 566"/>
     </g>
     <ellipse cx="462" cy="690" rx="46" ry="66" fill="#020706" opacity="0.6" filter="url(#p-soft)"/>
 
     <!-- rain on the lens -->
-    <g fill="none" stroke="#d9f1e6" stroke-linecap="round">
+    <g fill="none" stroke="#e1edff" stroke-linecap="round">
       <g opacity="0.24" stroke-width="1.4">
         <path d="M48 10 L38 184"/><path d="M144 68 L137 250"/><path d="M208 0 L198 196"/>
         <path d="M294 96 L284 288"/><path d="M364 22 L355 204"/><path d="M432 70 L422 232"/>
@@ -135,7 +135,7 @@
       <circle cx="148" cy="326" r="50" fill="#e9b376" opacity="0.24"/>
       <circle cx="640" cy="228" r="38" fill="#e7d5ae" opacity="0.12"/>
       <circle cx="1128" cy="430" r="56" fill="#ff6b3d" opacity="0.18"/>
-      <circle cx="270" cy="508" r="30" fill="#b9e56d" opacity="0.1"/>
+      <circle cx="270" cy="508" r="30" fill="#ff9b6b" opacity="0.1"/>
     </g>
 
     <rect width="1280" height="800" fill="url(#p-glass)" opacity="0.34"/>

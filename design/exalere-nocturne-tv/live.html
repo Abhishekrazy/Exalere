@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="bigscreen 1920x1080">
+  <meta name="dsh-capsule" content="black">
+  <title>Live TV · Exalere</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="tv-screen tv-live">
+  <div class="tv-grain"></div>
+
+  <header class="tv-top">
+    <div class="tv-top-left">
+      <a class="tv-brand" href="home.html" aria-label="Exalere Home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="tv-nav" aria-label="Primary">
+        <a href="home.html">Home</a>
+        <a href="search.html">Search</a>
+        <a class="is-current" href="live.html" aria-current="page">Live TV</a>
+        <a href="library.html">Library</a>
+      </nav>
+    </div>
+    <div class="tv-top-right">
+      <a class="tv-gear" href="settings.html" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.3 14.9a1.65 1.65 0 0 0 .33 1.82l.06.06-2.66 2.66-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-3.76v-.05a1.65 1.65 0 0 0-1.08-1.5 1.65 1.65 0 0 0-1.82.33l-.06.06-2.66-2.66.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3v-3.76h.05a1.65 1.65 0 0 0 1.5-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06 2.66-2.66.06.06a1.65 1.65 0 0 0 1.82.33h.02A1.65 1.65 0 0 0 9.72 3.05V3h3.76v.05a1.65 1.65 0 0 0 1.05 1.5 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.66 2.66-.06.06a1.65 1.65 0 0 0-.33 1.82v.02a1.65 1.65 0 0 0 1.51 1.05H21v3.76h-.05a1.65 1.65 0 0 0-1.65 1.27Z"/></svg></a>
+      <span class="tv-clock">21:52</span>
+      <button class="tv-avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <div class="live-head">
+      <h1>Live TV</h1>
+      <p>120 channels · 8 categories · 3 M3U playlists</p>
+    </div>
+
+    <div class="live-browser">
+      <aside class="live-cats" aria-label="Channel categories">
+        <div class="live-cat-head">
+          <h2>Categories</h2>
+          <span class="count">All 120</span>
+        </div>
+        <nav class="live-cat-list" aria-label="Filter channels by category">
+          <a class="live-cat" href="live.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="7" height="6" rx="1"/><rect x="13.5" y="5" width="7" height="6" rx="1"/><rect x="3.5" y="14" width="7" height="5" rx="1"/><rect x="13.5" y="14" width="7" height="5" rx="1"/></svg>
+            <span class="cat-name">All channels</span>
+            <span class="cat-count">120</span>
+          </a>
+          <a class="live-cat is-current" href="live.html" aria-current="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M12 5v7l5 3"/></svg>
+            <span class="cat-name">Sports</span>
+            <span class="cat-count">26</span>
+          </a>
+          <a class="live-cat" href="live.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="6" width="16" height="13" rx="1.5"/><path d="M8 6V4h8v2M8 11h8M8 15h5"/></svg>
+            <span class="cat-name">News</span>
+            <span class="cat-count">20</span>
+          </a>
+          <a class="live-cat" href="live.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m9 9 6 3-6 3Z" fill="currentColor" stroke="none"/></svg>
+            <span class="cat-name">Movies</span>
+            <span class="cat-count">22</span>
+          </a>
+          <a class="live-cat" href="live.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 9h14v9H5zM8 9V6.5A2.5 2.5 0 0 1 10.5 4h3A2.5 2.5 0 0 1 16 6.5V9"/><path d="M8 13h8"/></svg>
+            <span class="cat-name">Entertainment</span>
+            <span class="cat-count">18</span>
+          </a>
+          <a class="live-cat" href="live.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg>
+            <span class="cat-name">Kids</span>
+            <span class="cat-count">10</span>
+          </a>
+          <a class="live-cat" href="live.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+            <span class="cat-name">Music</span>
+            <span class="cat-count">12</span>
+          </a>
+          <a class="live-cat" href="live.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6.5h16v11H4zM8 17.5V21M16 17.5V21M9 10.5h6M9 13.5h4"/></svg>
+            <span class="cat-name">Documentary</span>
+            <span class="cat-count">12</span>
+          </a>
+        </nav>
+        <div class="live-cat-foot">
+          <span>3 M3U playlists</span>
+          <a href="settings.html#live-tv">Manage →</a>
+        </div>
+      </aside>
+
+      <section class="live-content" aria-labelledby="sports-heading">
+        <div class="live-toolbar">
+          <div class="live-toolbar-title">
+            <h2 id="sports-heading">Sports</h2>
+            <span class="count">26 channels</span>
+          </div>
+          <div class="live-tools" aria-label="Live TV filters">
+            <button class="live-tool" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c2.4 2.2 3.6 5 3.6 8.2s-1.2 6-3.6 8.2c-2.4-2.2-3.6-5-3.6-8.2S9.6 6 12 3.8Z"/></svg>
+              Worldwide
+            </button>
+            <button class="live-tool" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h8M8 4v2M5.5 6a6 6 0 0 0 5 5M10.5 6A9 9 0 0 1 4 12M14 20l3.2-8h2L22 20M15.1 17.5h5.3"/></svg>
+              English
+            </button>
+            <button class="live-tool" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z"/></svg>
+              Favorites
+            </button>
+            <button class="live-tool" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><path d="m17.5 15.5 2 2-2 2"/></svg>
+              Playlists
+            </button>
+            <button class="live-tool live-tool--icon" type="button" aria-label="Search channels">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6"/><path d="m15.5 15.5 4.3 4.3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="live-grid">
+          <a class="tv-card tv-focus" href="player.html" aria-label="Exalere Sport 1, Sports, live, 4K">
+            <div class="thumb t-quiet"><span class="pole"></span><span class="lamp"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">S1</span>SPORT 1</span></div>
+            <span class="tv-card-title">Exalere Sport 1</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Exalere Sport 2, Sports, live, HD">
+            <div class="thumb t-low"><span class="tower"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">S2</span>SPORT 2</span></div>
+            <span class="tv-card-title">Exalere Sport 2</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Sport News, Sports, live, HD">
+            <div class="thumb t-salt"><span class="cut"></span><span class="sun"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">SN</span>NEWS</span></div>
+            <span class="tv-card-title">Sport News</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Stadium+, Sports, live, 4K">
+            <div class="thumb t-north"><span class="beam"></span><span class="window"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">ST</span>STADIUM+</span></div>
+            <span class="tv-card-title">Stadium+</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Court Vision, Sports, live, HD">
+            <div class="thumb t-last"><span class="rails"></span><span class="sleepers"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">CV</span>COURT</span></div>
+            <span class="tv-card-title">Court Vision</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+
+          <a class="tv-card" href="player.html" aria-label="Motor Line, Sports, live, HD">
+            <div class="thumb t-harbour"><span class="water"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">ML</span>MOTOR</span></div>
+            <span class="tv-card-title">Motor Line</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Fight Night, Sports, live, HD">
+            <div class="thumb t-paper"><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">FN</span>FIGHT</span></div>
+            <span class="tv-card-title">Fight Night</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Goal Network, Sports, live, 4K">
+            <div class="thumb t-glass"><span class="glow"></span><span class="dome"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">GN</span>GOAL</span></div>
+            <span class="tv-card-title">Goal Network</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Alpine Live, Sports, live, HD">
+            <div class="thumb t-night"><span class="lane"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">AL</span>ALPINE</span></div>
+            <span class="tv-card-title">Alpine Live</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Tennis Now, Sports, live, HD">
+            <div class="thumb t-understudy"><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">TN</span>TENNIS</span></div>
+            <span class="tv-card-title">Tennis Now</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+
+          <a class="tv-card" href="player.html" aria-label="Cyclo+, Sports, live, HD">
+            <div class="thumb t-cold"><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">C+</span>CYCLO+</span></div>
+            <span class="tv-card-title">Cyclo+</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Golf Live, Sports, live, 4K">
+            <div class="thumb t-small"><div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">GL</span>GOLF</span></div>
+            <span class="tv-card-title">Golf Live</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Arena 24, Sports, live, HD">
+            <div class="thumb t-quiet"><span class="pole"></span><span class="lamp"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">24</span>ARENA</span></div>
+            <span class="tv-card-title">Arena 24</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Action Sports, Sports, live, HD">
+            <div class="thumb t-low"><span class="tower"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">AS</span>ACTION</span></div>
+            <span class="tv-card-title">Action Sports</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+          <a class="tv-card" href="player.html" aria-label="Ringside, Sports, live, HD">
+            <div class="thumb t-salt"><span class="cut"></span><span class="sun"></span><div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--orange">LIVE</span></div><span class="live-brand"><span class="mark">RG</span>RINGSIDE</span></div>
+            <span class="tv-card-title">Ringside</span>
+            <span class="tv-card-meta"><span>Sports</span><span class="dot"></span><span>English</span></span>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
