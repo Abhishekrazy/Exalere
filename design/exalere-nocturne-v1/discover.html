@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="desktop 1280x800">
+  <meta name="dsh-capsule" content="black">
+  <title>Discover · Exalere — Nocturne</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap discover">
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <div style="display:flex;align-items:center;">
+      <a class="brand" href="home.html" aria-label="Exalere home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/>
+            <path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="home.html">Tonight</a>
+        <a class="is-current" href="discover.html"><span class="tick"></span>Discover</a>
+        <a href="library.html">Library</a>
+      </nav>
+    </div>
+    <div class="top-actions">
+      <a class="search-key" href="discover.html" aria-label="Search the collection">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.7 15.7 4.3 4.3"/>
+        </svg>
+        <span>Search the collection</span>
+        <kbd>⌘K</kbd>
+      </a>
+      <button class="avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="page-body">
+    <section class="discover-head">
+      <div>
+        <div class="eyebrow">The collection <span style="color:var(--faint)">·</span> <span class="mono">Winter 2026</span></div>
+        <h1>Find something<br><em>that stays.</em></h1>
+      </div>
+      <div class="lede">
+        <p>A living index of films we love — sorted by feeling, not by feed.
+          Quiet discoveries, restored classics and the occasional beautiful accident.</p>
+        <div class="stat-row">
+          <span class="stat"><strong>1,240</strong><span>films</span></span>
+          <span class="stat"><strong>38</strong><span>collections</span></span>
+          <span class="stat"><strong>06</strong><span>new this week</span></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="search-row">
+      <a class="search-big" href="discover.html" aria-label="Search films, people, moods">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.7 15.7 4.3 4.3"/>
+        </svg>
+        <span class="placeholder">Try “a city after rain”, “slow cinema”, or “Mara Voss”…</span>
+        <kbd>⌘ K</kbd>
+      </a>
+      <button class="filter-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M4 7h16M7 12h10M10 17h4"/>
+        </svg>
+        Filters
+        <span class="count-badge">2</span>
+      </button>
+    </div>
+
+    <div class="filter-row" role="navigation" aria-label="Browse by mood">
+      <a class="filter-pill is-active" href="discover.html">All <span class="n">1,240</span></a>
+      <a class="filter-pill" href="discover.html">New restorations <span class="n">18</span></a>
+      <a class="filter-pill" href="discover.html">Slow cinema <span class="n">42</span></a>
+      <a class="filter-pill" href="discover.html">Neo-noir <span class="n">76</span></a>
+      <a class="filter-pill" href="discover.html">Documentary <span class="n">131</span></a>
+      <a class="filter-pill" href="discover.html">Animation <span class="n">64</span></a>
+      <a class="filter-pill" href="discover.html">Under 90 min <span class="n">207</span></a>
+      <span class="spacer"></span>
+      <span class="sort mono">Sorted by <strong style="color:var(--text-soft)">the editors</strong> ↓</span>
+    </div>
+
+    <section class="collection-grid" aria-label="Curated collection and films">
+      <a class="feature-collection" href="title.html">
+        <div class="coll-art">
+          <svg viewBox="0 0 420 340" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Neon and sodium light reflected on wet city streets.">
+            <defs>
+              <linearGradient id="d-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1e4a43"/>
+                <stop offset="0.55" stop-color="#0d2927"/>
+                <stop offset="1" stop-color="#040c0a"/>
+              </linearGradient>
+              <radialGradient id="d-sun" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#ffe0ae" stop-opacity="0.92"/>
+                <stop offset="0.3" stop-color="#ff8a4d" stop-opacity="0.55"/>
+                <stop offset="1" stop-color="#ff723f" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="d-street" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#163a35"/><stop offset="1" stop-color="#06100f"/>
+              </linearGradient>
+              <linearGradient id="d-fade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#020706" stop-opacity="0"/>
+                <stop offset="1" stop-color="#020706" stop-opacity="0.7"/>
+              </linearGradient>
+              <filter id="d-blur"><feGaussianBlur stdDeviation="9"/></filter>
+              <filter id="d-soft"><feGaussianBlur stdDeviation="1.6"/></filter>
+            </defs>
+            <rect width="420" height="340" fill="url(#d-sky)"/>
+            <!-- skyline -->
+            <g fill="#0a211e">
+              <rect x="0" y="102" width="62" height="130"/>
+              <rect x="49" y="68" width="44" height="164"/>
+              <rect x="85" y="122" width="80" height="110"/>
+              <rect x="150" y="86" width="42" height="146"/>
+              <rect x="186" y="138" width="66" height="94"/>
+              <rect x="270" y="74" width="54" height="158"/>
+              <rect x="318" y="110" width="56" height="122"/>
+              <rect x="366" y="60" width="54" height="172"/>
+            </g>
+            <g fill="#ffbf7c" opacity="0.62">
+              <rect x="65" y="92" width="4" height="6"/>
+              <rect x="77" y="124" width="4" height="6"/>
+              <rect x="112" y="142" width="5" height="7"/>
+              <rect x="160" y="110" width="4" height="7"/>
+              <rect x="171" y="150" width="4" height="5"/>
+              <rect x="288" y="98" width="4" height="6"/>
+              <rect x="303" y="128" width="4" height="7"/>
+              <rect x="338" y="146" width="5" height="6"/>
+              <rect x="382" y="88" width="4" height="6"/>
+              <rect x="397" y="130" width="4" height="5"/>
+            </g>
+            <!-- street + glow -->
+            <path d="M0 226 L420 214 L420 340 L0 340Z" fill="url(#d-street)"/>
+            <circle cx="306" cy="136" r="118" fill="url(#d-sun)" filter="url(#d-blur)"/>
+            <path d="M306 140 L306 214" stroke="#04100e" stroke-width="3"/>
+            <ellipse cx="306" cy="142" rx="14" ry="4" fill="#ffe3b2"/>
+            <!-- tram rails and reflections -->
+            <g fill="none" stroke="#ff9b5d" stroke-width="2" opacity="0.33" filter="url(#d-soft)">
+              <path d="M300 228 L278 340"/><path d="M312 228 L334 340"/>
+              <path d="M110 240 L90 320"/><path d="M184 238 L196 318"/>
+            </g>
+            <path d="M0 252 L420 238" stroke="#5a7c70" stroke-width="0.8" opacity="0.34"/>
+            <path d="M0 290 L420 274" stroke="#45645b" stroke-width="0.8" opacity="0.24"/>
+            <!-- distant walker -->
+            <g fill="#020807" opacity="0.9">
+              <circle cx="184" cy="180" r="5"/>
+              <path d="M178 187 Q184 183 191 187 L194 216 L186 219 L183 238 L177 238 L176 214 L166 220 L162 214 L176 198Z"/>
+            </g>
+            <ellipse cx="182" cy="252" rx="16" ry="30" fill="#020706" opacity="0.55" filter="url(#d-soft)"/>
+            <!-- rain -->
+            <g fill="none" stroke="#d9f1e6" stroke-linecap="round" opacity="0.22" stroke-width="0.9">
+              <path d="M30 6 L25 92"/><path d="M78 32 L73 120"/><path d="M124 4 L118 100"/>
+              <path d="M216 12 L211 112"/><path d="M258 48 L253 140"/><path d="M342 28 L337 112"/>
+              <path d="M381 10 L375 96"/><path d="M408 66 L403 162"/><path d="M56 152 L52 220"/>
+              <path d="M236 150 L232 224"/><path d="M361 160 L356 230"/><path d="M99 150 L96 208"/>
+            </g>
+            <rect width="420" height="340" fill="url(#d-fade)"/>
+          </svg>
+          <div class="coll-copy">
+            <div class="eyebrow">Collection No. 07</div>
+            <h2>The City<br><em>After Rain</em></h2>
+            <div class="coll-foot">
+              <span>12 films · 4 new restorations</span>
+              <span class="round-arrow" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <a class="poster-card" href="title.html" aria-label="Low Meridian, 2024, 1h 57m">
+        <div class="poster poster-low">
+          <div class="orbit"></div>
+          <div class="horizon"></div>
+          <div class="tower"></div>
+          <div class="grain-layer"></div>
+          <div class="p-top"><span>Exalere selects</span><span>01</span></div>
+          <div class="p-title">Low<br><em>Meridian</em></div>
+          <div class="p-credit">Isolde Brandt · 2024</div>
+        </div>
+        <div class="poster-meta">
+          <h3>Low Meridian</h3>
+          <span class="mono">2024 · 1h 57m</span>
+        </div>
+      </a>
+
+      <a class="poster-card" href="title.html" aria-label="A Room Facing North, 2023, 1h 42m">
+        <div class="poster poster-north">
+          <div class="beam"></div>
+          <div class="glow-window"></div>
+          <div class="grain-layer"></div>
+          <div class="p-top"><span>Exalere selects</span><span>02</span></div>
+          <div class="p-title">A Room<br><em>Facing North</em></div>
+          <div class="p-credit">Jonas Riis · 2023</div>
+        </div>
+        <div class="poster-meta">
+          <h3>A Room Facing North</h3>
+          <span class="mono">2023 · 1h 42m</span>
+        </div>
+      </a>
+
+      <a class="poster-card" href="title.html" aria-label="Salt and Static, 2025, 1h 36m">
+        <div class="poster poster-salt">
+          <div class="cut"></div>
+          <div class="sun"></div>
+          <div class="grain-layer"></div>
+          <div class="p-top"><span>Exalere selects</span><span>03</span></div>
+          <div class="p-title">Salt<br><em>&amp; Static</em></div>
+          <div class="p-credit">Ama Okafor · 2025</div>
+        </div>
+        <div class="poster-meta">
+          <h3>Salt &amp; Static</h3>
+          <span class="mono">2025 · 1h 36m</span>
+        </div>
+      </a>
+
+      <a class="poster-card" href="title.html" aria-label="After the Last Train, 2022, 1h 51m">
+        <div class="poster poster-last">
+          <div class="rails"></div>
+          <div class="sleepers"></div>
+          <div class="signal-dot"></div>
+          <div class="grain-layer"></div>
+          <div class="p-top"><span>Exalere selects</span><span>04</span></div>
+          <div class="p-title">After<br><em>the Last Train</em></div>
+          <div class="p-credit">Mara Voss · 2022</div>
+        </div>
+        <div class="poster-meta">
+          <h3>After the Last Train</h3>
+          <span class="mono">2022 · 1h 51m</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="notes-block" aria-labelledby="notebooks-title">
+      <div class="section-head">
+        <h2 id="notebooks-title">From the notebooks</h2>
+        <span class="count">THREE THINGS WORTH YOUR TIME</span>
+        <span class="rule"></span>
+        <a class="link-arrow" href="discover.html">All notes <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="notes-row">
+        <a class="note-item" href="title.html">
+          <span class="note-num">01</span>
+          <span>
+            <span class="note-kicker">Director’s note</span>
+            <span class="note-title">Mara Voss on landscapes that refuse to be photographed</span>
+          </span>
+          <span class="arrow">↗</span>
+        </a>
+        <a class="note-item" href="title.html">
+          <span class="note-num">02</span>
+          <span>
+            <span class="note-kicker">Restoration diary</span>
+            <span class="note-title">Bringing the colour back to a 1974 night film</span>
+          </span>
+          <span class="arrow">↗</span>
+        </a>
+        <a class="note-item" href="title.html">
+          <span class="note-num">03</span>
+          <span>
+            <span class="note-kicker">Listening closely</span>
+            <span class="note-title">Why the best soundtracks know when to stay silent</span>
+          </span>
+          <span class="arrow">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

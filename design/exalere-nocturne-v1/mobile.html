@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="app 390x844">
+  <meta name="dsh-capsule" content="black">
+  <title>Tonight · Exalere — Nocturne Mobile</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap mobile-app">
+  <div class="grain"></div>
+
+  <div class="m-status" aria-hidden="true">
+    <span class="status-time">9:41</span>
+    <span class="status-icons">
+      <svg viewBox="0 0 18 14" fill="currentColor"><rect x="0" y="9" width="3" height="5" rx=".6"/><rect x="5" y="6" width="3" height="8" rx=".6"/><rect x="10" y="3" width="3" height="11" rx=".6"/><rect x="15" y="0" width="3" height="14" rx=".6"/></svg>
+      <svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 5.2a12 12 0 0 1 16 0M3.8 8a7.5 7.5 0 0 1 10.4 0M6.7 10.8a3 3 0 0 1 4.6 0"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 26 13" fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".7" y="1" width="21.5" height="11" rx="2.5"/><rect x="2.5" y="2.8" width="16" height="7.4" rx="1" fill="currentColor" stroke="none"/><path d="M23.4 4.4v4.2"/></svg>
+    </span>
+  </div>
+
+  <div class="m-scroll">
+    <header class="m-header">
+      <a class="brand" href="home.html" aria-label="Exalere home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/>
+            <path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <div class="m-header-actions">
+        <a class="m-iconbtn" href="discover.html" aria-label="Search the collection">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.7 15.7 4.3 4.3"/>
+          </svg>
+        </a>
+        <button class="m-avatar-btn" type="button" aria-label="Open profile menu">
+          <span class="avatar">A</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="m-feature" aria-labelledby="m-film-title">
+      <a class="m-art" href="title.html" aria-label="The Quiet Hours — view film details">
+        <svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A lone figure beneath a glowing streetlamp on a rain-soaked night street.">
+          <defs>
+            <linearGradient id="m-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1a4a42"/><stop offset="0.6" stop-color="#0c2a27"/><stop offset="1" stop-color="#040b09"/>
+            </linearGradient>
+            <radialGradient id="m-lamp" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#ffe4b4" stop-opacity="0.95"/>
+              <stop offset="0.2" stop-color="#ff9d55" stop-opacity="0.62"/>
+              <stop offset="0.5" stop-color="#ff713e" stop-opacity="0.17"/>
+              <stop offset="1" stop-color="#ff713e" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="m-street" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#12322d"/><stop offset="1" stop-color="#020807"/>
+            </linearGradient>
+            <filter id="m-blur"><feGaussianBlur stdDeviation="9"/></filter>
+            <filter id="m-soft"><feGaussianBlur stdDeviation="1.5"/></filter>
+          </defs>
+          <rect width="360" height="200" fill="url(#m-sky)"/>
+          <g fill="#0a211e">
+            <rect x="0" y="58" width="46" height="86"/><rect x="36" y="34" width="34" height="110"/>
+            <rect x="65" y="68" width="48" height="76"/><rect x="112" y="42" width="30" height="102"/>
+            <rect x="152" y="74" width="42" height="70"/><rect x="258" y="46" width="40" height="98"/>
+            <rect x="296" y="72" width="44" height="72"/><rect x="330" y="38" width="30" height="106"/>
+          </g>
+          <g fill="#ffbd79" opacity="0.62">
+            <rect x="45" y="52" width="4" height="6"/><rect x="80" y="86" width="4" height="6"/>
+            <rect x="120" y="60" width="4" height="6"/><rect x="166" y="92" width="4" height="5"/>
+            <rect x="272" y="62" width="4" height="6"/><rect x="312" y="92" width="4" height="6"/>
+          </g>
+          <path d="M0 132 L360 136 L360 200 L0 200Z" fill="url(#m-street)"/>
+          <path d="M0 143 L360 147" stroke="#3b6258" stroke-width="0.8" opacity="0.4"/>
+          <ellipse cx="246" cy="76" rx="94" ry="74" fill="url(#m-lamp)" filter="url(#m-blur)"/>
+          <rect x="243" y="74" width="3" height="76" fill="#030b09"/>
+          <path d="M244 75 Q244 63 229 60" fill="none" stroke="#030b09" stroke-width="3.5" stroke-linecap="round"/>
+          <ellipse cx="224" cy="60" rx="12" ry="4.5" fill="#ffd8a3"/>
+          <ellipse cx="224" cy="60" rx="4.5" ry="2.6" fill="#fff0d8"/>
+          <ellipse cx="230" cy="158" rx="72" ry="11" fill="#ff8a4b" opacity="0.19" filter="url(#m-blur)"/>
+          <g opacity="0.58">
+            <rect x="203" y="151" width="3" height="18" fill="#ffb16c" filter="url(#m-soft)"/>
+            <rect x="234" y="155" width="3" height="12" fill="#ff9e56" filter="url(#m-soft)"/>
+            <rect x="263" y="154" width="3" height="16" fill="#ffb16c" filter="url(#m-soft)"/>
+          </g>
+          <g fill="#020908">
+            <circle cx="157" cy="108" r="8"/>
+            <path d="M148 119 Q159 113 170 119 L176 154 L167 158 L164 182 L156 182 L155 156 L147 182 L139 182 L144 154Z"/>
+            <path d="M148 124 Q134 142 135 158" fill="none" stroke="#020908" stroke-width="5" stroke-linecap="round"/>
+            <rect x="128" y="155" width="15" height="21" rx="3"/>
+          </g>
+          <ellipse cx="157" cy="187" rx="17" ry="16" fill="#020706" opacity="0.56" filter="url(#m-soft)"/>
+          <g fill="none" stroke="#d9f1e6" stroke-linecap="round" opacity="0.24" stroke-width="0.9">
+            <path d="M26 8 L22 68"/><path d="M66 28 L63 100"/><path d="M106 6 L102 78"/>
+            <path d="M164 34 L160 104"/><path d="M204 10 L200 72"/><path d="M300 22 L296 96"/>
+            <path d="M338 8 L334 84"/><path d="M56 112 L54 172"/><path d="M284 120 L281 178"/>
+            <path d="M132 118 L130 170"/><path d="M332 118 L329 180"/>
+          </g>
+          <circle cx="70" cy="118" r="24" fill="#e9b376" opacity="0.16" filter="url(#m-blur)"/>
+        </svg>
+        <span class="m-art-tag mono">Frame 001 — 35mm</span>
+        <span class="m-art-no" aria-hidden="true">01</span>
+      </a>
+
+      <div class="m-feature-copy">
+        <div class="hero-eyebrow eyebrow">
+          Tonight only
+          <span class="rule"></span>
+          <span class="mono">Fri 22 Dec · 21:40</span>
+        </div>
+        <h1 id="m-film-title">The <em>Quiet</em><br>Hours<span class="full-stop">.</span></h1>
+        <div class="m-meta">
+          <span>2025</span><span class="sep"></span>
+          <span>Drama</span><span class="sep"></span>
+          <span>1h 48m</span>
+          <span class="chip chip--signal">4K · Dolby</span>
+        </div>
+        <p class="m-synopsis">
+          After the last tram stops running, a night-shift signalman keeps noticing
+          the same stranger at the edge of the platform — waiting for a train that
+          left the timetable years ago.
+        </p>
+        <div class="m-actions">
+          <a class="btn btn--primary" href="player.html">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+            Play feature
+          </a>
+          <button class="btn btn--ghost" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            My list
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="m-later" aria-labelledby="m-later-title">
+      <div class="m-section-head">
+        <h2 id="m-later-title">After the feature</h2>
+        <span class="rule"></span>
+        <span class="mono">03 more tonight</span>
+      </div>
+      <div class="m-strip">
+        <a class="m-card" href="title.html">
+          <div class="strip-art art art-low" data-index="02">
+            <span class="art-lines"></span><span class="grain-layer"></span>
+          </div>
+          <div class="strip-copy">
+            <span class="strip-title">Low Meridian</span>
+            <span class="strip-meta mono">2024 · 1h 57m</span>
+          </div>
+        </a>
+        <a class="m-card" href="title.html">
+          <div class="strip-art art art-north" data-index="03">
+            <span class="window"></span><span class="grain-layer"></span>
+          </div>
+          <div class="strip-copy">
+            <span class="strip-title">A Room Facing North</span>
+            <span class="strip-meta mono">2023 · 1h 42m</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <nav class="m-nav" aria-label="Primary">
+    <a class="m-tab is-current" href="home.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20H4Z"/><path d="M9.5 20v-5h5v5"/></svg>
+      Tonight
+    </a>
+    <a class="m-tab" href="discover.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="m15.2 8.8-2 4.4-4.4 2 2-4.4Z"/></svg>
+      Discover
+    </a>
+    <a class="m-tab" href="library.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4z"/><path d="m16.2 5 3.3-.9 3 14.6-3.3.7z" transform="translate(-1)"/></svg>
+      Library
+    </a>
+    <a class="m-tab" href="library.html#downloads">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></svg>
+      Downloads
+    </a>
+  </nav>
+  <span class="m-home-indicator" aria-hidden="true"></span>
+</div>
+</body>
+</html>

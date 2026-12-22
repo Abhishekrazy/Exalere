@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="bigscreen 1920x1080">
+  <meta name="dsh-capsule" content="black">
+  <title>Player · The Quiet Hours · Exalere — Nocturne TV</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="tv-screen tv-player">
+  <img class="player-stage" src="assets/quiet-hours-wide.svg" alt="Film frame: a rain-wet night street with a glowing streetlamp and a lone figure.">
+  <div class="player-scrim"></div>
+  <div class="tv-grain"></div>
+
+  <header class="tv-player-top">
+    <div class="tp-left">
+      <a class="tv-back" href="title.html" aria-label="Back to The Quiet Hours">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </a>
+      <div>
+        <div class="tp-title">The Quiet Hours</div>
+        <div class="tp-sub">Feature film · 2025 · 4K HDR</div>
+      </div>
+    </div>
+    <div class="tp-right">
+      <a class="tv-player-status is-working" href="sources.html" aria-label="Current source Northlight, working. Change source."><span class="dot"></span>Northlight · 4K HDR · Working</a>
+      <button class="tv-circle" type="button" aria-label="Choose a different source">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <rect x="3.5" y="4.5" width="17" height="11" rx="1.5"/><path d="M8 20h8M12 15.5V20"/>
+        </svg>
+      </button>
+      <button class="tv-circle" type="button" aria-label="Cast to another device">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M4 18.5a1 1 0 1 1 0 .01M4 14a5 5 0 0 1 5 5M4 9a10 10 0 0 1 10 10"/>
+          <rect x="3.5" y="4.5" width="17" height="12" rx="1.5" opacity=".5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="player-cue">
+    <span>“You can set your watch by the 23:40.”</span>
+  </div>
+
+  <section class="tv-more" role="menu" aria-label="More player options">
+    <div class="tv-more-head">
+      <span class="label">More player options</span>
+      <span class="mono">5 tools</span>
+    </div>
+
+    <button class="tv-more-item tv-focus" type="button" role="menuitem">
+      <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+      Audio enhancements
+      <span class="more-val">Flat</span>
+      <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+
+    <button class="tv-more-item" type="button" role="menuitem">
+      <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2M5 5 3 7M19 5l2 2"/></svg>
+      Audio sync delay
+      <span class="more-val">0.0s</span>
+      <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+
+    <button class="tv-more-item" type="button" role="menuitem">
+      <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M8 11h8M8 14.5h5"/></svg>
+      Subtitle sync delay
+      <span class="more-val">+0.0s</span>
+      <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+
+    <button class="tv-more-item" type="button" role="menuitem">
+      <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.5 0 2.2-1 2.2-2 0-1.4-1-1.9-1-3 0-.8.6-1.3 1.5-1.3h1.9c2 0 3.4-1.2 3.4-3.4A8.2 8.2 0 0 0 12 3.5Z"/><circle cx="8" cy="11" r=".8" fill="currentColor" stroke="none"/><circle cx="11" cy="7.8" r=".8" fill="currentColor" stroke="none"/><circle cx="15" cy="8.5" r=".8" fill="currentColor" stroke="none"/></svg>
+      Subtitle appearance &amp; styling
+      <svg class="more-chev no-val" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+
+    <div class="tv-more-sep"></div>
+
+    <button class="tv-more-item" type="button" role="menuitem">
+      <svg class="m-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 17a8 8 0 1 1 14 0"/><path d="m12 13 4-4"/><circle cx="12" cy="13" r="1.3" fill="currentColor" stroke="none"/></svg>
+      Playback speed
+      <span class="more-val">1.0×</span>
+      <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+
+    <div class="tv-more-note">Audio, subtitle and sync settings live here during playback.</div>
+  </section>
+
+  <div class="tv-player-bottom">
+    <div class="tv-timeline" role="slider" aria-label="Playback position" aria-valuemin="0" aria-valuemax="6480" aria-valuenow="2530" tabindex="0">
+      <div class="tv-player-tooltip">
+        <span>Part II · The stranger</span>
+        <span class="t-sep"></span>
+        <span class="t-time">00:42:10</span>
+      </div>
+      <div class="tv-timeline-track">
+        <div class="tv-timeline-buffer"></div>
+        <div class="tv-timeline-played"></div>
+        <span class="tv-timeline-tick" style="left:20%"></span>
+        <span class="tv-timeline-tick" style="left:43%"></span>
+        <span class="tv-timeline-tick" style="left:68%"></span>
+        <span class="tv-timeline-tick" style="left:86%"></span>
+        <span class="tv-timeline-knob"></span>
+      </div>
+      <div class="tv-chapters">
+        <span>I. Last tram</span>
+        <span class="is-now">II. The stranger</span>
+        <span>III. Timetable</span>
+        <span>IV. First light</span>
+      </div>
+    </div>
+
+    <div class="tv-controls">
+      <div class="tc-left">
+        <button class="tv-pause" type="button" aria-label="Pause">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+        <button class="tv-skip" type="button" aria-label="Back 10 seconds">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.2 14.5a13 13 0 1 1-1.4 12"/><path d="M8 7.5V15h7.5"/></svg>
+          <span class="skip-num">10</span>
+        </button>
+        <button class="tv-skip is-forward" type="button" aria-label="Forward 10 seconds">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.2 14.5a13 13 0 1 1-1.4 12"/><path d="M8 7.5V15h7.5"/></svg>
+          <span class="skip-num">10</span>
+        </button>
+        <span class="tv-time"><span>00:42:10</span><span class="total">/</span><span class="total">01:48:00</span></span>
+      </div>
+
+      <div class="tc-right">
+        <button class="tv-pill" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M7.5 11h5M7.5 14.5h8"/></svg>
+          Audio &amp; Subtitles
+        </button>
+        <button class="tv-pill is-open" type="button" aria-haspopup="menu" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+          More
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="desktop 1280x800">
+  <meta name="dsh-capsule" content="black">
+  <title>Library · Exalere — Nocturne</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap library">
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <div style="display:flex;align-items:center;">
+      <a class="brand" href="home.html" aria-label="Exalere home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/>
+            <path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="home.html">Tonight</a>
+        <a href="discover.html">Discover</a>
+        <a class="is-current" href="library.html"><span class="tick"></span>Library</a>
+      </nav>
+    </div>
+    <div class="top-actions">
+      <a class="search-key" href="discover.html" aria-label="Search the collection">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.7 15.7 4.3 4.3"/>
+        </svg>
+        <span>Search the collection</span>
+        <kbd>⌘K</kbd>
+      </a>
+      <button class="avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="page-body">
+    <section class="library-head">
+      <div>
+        <div class="eyebrow">My library <span style="color:var(--faint)">·</span> <span class="mono">26 titles</span></div>
+        <h1>Saved for <em>the dark.</em></h1>
+      </div>
+      <p class="library-lede">
+        Your watchlist, half-watched films and everything tucked away for a
+        night with no signal. It is always yours — even offline.
+      </p>
+    </section>
+
+    <nav class="library-tabs" aria-label="Library sections">
+      <a class="library-tab is-active" href="library.html">Watchlist <span class="n">14</span></a>
+      <a class="library-tab" href="library.html">Continue watching <span class="n">3</span></a>
+      <a class="library-tab" href="library.html">Already watched <span class="n">27</span></a>
+      <a class="library-tab" href="library.html">Playlists <span class="n">4</span></a>
+      <a class="library-tab" href="library.html">Downloads <span class="n">6</span></a>
+      <span class="spacer"></span>
+      <span class="sort mono">Sorted by <strong style="color:var(--text-soft);font-weight:400">recently added</strong> ↓</span>
+    </nav>
+
+    <div class="library-grid">
+      <section aria-labelledby="watchlist-title">
+        <div class="lib-section-head">
+          <h2 id="watchlist-title">Watchlist</h2>
+          <span class="meta mono">14 FILMS &amp; SERIES</span>
+          <span class="rule"></span>
+          <span class="meta mono">2 NOT YET AVAILABLE IN YOUR REGION</span>
+        </div>
+
+        <div class="watchlist">
+          <article class="watch-row">
+            <div class="mini-art poster-low" aria-hidden="true">
+              <span class="orbit"></span><span class="horizon"></span><span class="tower"></span>
+              <span class="grain-layer"></span>
+            </div>
+            <div class="watch-main">
+              <div class="watch-title">Low Meridian</div>
+              <div class="watch-meta">
+                <span>2024</span><span class="sep"></span><span>Sci-fi</span><span class="sep"></span><span>1h 57m</span><span class="sep"></span><span>4K</span>
+              </div>
+              <p class="watch-desc">A radio astronomer keeps hearing a second signal beneath the stars — and someone is answering.</p>
+            </div>
+            <div class="watch-actions">
+              <a class="btn-small" href="player.html">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+                Play
+              </a>
+              <button class="iconbtn" type="button" aria-label="More actions for Low Meridian">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="watch-row">
+            <div class="mini-art poster-north" aria-hidden="true">
+              <span class="beam"></span><span class="glow-window"></span><span class="grain-layer"></span>
+            </div>
+            <div class="watch-main">
+              <div class="watch-title">A Room Facing North</div>
+              <div class="watch-meta">
+                <span>2023</span><span class="sep"></span><span>Drama</span><span class="sep"></span><span>1h 42m</span><span class="sep"></span><span>1080p</span>
+              </div>
+              <p class="watch-desc">A translator moves into her late father’s flat and finds his final note still on the kitchen table.</p>
+            </div>
+            <div class="watch-actions">
+              <a class="btn-small" href="player.html">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+                Play
+              </a>
+              <button class="iconbtn" type="button" aria-label="More actions for A Room Facing North">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="watch-row">
+            <div class="mini-art poster-salt" aria-hidden="true">
+              <span class="cut"></span><span class="sun"></span><span class="grain-layer"></span>
+            </div>
+            <div class="watch-main">
+              <div class="watch-title">Salt &amp; Static</div>
+              <div class="watch-meta">
+                <span>2025</span><span class="sep"></span><span>Mystery</span><span class="sep"></span><span>1h 36m</span><span class="sep"></span><span>4K</span>
+              </div>
+              <p class="watch-desc">A late-night radio host takes a call from a listener who describes a town that vanished in 1987.</p>
+            </div>
+            <div class="watch-actions">
+              <a class="btn-small" href="player.html">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+                Play
+              </a>
+              <button class="iconbtn" type="button" aria-label="More actions for Salt and Static">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="watch-row">
+            <div class="mini-art poster-last" aria-hidden="true">
+              <span class="rails"></span><span class="sleepers"></span><span class="signal-dot"></span><span class="grain-layer"></span>
+            </div>
+            <div class="watch-main">
+              <div class="watch-title">After the Last Train</div>
+              <div class="watch-meta">
+                <span>2022</span><span class="sep"></span><span>Romance</span><span class="sep"></span><span>1h 51m</span><span class="sep"></span><span>1080p</span>
+              </div>
+              <p class="watch-desc">Two strangers share the last carriage home and decide, without saying so, to miss their stops.</p>
+            </div>
+            <div class="watch-actions">
+              <a class="btn-small" href="player.html">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+                Play
+              </a>
+              <button class="iconbtn" type="button" aria-label="More actions for After the Last Train">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+              </button>
+            </div>
+          </article>
+
+          <article class="watch-row">
+            <div class="mini-art mini-greenhouse" aria-hidden="true">
+              <span class="glass-ribs"></span><span class="grain-layer"></span>
+            </div>
+            <div class="watch-main">
+              <div class="watch-title">The Glasshouse Tapes</div>
+              <div class="watch-meta">
+                <span>2021</span><span class="sep"></span><span>Documentary</span><span class="sep"></span><span>1h 14m</span><span class="sep"></span><span>4K restoration</span>
+              </div>
+              <p class="watch-desc">Four reels of a botanist’s 16mm diary, found in a greenhouse and restored frame by frame.</p>
+            </div>
+            <div class="watch-actions">
+              <a class="btn-small" href="player.html">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+                Play
+              </a>
+              <button class="iconbtn" type="button" aria-label="More actions for The Glasshouse Tapes">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <aside class="offline-panel" aria-labelledby="offline-title">
+        <div class="offline-head">
+          <h2 id="offline-title">Offline, for later</h2>
+          <span class="mono">6 downloaded</span>
+        </div>
+
+        <div class="offline-row">
+          <div class="mini-art mini-art--sm mini-quiet" aria-hidden="true"><span class="grain-layer"></span></div>
+          <div class="offline-main">
+            <div class="offline-title-row">
+              <span class="offline-title">The Quiet Hours</span>
+              <span class="offline-status"><span class="dot"></span>Ready</span>
+            </div>
+            <div class="offline-meta">4K HDR · 7.8 GB · 1h 48m</div>
+          </div>
+        </div>
+
+        <div class="offline-row">
+          <div class="mini-art mini-art--sm poster-north" aria-hidden="true">
+            <span class="beam"></span><span class="glow-window"></span><span class="grain-layer"></span>
+          </div>
+          <div class="offline-main">
+            <div class="offline-title-row">
+              <span class="offline-title">A Room Facing North</span>
+              <span class="offline-status"><span class="dot"></span>Ready</span>
+            </div>
+            <div class="offline-meta">1080p · 3.1 GB · 1h 42m</div>
+          </div>
+        </div>
+
+        <div class="offline-row">
+          <div class="mini-art mini-art--sm poster-salt" aria-hidden="true">
+            <span class="cut"></span><span class="grain-layer"></span>
+          </div>
+          <div class="offline-main">
+            <div class="offline-title-row">
+              <span class="offline-title">Salt &amp; Static</span>
+              <span class="offline-status is-progress"><span class="dot"></span>62%</span>
+            </div>
+            <div class="offline-meta">4K HDR · 5.4 GB of 8.7 GB</div>
+            <div class="offline-progress" aria-hidden="true"><i></i></div>
+          </div>
+        </div>
+
+        <div class="storage">
+          <div class="storage-label"><span>68.4 GB of 128 GB used</span><span>4.2 GB queued</span></div>
+          <div class="storage-bar" aria-hidden="true"><span class="downloaded"></span><span class="queued"></span></div>
+        </div>
+
+        <a class="offline-link" href="library.html">Manage downloads <span aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+
+    <div class="library-foot">
+      <span class="mono">Library synced just now</span>
+      <span class="mono">Everything plays from the source you choose</span>
+    </div>
+  </main>
+</div>
+</body>
+</html>

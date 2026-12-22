@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="desktop 1280x800">
+  <meta name="dsh-capsule" content="black">
+  <title>Tonight · Exalere — Nocturne</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap home">
+  <div class="grain"></div>
+
+  <header class="topbar topbar--bare">
+    <div style="display:flex;align-items:center;">
+      <a class="brand" href="home.html" aria-label="Exalere home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/>
+            <path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a class="is-current" href="home.html"><span class="tick"></span>Tonight</a>
+        <a href="discover.html">Discover</a>
+        <a href="library.html">Library</a>
+      </nav>
+    </div>
+    <div class="top-actions">
+      <a class="search-key" href="discover.html" aria-label="Search the collection">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.4"/>
+          <path d="m15.7 15.7 4.3 4.3"/>
+        </svg>
+        <span>Search the collection</span>
+        <kbd>⌘K</kbd>
+      </a>
+      <button class="avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="home-main">
+    <section class="hero" aria-labelledby="feature-title">
+      <div class="hero-copy">
+        <div class="hero-eyebrow eyebrow">
+          Tonight only
+          <span class="rule"></span>
+          <span class="mono">Fri 22 Dec · 21:40</span>
+        </div>
+
+        <h1 id="feature-title">The<br><em>Quiet</em><br>Hours<span class="full-stop">.</span></h1>
+
+        <div class="hero-meta">
+          <span>2025</span><span class="sep"></span>
+          <span>Drama</span><span class="sep"></span>
+          <span>1h 48m</span><span class="sep"></span>
+          <span class="chip chip--signal">4K · Dolby Atmos</span>
+        </div>
+
+        <p class="hero-synopsis">
+          After the last tram stops running, a night-shift signalman keeps noticing
+          the same stranger at the edge of the platform — waiting for a train that
+          left the timetable years ago.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="player.html">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+            Play feature
+          </a>
+          <a class="btn btn--ghost" href="title.html">View notes</a>
+          <button class="btn btn--quiet" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            My list
+          </button>
+        </div>
+
+        <div class="hero-resume">
+          <span class="mono">Continue from 00:42:10</span>
+          <span class="track"><i></i></span>
+          <span class="mono">39%</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <figure class="hero-frame">
+          <div class="arch-art">
+            <svg class="art-svg" viewBox="0 0 640 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A rain-covered night street, a lone figure beneath a streetlamp, wet teal and amber light.">
+              <defs>
+                <linearGradient id="h-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#1a4a42"/>
+                  <stop offset="0.48" stop-color="#0c2a27"/>
+                  <stop offset="1" stop-color="#040b09"/>
+                </linearGradient>
+                <radialGradient id="h-lamp" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#ffe4b4" stop-opacity="0.95"/>
+                  <stop offset="0.16" stop-color="#ff9d55" stop-opacity="0.62"/>
+                  <stop offset="0.46" stop-color="#ff713e" stop-opacity="0.18"/>
+                  <stop offset="1" stop-color="#ff713e" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="h-street" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#102c28"/>
+                  <stop offset="0.35" stop-color="#0a1a18"/>
+                  <stop offset="1" stop-color="#030908"/>
+                </linearGradient>
+                <linearGradient id="h-glass" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#d9f1e6" stop-opacity="0.18"/>
+                  <stop offset="0.5" stop-color="#d9f1e6" stop-opacity="0.04"/>
+                  <stop offset="1" stop-color="#d9f1e6" stop-opacity="0.14"/>
+                </linearGradient>
+                <radialGradient id="h-vignette" cx="50%" cy="44%" r="70%">
+                  <stop offset="0.45" stop-color="#020605" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#020605" stop-opacity="0.82"/>
+                </radialGradient>
+                <filter id="h-blur"><feGaussianBlur stdDeviation="13"/></filter>
+                <filter id="h-soft"><feGaussianBlur stdDeviation="2.4"/></filter>
+                <filter id="h-grain" x="0" y="0" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/>
+                  <feColorMatrix type="saturate" values="0"/>
+                </filter>
+              </defs>
+
+              <rect width="640" height="560" fill="url(#h-sky)"/>
+
+              <!-- distant blocks -->
+              <g fill="#0a211e" opacity="0.95">
+                <rect x="0" y="180" width="92" height="240"/>
+                <rect x="78" y="132" width="62" height="288"/>
+                <rect x="128" y="212" width="112" height="208"/>
+                <rect x="226" y="156" width="58" height="264"/>
+                <rect x="466" y="122" width="92" height="298"/>
+                <rect x="544" y="182" width="96" height="238"/>
+              </g>
+              <g fill="#153a34" opacity="0.75">
+                <rect x="20" y="164" width="10" height="12"/>
+                <rect x="49" y="207" width="7" height="10"/>
+                <rect x="88" y="176" width="8" height="9"/>
+                <rect x="108" y="222" width="9" height="12"/>
+                <rect x="156" y="240" width="7" height="10"/>
+                <rect x="190" y="270" width="8" height="12"/>
+                <rect x="246" y="186" width="7" height="9"/>
+                <rect x="492" y="166" width="7" height="10"/>
+                <rect x="520" y="214" width="8" height="9"/>
+                <rect x="576" y="224" width="7" height="10"/>
+              </g>
+              <g fill="#ffbc74" opacity="0.64">
+                <rect x="103" y="190" width="5" height="7"/>
+                <rect x="145" y="252" width="5" height="7"/>
+                <rect x="260" y="202" width="5" height="7"/>
+                <rect x="502" y="190" width="5" height="7"/>
+                <rect x="562" y="238" width="5" height="7"/>
+                <rect x="602" y="262" width="5" height="7"/>
+                <rect x="36" y="232" width="4" height="6"/>
+              </g>
+
+              <!-- wet street -->
+              <path d="M0 358 L640 388 L640 560 L0 560Z" fill="url(#h-street)"/>
+              <path d="M0 374 L640 405" stroke="#356258" stroke-width="1" opacity="0.40"/>
+              <path d="M0 408 L640 442" stroke="#294a43" stroke-width="1" opacity="0.36"/>
+
+              <!-- lamp glow + pole -->
+              <circle cx="405" cy="192" r="162" fill="url(#h-lamp)" filter="url(#h-blur)"/>
+              <rect x="402" y="188" width="5" height="217" fill="#04100e"/>
+              <path d="M405 190 Q405 172 386 168" fill="none" stroke="#04100e" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="377" cy="171" rx="18" ry="7" fill="#ffd39b"/>
+              <ellipse cx="377" cy="171" rx="7" ry="4" fill="#fff0d6"/>
+              <ellipse cx="392" cy="426" rx="126" ry="20" fill="#ff8a4b" opacity="0.18" filter="url(#h-blur)"/>
+              <g opacity="0.62">
+                <rect x="311" y="413" width="4" height="31" fill="#ffb46e" filter="url(#h-soft)"/>
+                <rect x="335" y="420" width="3" height="20" fill="#ffb46e" filter="url(#h-soft)"/>
+                <rect x="369" y="418" width="4" height="27" fill="#ff9d55" filter="url(#h-soft)"/>
+                <rect x="418" y="413" width="4" height="33" fill="#ffb46e" filter="url(#h-soft)"/>
+                <rect x="451" y="425" width="3" height="19" fill="#ff9d55" filter="url(#h-soft)"/>
+              </g>
+
+              <!-- the night traveller -->
+              <g fill="#030a09">
+                <circle cx="252" cy="312" r="12.5"/>
+                <path d="M238 328 Q252 320 269 328 L279 388 L266 393 L261 447 L249 447 L247 392 L237 448 L223 448 L230 382Z"/>
+                <path d="M239 336 Q213 370 214 408" fill="none" stroke="#030a09" stroke-width="8" stroke-linecap="round"/>
+                <rect x="205" y="405" width="24" height="34" rx="5"/>
+              </g>
+              <g fill="none" stroke="#9eb5a6" stroke-width="1" opacity="0.25">
+                <path d="M237 329 Q252 322 269 330"/>
+                <path d="M263 359 Q269 378 265 402"/>
+              </g>
+              <!-- long reflection -->
+              <ellipse cx="252" cy="469" rx="27" ry="46" fill="#020706" opacity="0.55" filter="url(#h-soft)"/>
+
+              <!-- rain on the glass -->
+              <g fill="none" stroke="#d9f1e6" stroke-linecap="round">
+                <g opacity="0.28" stroke-width="1.15">
+                  <path d="M38 4 L31 128"/><path d="M83 38 L78 170"/><path d="M127 0 L119 164"/>
+                  <path d="M176 58 L169 195"/><path d="M218 2 L211 147"/><path d="M286 24 L281 190"/>
+                  <path d="M332 10 L325 151"/><path d="M352 118 L345 236"/><path d="M463 28 L457 170"/>
+                  <path d="M510 0 L503 142"/><path d="M556 60 L549 218"/><path d="M604 20 L598 182"/>
+                  <path d="M71 250 L66 330"/><path d="M152 232 L148 318"/><path d="M208 300 L204 376"/>
+                  <path d="M312 250 L308 330"/><path d="M486 260 L482 348"/><path d="M578 252 L572 360"/>
+                </g>
+                <g opacity="0.14" stroke-width="0.8">
+                  <path d="M52 180 L46 304"/><path d="M105 120 L100 236"/><path d="M196 132 L191 240"/>
+                  <path d="M295 170 L289 282"/><path d="M447 172 L442 300"/><path d="M525 140 L518 270"/>
+                  <path d="M620 122 L614 246"/><path d="M14 282 L10 388"/><path d="M404 310 L399 402"/>
+                </g>
+              </g>
+              <!-- bokeh on the glass -->
+              <g filter="url(#h-blur)" opacity="0.5">
+                <circle cx="70" cy="220" r="24" fill="#e9b376" opacity="0.25"/>
+                <circle cx="562" cy="294" r="31" fill="#ff6b3d" opacity="0.18"/>
+                <circle cx="121" cy="316" r="15" fill="#b9e56d" opacity="0.12"/>
+                <circle cx="438" cy="236" r="21" fill="#e7d5ae" opacity="0.15"/>
+              </g>
+
+              <rect width="640" height="560" fill="url(#h-glass)" opacity="0.28"/>
+              <rect width="640" height="560" fill="url(#h-vignette)"/>
+              <rect width="640" height="560" filter="url(#h-grain)" opacity="0.1" style="mix-blend-mode:overlay"/>
+            </svg>
+
+            <div class="art-glow"></div>
+            <div class="arch-tag">Exalere Pictures · Feature 001</div>
+            <div class="arch-caption">
+              <div>
+                <div class="film-title">The Quiet Hours</div>
+                <div class="film-sub label">A film by Mara Voss</div>
+              </div>
+              <div class="arch-number">01</div>
+            </div>
+          </div>
+          <figcaption>
+            <span class="mono">Frame 001</span>
+            <span class="dotline"></span>
+            <span class="mono">35mm · 1.66:1</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="tonight" aria-labelledby="later-title">
+      <div class="section-head">
+        <h2 id="later-title">After the feature</h2>
+        <span class="count">TONIGHT’S PROGRAMME · 03 MORE</span>
+        <span class="rule"></span>
+        <a class="link-arrow" href="discover.html">Full programme <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="strip">
+        <a class="strip-card" href="title.html">
+          <div class="strip-art art art-low" data-index="02">
+            <span class="art-lines"></span>
+            <span class="grain-layer"></span>
+          </div>
+          <div class="strip-copy">
+            <span class="strip-title">Low Meridian</span>
+            <span class="strip-meta mono">2024 · 1h 57m</span>
+          </div>
+        </a>
+
+        <a class="strip-card" href="title.html">
+          <div class="strip-art art art-north" data-index="03">
+            <span class="window"></span>
+            <span class="grain-layer"></span>
+          </div>
+          <div class="strip-copy">
+            <span class="strip-title">A Room Facing North</span>
+            <span class="strip-meta mono">2023 · 1h 42m</span>
+          </div>
+        </a>
+
+        <a class="strip-card" href="title.html">
+          <div class="strip-art art art-salt" data-index="04">
+            <span class="split"></span>
+            <span class="moon"></span>
+            <span class="grain-layer"></span>
+          </div>
+          <div class="strip-copy">
+            <span class="strip-title">Salt &amp; Static</span>
+            <span class="strip-meta mono">2025 · 1h 36m</span>
+          </div>
+        </a>
+
+        <a class="strip-card" href="title.html">
+          <div class="strip-art art art-last" data-index="05">
+            <span class="rails"></span>
+            <span class="signal"></span>
+            <span class="grain-layer"></span>
+          </div>
+          <div class="strip-copy">
+            <span class="strip-title">After the Last Train</span>
+            <span class="strip-meta mono">2022 · 1h 51m</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

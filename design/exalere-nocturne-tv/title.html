@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="bigscreen 1920x1080">
+  <meta name="dsh-capsule" content="black">
+  <title>The Quiet Hours · Exalere — Nocturne TV</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="tv-screen tv-title">
+  <div class="tv-grain"></div>
+
+  <header class="tv-top">
+    <div class="tv-top-left">
+      <a class="tv-brand" href="home.html" aria-label="Exalere Home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="tv-nav" aria-label="Primary">
+        <a href="home.html">Home</a>
+        <a href="search.html">Search</a>
+        <a href="library.html">Library</a>
+        <a href="library.html#downloads">Downloads</a>
+        <a href="sources.html">Sources</a>
+      </nav>
+    </div>
+    <div class="tv-top-right">
+      <span class="tv-online"><span class="dot"></span>3 sources online</span>
+      <span class="tv-clock">21:44</span>
+      <button class="tv-avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <section class="title-hero" aria-labelledby="film-title">
+      <div class="title-copy">
+        <div class="eyebrow">Feature film · Exalere pick</div>
+        <h1 id="film-title">The Quiet <em>Hours</em><span class="full-stop">.</span></h1>
+        <div class="tv-meta-row">
+          <span class="rating">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8Z"/></svg>
+            8.4
+          </span>
+          <span class="sep"></span><span>2025</span>
+          <span class="sep"></span><span>1h 48m</span>
+          <span class="sep"></span><span>Drama</span>
+          <span class="sep"></span><span>Portuguese, French</span>
+          <span class="tv-tag">4K · Dolby Atmos</span>
+        </div>
+        <p class="title-synopsis">
+          A night-shift signalman keeps seeing the same stranger on the platform —
+          waiting for a train that left years ago.
+        </p>
+        <p class="title-credits">
+          Directed by <strong>Mara Voss</strong><span class="sep"></span>Starring <strong>Ines Arendt</strong> and <strong>Theo Marlow</strong>
+        </p>
+        <div class="title-actions">
+          <a class="tv-btn tv-btn--primary tv-focus" href="player.html">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+            Resume from 00:42:10
+          </a>
+          <button class="tv-btn tv-btn--ghost" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            My List
+          </button>
+        </div>
+      </div>
+
+      <div class="title-hero-art">
+        <img src="assets/quiet-hours-wide.svg" alt="A rain-wet night street with a glowing streetlamp and a lone figure on the tram lines.">
+        <span class="art-tag tv-tag tv-tag--orange">Exalere pick</span>
+        <span class="art-tag-right tv-tag tv-tag--muted">4K HDR</span>
+      </div>
+    </section>
+
+    <section class="title-sources" aria-labelledby="sources-title">
+      <div class="tv-section-head">
+        <h2 id="sources-title">Where to watch</h2>
+        <span class="count">4 sources · 2 ready now</span>
+        <span class="rule"></span>
+        <span class="side-note">English · 5.1 &nbsp;/&nbsp; Subtitles off</span>
+      </div>
+      <div class="tv-source-grid">
+        <a class="tv-source is-selected" href="player.html" aria-label="Play from Northlight, working, direct 4K HDR">
+          <span class="source-logo" aria-hidden="true">N</span>
+          <span class="source-body">
+            <span class="source-name">Northlight</span>
+            <span class="source-meta">
+              <span class="source-status is-working"><span class="dot"></span>Working</span>
+              <span class="dot tv-dot"></span>
+              <span>4K HDR</span>
+            </span>
+          </span>
+          <span class="source-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12.5 4.6 4.6L19 6.8"/></svg>
+          </span>
+        </a>
+
+        <a class="tv-source" href="player.html" aria-label="Play from VidSrc using the in-app web player, 4K">
+          <span class="source-logo" aria-hidden="true">V</span>
+          <span class="source-body">
+            <span class="source-name">VidSrc</span>
+            <span class="source-meta">
+              <span class="source-status is-web"><span class="dot"></span>Web player</span>
+              <span class="dot tv-dot"></span>
+              <span>4K</span>
+            </span>
+          </span>
+          <span class="source-check" aria-hidden="true"></span>
+        </a>
+
+        <a class="tv-source" href="player.html" aria-label="Play from Orion Streams, checking, direct 1080p">
+          <span class="source-logo" aria-hidden="true">O</span>
+          <span class="source-body">
+            <span class="source-name">Orion Streams</span>
+            <span class="source-meta">
+              <span class="source-status is-checking"><span class="dot"></span>Checking…</span>
+              <span class="dot tv-dot"></span>
+              <span>1080p</span>
+            </span>
+          </span>
+          <span class="source-check" aria-hidden="true"></span>
+        </a>
+
+        <a class="tv-source" href="player.html" aria-label="Play from Local P2P, not tested, torrent MKV">
+          <span class="source-logo" aria-hidden="true">P</span>
+          <span class="source-body">
+            <span class="source-name">Local P2P</span>
+            <span class="source-meta">
+              <span class="source-status is-unknown"><span class="dot"></span>Not tested</span>
+              <span class="dot tv-dot"></span>
+              <span>MKV</span>
+            </span>
+          </span>
+          <span class="source-check" aria-hidden="true"></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="title-more" aria-labelledby="more-title">
+      <div class="tv-row-head">
+        <h2 id="more-title">More like this</h2>
+        <span class="count">Because you’re watching The Quiet Hours</span>
+        <span class="grow"></span>
+        <a class="tv-seeall" href="search.html">See all
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="tv-grid">
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-low">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="tower"></span><div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">Low Meridian</span>
+          <span class="tv-card-meta"><span>2024</span><span class="dot"></span><span>1h 57m</span></span>
+        </a>
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-north">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span></div>
+            <span class="beam"></span><span class="window"></span><div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">A Room Facing North</span>
+          <span class="tv-card-meta"><span>2023</span><span class="dot"></span><span>1h 42m</span></span>
+        </a>
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-salt">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="cut"></span><span class="sun"></span><div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">Salt &amp; Static</span>
+          <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>1h 36m</span></span>
+        </a>
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-last">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span></div>
+            <span class="rails"></span><span class="sleepers"></span><span class="signal"></span><div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">After the Last Train</span>
+          <span class="tv-card-meta"><span>2022</span><span class="dot"></span><span>1h 51m</span></span>
+        </a>
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-glass">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="glow"></span><span class="dome"></span><div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">The Glasshouse Tapes</span>
+          <span class="tv-card-meta"><span>2021</span><span class="dot"></span><span>1h 14m</span></span>
+        </a>
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-harbour">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="water"></span><div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">Harbour Lights</span>
+          <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>1h 52m</span></span>
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

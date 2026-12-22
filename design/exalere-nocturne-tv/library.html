@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="bigscreen 1920x1080">
+  <meta name="dsh-capsule" content="black">
+  <title>My Library · Exalere — Nocturne TV</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="tv-screen tv-library">
+  <div class="tv-grain"></div>
+
+  <header class="tv-top">
+    <div class="tv-top-left">
+      <a class="tv-brand" href="home.html" aria-label="Exalere Home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="tv-nav" aria-label="Primary">
+        <a href="home.html">Home</a>
+        <a href="search.html">Search</a>
+        <a class="is-current" href="library.html" aria-current="page">Library</a>
+        <a href="library.html#downloads">Downloads</a>
+        <a href="sources.html">Sources</a>
+      </nav>
+    </div>
+    <div class="tv-top-right">
+      <span class="tv-online"><span class="dot"></span>3 sources online</span>
+      <span class="tv-clock">21:46</span>
+      <button class="tv-avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <div class="library-head">
+      <h1>My Library</h1>
+      <span class="library-summary">14 saved · 3 in progress · 6 downloaded</span>
+    </div>
+
+    <nav class="lib-tabs" aria-label="Library sections">
+      <a class="tv-tab is-current" href="library.html#watchlist" aria-current="page">Watchlist <span class="n">14</span></a>
+      <a class="tv-tab" href="library.html#continue">Continue watching <span class="n">3</span></a>
+      <a class="tv-tab" href="library.html#watched">Already watched <span class="n">27</span></a>
+      <a class="tv-tab" href="library.html#playlists">Playlists <span class="n">4</span></a>
+      <a class="tv-tab" href="library.html#downloads">Downloads <span class="n">6</span></a>
+      <span class="spacer"></span>
+      <span class="lib-sort-note">Sorted by recently added</span>
+    </nav>
+
+    <div class="library-layout">
+      <section id="watchlist" aria-labelledby="watchlist-title">
+        <div class="lib-col-head">
+          <h2 id="watchlist-title">Watchlist</h2>
+          <span class="count">14 films &amp; series</span>
+          <span class="rule"></span>
+          <a class="link" href="library.html#watchlist">Edit list
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4.2L19 9.2 14.8 5 4 15.8Z"/><path d="m13 6.8 4.2 4.2"/></svg>
+          </a>
+        </div>
+
+        <div class="lib-grid">
+          <a class="tv-card tv-focus" href="title.html" aria-label="Low Meridian, in your watchlist">
+            <div class="thumb t-low">
+              <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--muted">Northlight</span></div>
+              <span class="tower"></span><div class="thumb-scrim"></div>
+            </div>
+            <span class="tv-card-title">Low Meridian</span>
+            <span class="tv-card-meta"><span>2024</span><span class="dot"></span><span>Sci-fi</span><span class="dot"></span><span>1h 57m</span></span>
+          </a>
+
+          <a class="tv-card" href="title.html" aria-label="A Room Facing North, in your watchlist">
+            <div class="thumb t-north">
+              <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--muted">VidSrc</span></div>
+              <span class="beam"></span><span class="window"></span><div class="thumb-scrim"></div>
+            </div>
+            <span class="tv-card-title">A Room Facing North</span>
+            <span class="tv-card-meta"><span>2023</span><span class="dot"></span><span>Drama</span><span class="dot"></span><span>1h 42m</span></span>
+          </a>
+
+          <a class="tv-card" href="title.html" aria-label="Salt and Static, in your watchlist">
+            <div class="thumb t-salt">
+              <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--muted">Northlight</span></div>
+              <span class="cut"></span><span class="sun"></span><div class="thumb-scrim"></div>
+            </div>
+            <span class="tv-card-title">Salt &amp; Static</span>
+            <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>Mystery</span><span class="dot"></span><span>1h 36m</span></span>
+          </a>
+
+          <a class="tv-card" href="title.html" aria-label="After the Last Train, in your watchlist">
+            <div class="thumb t-last">
+              <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--muted">Orion</span></div>
+              <span class="rails"></span><span class="sleepers"></span><span class="signal"></span><div class="thumb-scrim"></div>
+            </div>
+            <span class="tv-card-title">After the Last Train</span>
+            <span class="tv-card-meta"><span>2022</span><span class="dot"></span><span>Romance</span><span class="dot"></span><span>1h 51m</span></span>
+          </a>
+
+          <a class="tv-card" href="title.html" aria-label="The Glasshouse Tapes, in your watchlist">
+            <div class="thumb t-glass">
+              <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--muted">Orion</span></div>
+              <span class="glow"></span><span class="dome"></span><div class="thumb-scrim"></div>
+            </div>
+            <span class="tv-card-title">The Glasshouse Tapes</span>
+            <span class="tv-card-meta"><span>2021</span><span class="dot"></span><span>Documentary</span><span class="dot"></span><span>1h 14m</span></span>
+          </a>
+
+          <a class="tv-card" href="title.html" aria-label="Harbour Lights, in your watchlist">
+            <div class="thumb t-harbour">
+              <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--muted">Northlight</span></div>
+              <span class="water"></span><div class="thumb-scrim"></div>
+            </div>
+            <span class="tv-card-title">Harbour Lights</span>
+            <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>Drama</span><span class="dot"></span><span>1h 52m</span></span>
+          </a>
+        </div>
+
+      </section>
+
+      <aside class="downloads-panel" id="downloads" aria-labelledby="downloads-title">
+        <div class="dl-kicker">Quick access</div>
+        <div class="dl-head">
+          <h2 id="downloads-title">Downloads</h2>
+          <span class="count">6 titles</span>
+        </div>
+        <div class="dl-storage-label"><span>68.4 of 128 GB used</span><span>4.2 GB queued</span></div>
+        <div class="dl-storage-bar" aria-hidden="true"><span class="used"></span><span class="queued"></span></div>
+
+        <div class="dl-list">
+          <a class="dl-row" href="player.html" aria-label="Play The Quiet Hours offline">
+            <div class="dl-thumb thumb t-quiet" aria-hidden="true"><span class="pole"></span><span class="lamp"></span></div>
+            <div class="dl-main">
+              <span class="dl-title">The Quiet Hours</span>
+              <div class="dl-meta"><span class="dl-size">4K · 7.8 GB</span><span class="dl-status"><span class="dot"></span>Ready</span></div>
+            </div>
+          </a>
+
+          <a class="dl-row" href="player.html" aria-label="Play A Room Facing North offline">
+            <div class="dl-thumb thumb t-north" aria-hidden="true"><span class="beam"></span><span class="window"></span></div>
+            <div class="dl-main">
+              <span class="dl-title">A Room Facing North</span>
+              <div class="dl-meta"><span class="dl-size">HD · 3.1 GB</span><span class="dl-status"><span class="dot"></span>Ready</span></div>
+            </div>
+          </a>
+
+          <div class="dl-row">
+            <div class="dl-thumb thumb t-salt" aria-hidden="true"><span class="cut"></span><span class="sun"></span></div>
+            <div class="dl-main">
+              <span class="dl-title">Salt &amp; Static</span>
+              <div class="dl-meta"><span class="dl-size">4K · 5.4 of 8.7 GB</span><span class="dl-status is-progress"><span class="dot"></span>62%</span></div>
+              <div class="dl-progress" aria-hidden="true"><i></i></div>
+              <div class="dl-inline-actions">
+                <button class="dl-mini" type="button" aria-label="Pause downloading Salt and Static">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg>
+                  Pause
+                </button>
+                <button class="dl-mini" type="button" aria-label="Cancel downloading Salt and Static">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <a class="dl-row" href="player.html" aria-label="Play After the Last Train offline">
+            <div class="dl-thumb thumb t-last" aria-hidden="true"><span class="rails"></span><span class="sleepers"></span></div>
+            <div class="dl-main">
+              <span class="dl-title">After the Last Train</span>
+              <div class="dl-meta"><span class="dl-size">HD · 3.6 GB</span><span class="dl-status"><span class="dot"></span>Ready</span></div>
+            </div>
+          </a>
+        </div>
+
+        <a class="tv-btn tv-btn--ghost dl-manage" href="library.html#downloads">
+          Manage downloads
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

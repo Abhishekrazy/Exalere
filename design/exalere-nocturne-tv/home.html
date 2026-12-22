@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="bigscreen 1920x1080">
+  <meta name="dsh-capsule" content="black">
+  <title>Home · Exalere — Nocturne TV</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="tv-screen tv-home">
+  <div class="tv-grain"></div>
+
+  <header class="tv-top">
+    <div class="tv-top-left">
+      <a class="tv-brand" href="home.html" aria-label="Exalere Home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/>
+            <path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="tv-nav" aria-label="Primary">
+        <a class="is-current" href="home.html" aria-current="page">Home</a>
+        <a href="search.html">Search</a>
+        <a href="library.html">Library</a>
+        <a href="library.html#downloads">Downloads</a>
+        <a href="sources.html">Sources</a>
+      </nav>
+    </div>
+    <div class="tv-top-right">
+      <span class="tv-online"><span class="dot"></span>3 sources online</span>
+      <span class="tv-clock">21:40</span>
+      <button class="tv-avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <section class="tv-hero" aria-labelledby="hero-title">
+      <div class="tv-hero-copy">
+        <div class="eyebrow">Tonight’s feature</div>
+        <h1 id="hero-title">The Quiet <em>Hours</em><span class="full-stop">.</span></h1>
+        <div class="tv-meta-row">
+          <span class="rating">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8Z"/></svg>
+            8.4
+          </span>
+          <span class="sep"></span><span>2025</span>
+          <span class="sep"></span><span>1h 48m</span>
+          <span class="sep"></span><span>Drama</span>
+          <span class="tv-tag">4K · Dolby Atmos</span>
+        </div>
+        <p class="tv-hero-synopsis">
+          A night-shift signalman keeps waiting for a train that left years ago.
+        </p>
+        <div class="tv-hero-actions">
+          <a class="tv-btn tv-btn--primary tv-focus" href="player.html">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L20 12 7.5 4.8Z"/></svg>
+            Resume from 00:42:10
+          </a>
+          <button class="tv-btn tv-btn--ghost" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            My List
+          </button>
+        </div>
+        <div class="tv-resume">
+          <span class="tv-progress"><i style="width:39%"></i></span>
+          <span class="resume-label">39% watched</span>
+          <span class="dot tv-dot"></span>
+          <span>1h 06m left</span>
+        </div>
+      </div>
+
+      <div class="tv-hero-art">
+        <img src="assets/quiet-hours-wide.svg" alt="A rain-wet night street with a glowing streetlamp and a lone figure on the tram lines.">
+        <span class="hero-art-badge"><span class="dot tv-dot"></span>Feature · Mara Voss</span>
+      </div>
+    </section>
+
+    <section class="tv-row" aria-labelledby="continue-title">
+      <div class="tv-row-head">
+        <h2 id="continue-title">Continue watching</h2>
+        <span class="count">3 films started · 6 in progress</span>
+        <span class="grow"></span>
+        <a class="tv-seeall" href="library.html">See all
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="tv-grid">
+        <a class="tv-card" href="player.html" aria-label="Resume The Quiet Hours, 39 percent watched">
+          <div class="thumb t-quiet">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <div class="thumb-scrim"></div>
+            <div class="thumb-progress"><i style="width:39%"></i></div>
+          </div>
+          <span class="tv-card-title">The Quiet Hours</span>
+          <span class="tv-card-meta"><span class="left">39%</span><span class="dot"></span><span>1h 06m left</span></span>
+        </a>
+
+        <a class="tv-card" href="player.html" aria-label="Resume Low Meridian, 62 percent watched">
+          <div class="thumb t-low">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="tower"></span>
+            <div class="thumb-scrim"></div>
+            <div class="thumb-progress"><i style="width:62%"></i></div>
+          </div>
+          <span class="tv-card-title">Low Meridian</span>
+          <span class="tv-card-meta"><span class="left">62%</span><span class="dot"></span><span>47m left</span></span>
+        </a>
+
+        <a class="tv-card" href="player.html" aria-label="Resume A Room Facing North, 18 percent watched">
+          <div class="thumb t-north">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span></div>
+            <span class="beam"></span><span class="window"></span>
+            <div class="thumb-scrim"></div>
+            <div class="thumb-progress"><i style="width:18%"></i></div>
+          </div>
+          <span class="tv-card-title">A Room Facing North</span>
+          <span class="tv-card-meta"><span class="left">18%</span><span class="dot"></span><span>1h 18m left</span></span>
+        </a>
+
+        <a class="tv-card" href="player.html" aria-label="Resume Salt and Static, 81 percent watched">
+          <div class="thumb t-salt">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="cut"></span><span class="sun"></span>
+            <div class="thumb-scrim"></div>
+            <div class="thumb-progress"><i style="width:81%"></i></div>
+          </div>
+          <span class="tv-card-title">Salt &amp; Static</span>
+          <span class="tv-card-meta"><span class="left">81%</span><span class="dot"></span><span>17m left</span></span>
+        </a>
+
+        <a class="tv-card" href="player.html" aria-label="Resume After the Last Train, 54 percent watched">
+          <div class="thumb t-last">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span></div>
+            <span class="rails"></span><span class="sleepers"></span><span class="signal"></span>
+            <div class="thumb-scrim"></div>
+            <div class="thumb-progress"><i style="width:54%"></i></div>
+          </div>
+          <span class="tv-card-title">After the Last Train</span>
+          <span class="tv-card-meta"><span class="left">54%</span><span class="dot"></span><span>50m left</span></span>
+        </a>
+
+        <a class="tv-card" href="player.html" aria-label="Resume The Glasshouse Tapes, 27 percent watched">
+          <div class="thumb t-glass">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="glow"></span><span class="dome"></span>
+            <div class="thumb-scrim"></div>
+            <div class="thumb-progress"><i style="width:27%"></i></div>
+          </div>
+          <span class="tv-card-title">The Glasshouse Tapes</span>
+          <span class="tv-card-meta"><span class="left">27%</span><span class="dot"></span><span>54m left</span></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="tv-row" aria-labelledby="new-title">
+      <div class="tv-row-head">
+        <h2 id="new-title">New from your sources</h2>
+        <span class="count">Fresh today · Northlight, VidSrc and Orion</span>
+        <span class="grow"></span>
+        <a class="tv-seeall" href="search.html">Browse all
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="tv-grid">
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-harbour">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="water"></span>
+            <div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">Harbour Lights</span>
+          <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>1h 52m</span></span>
+        </a>
+
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-paper">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="arc"></span>
+            <div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">Paper Moons</span>
+          <span class="tv-card-meta"><span>2024</span><span class="dot"></span><span>1h 31m</span></span>
+        </a>
+
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-night">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span></div>
+            <span class="lane"></span>
+            <div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">Night Bus 44</span>
+          <span class="tv-card-meta"><span>2026</span><span class="dot"></span><span>1h 44m</span></span>
+        </a>
+
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-understudy">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="curtain"></span>
+            <div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">The Understudy</span>
+          <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>1h 39m</span></span>
+        </a>
+
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-cold">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span></div>
+            <span class="ridge"></span>
+            <div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">Cold Front</span>
+          <span class="tv-card-meta"><span>2024</span><span class="dot"></span><span>1h 26m</span></span>
+        </a>
+
+        <a class="tv-card" href="title.html">
+          <div class="thumb t-small">
+            <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span></div>
+            <span class="table"></span><span class="chair"></span>
+            <div class="thumb-scrim"></div>
+          </div>
+          <span class="tv-card-title">Small Hours</span>
+          <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>1h 28m</span></span>
+        </a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

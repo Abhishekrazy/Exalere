@@ -1,0 +1,35 @@
+{
+  "screens": {
+    "home.html": {
+      "original": {
+        "kind": "bigscreen",
+        "size": "1920x1080"
+      }
+    },
+    "search.html": {
+      "original": {
+        "kind": "bigscreen",
+        "size": "1920x1080"
+      }
+    },
+    "title.html": {
+      "original": {
+        "kind": "bigscreen",
+        "size": "1920x1080"
+      }
+    },
+    "library.html": {
+      "original": {
+        "kind": "bigscreen",
+        "size": "1920x1080"
+      }
+    },
+    "player.html": {
+      "original": {
+        "kind": "bigscreen",
+        "size": "1920x1080"
+      }
+    }
+  },
+  "format": "dsh-design-studio/page-settings@1"
+}

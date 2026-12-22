@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="bigscreen 1920x1080">
+  <meta name="dsh-capsule" content="black">
+  <title>Sources · Exalere — Nocturne TV</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="tv-screen tv-sources">
+  <div class="tv-grain"></div>
+
+  <header class="tv-top">
+    <div class="tv-top-left">
+      <a class="tv-brand" href="home.html" aria-label="Exalere Home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="tv-nav" aria-label="Primary">
+        <a href="home.html">Home</a>
+        <a href="search.html">Search</a>
+        <a href="library.html">Library</a>
+        <a href="library.html#downloads">Downloads</a>
+        <a class="is-current" href="sources.html" aria-current="page">Sources</a>
+      </nav>
+    </div>
+    <div class="tv-top-right">
+      <span class="tv-online"><span class="dot"></span>3 sources online</span>
+      <span class="tv-clock">21:48</span>
+      <button class="tv-avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <div class="src-head">
+      <h1>Sources</h1>
+      <p>Check sources before playback. A failing source is skipped automatically.</p>
+    </div>
+
+    <div class="sources-layout">
+      <section aria-labelledby="installed-title">
+        <div class="lib-col-head">
+          <h2 id="installed-title">Installed sources</h2>
+          <span class="count">4 installed · 2 working now</span>
+          <span class="rule"></span>
+        </div>
+
+        <div class="src-list">
+          <a class="src-row is-selected tv-focus" href="sources.html" aria-current="true" aria-label="Northlight, selected source, working">
+            <span class="source-logo" aria-hidden="true">N</span>
+            <span class="src-main">
+              <span class="src-name">Northlight</span>
+              <span class="src-kind">Direct plugin · 4K HDR</span>
+            </span>
+            <span class="src-state is-working"><span class="dot"></span>Working</span>
+          </a>
+
+          <a class="src-row" href="sources.html" aria-label="VidSrc, web player, available">
+            <span class="source-logo" aria-hidden="true">V</span>
+            <span class="src-main">
+              <span class="src-name">VidSrc</span>
+              <span class="src-kind">Web player · in-app browser · 4K</span>
+            </span>
+            <span class="src-state is-web"><span class="dot"></span>Web player</span>
+          </a>
+
+          <a class="src-row" href="sources.html" aria-label="Orion Streams, checking">
+            <span class="source-logo" aria-hidden="true">O</span>
+            <span class="src-main">
+              <span class="src-name">Orion Streams</span>
+              <span class="src-kind">Direct plugin · 1080p</span>
+            </span>
+            <span class="src-state is-checking"><span class="dot"></span>Checking…</span>
+          </a>
+
+          <a class="src-row" href="sources.html" aria-label="Local P2P, not tested">
+            <span class="source-logo" aria-hidden="true">P</span>
+            <span class="src-main">
+              <span class="src-name">Local P2P</span>
+              <span class="src-kind">Torrent engine · MKV</span>
+            </span>
+            <span class="src-state is-unknown"><span class="dot"></span>Not tested</span>
+          </a>
+        </div>
+
+        <a class="tv-btn tv-btn--ghost src-add" href="sources.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add source
+        </a>
+      </section>
+
+      <aside class="src-detail" aria-labelledby="northlight-title">
+        <div class="src-detail-top">
+          <span class="source-logo" aria-hidden="true">N</span>
+          <div>
+            <div class="src-detail-kicker">Selected source</div>
+            <h2 id="northlight-title">Northlight</h2>
+          </div>
+          <span class="src-state is-working"><span class="dot"></span>Working</span>
+        </div>
+
+        <dl class="src-facts">
+          <div class="src-fact"><dt>Type</dt><dd>Direct plugin</dd></div>
+          <div class="src-fact"><dt>Best quality</dt><dd>4K HDR · Dolby Atmos</dd></div>
+          <div class="src-fact"><dt>Last checked</dt><dd>12 seconds ago</dd></div>
+          <div class="src-fact"><dt>Response</dt><dd>42 ms</dd></div>
+          <div class="src-fact"><dt>Priority</dt><dd>1 of 4</dd></div>
+          <div class="src-fact"><dt>Status</dt><dd>Enabled · auto-tested</dd></div>
+        </dl>
+
+        <p class="src-note">
+          Northlight is preferred for new playback. Re-check it now, move it in the
+          priority order, or remove it from this device.
+        </p>
+
+        <div class="src-actions">
+          <a class="tv-btn tv-btn--primary" href="sources.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 8a8 8 0 1 0 .5 8M19 4v4h-4"/></svg>
+            Check now
+          </a>
+          <a class="tv-btn tv-btn--ghost" href="sources.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            Move up
+          </a>
+          <a class="tv-btn tv-btn--ghost" href="sources.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>
+            Disable
+          </a>
+          <a class="tv-btn tv-btn--ghost" href="sources.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 12h8l1-12M10 11v4M14 11v4"/></svg>
+            Remove
+          </a>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</body>
+</html>

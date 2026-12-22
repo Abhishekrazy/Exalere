@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="dsh-design" content="bigscreen 1920x1080">
+  <meta name="dsh-capsule" content="black">
+  <title>Search · Exalere — Nocturne TV</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="tv-screen tv-search">
+  <div class="tv-grain"></div>
+
+  <header class="tv-top">
+    <div class="tv-top-left">
+      <a class="tv-brand" href="home.html" aria-label="Exalere Home">
+        <span class="glint" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="12" cy="12" r="8.2"/><path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+            <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        EXALERE
+      </a>
+      <nav class="tv-nav" aria-label="Primary">
+        <a href="home.html">Home</a>
+        <a class="is-current" href="search.html" aria-current="page">Search</a>
+        <a href="library.html">Library</a>
+        <a href="library.html#downloads">Downloads</a>
+        <a href="sources.html">Sources</a>
+      </nav>
+    </div>
+    <div class="tv-top-right">
+      <span class="tv-online"><span class="dot"></span>3 sources online</span>
+      <span class="tv-clock">21:42</span>
+      <button class="tv-avatar" type="button" aria-label="Open profile menu">A</button>
+    </div>
+  </header>
+
+  <main class="tv-main">
+    <div class="search-head">
+      <h1>Search &amp; browse</h1>
+      <p class="search-note">Results come from every enabled source.<br>Northlight · VidSrc · Orion · Local P2P</p>
+    </div>
+
+    <div class="search-bar" role="search" aria-label="Search your sources">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.7 15.7 4.3 4.3"/>
+      </svg>
+      <span class="search-query" aria-label="Search query night">night<span class="search-caret" aria-hidden="true"></span></span>
+      <span class="bar-spacer"></span>
+      <button class="search-tool" type="button" aria-label="Search by voice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>
+        </svg>
+        Voice
+      </button>
+      <button class="search-tool" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        Clear
+      </button>
+    </div>
+
+    <div class="search-filters" role="navigation" aria-label="Filter results">
+      <a class="tv-chip is-active" href="search.html">All <span class="n">24</span></a>
+      <a class="tv-chip" href="search.html">Movies <span class="n">18</span></a>
+      <a class="tv-chip" href="search.html">Series <span class="n">6</span></a>
+      <a class="tv-chip" href="search.html">4K <span class="n">9</span></a>
+      <a class="tv-chip" href="search.html">Northlight <span class="n">7</span></a>
+      <a class="tv-chip" href="search.html">VidSrc <span class="n">11</span></a>
+      <span class="spacer"></span>
+      <span class="result-note">Showing 8 of 24 · best match first</span>
+    </div>
+
+    <div class="tv-result-grid" aria-label="Search results for night">
+      <a class="tv-card tv-focus" href="title.html">
+        <div class="thumb t-quiet">
+          <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--muted">Northlight</span></div>
+          <span class="pole"></span><span class="lamp"></span>
+          <div class="thumb-scrim"></div>
+        </div>
+        <span class="tv-card-title">The Quiet Hours</span>
+        <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>Drama</span><span class="dot"></span><span>1h 48m</span></span>
+      </a>
+
+      <a class="tv-card" href="title.html">
+        <div class="thumb t-low">
+          <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--muted">Northlight</span></div>
+          <span class="tower"></span><div class="thumb-scrim"></div>
+        </div>
+        <span class="tv-card-title">Low Meridian</span>
+        <span class="tv-card-meta"><span>2024</span><span class="dot"></span><span>Sci-fi</span><span class="dot"></span><span>1h 57m</span></span>
+      </a>
+
+      <a class="tv-card" href="title.html">
+        <div class="thumb t-salt">
+          <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--muted">VidSrc</span></div>
+          <span class="cut"></span><span class="sun"></span><div class="thumb-scrim"></div>
+        </div>
+        <span class="tv-card-title">Salt &amp; Static</span>
+        <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>Mystery</span><span class="dot"></span><span>1h 36m</span></span>
+      </a>
+
+      <a class="tv-card" href="title.html">
+        <div class="thumb t-last">
+          <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--muted">Orion</span></div>
+          <span class="rails"></span><span class="sleepers"></span><span class="signal"></span><div class="thumb-scrim"></div>
+        </div>
+        <span class="tv-card-title">After the Last Train</span>
+        <span class="tv-card-meta"><span>2022</span><span class="dot"></span><span>Romance</span><span class="dot"></span><span>1h 51m</span></span>
+      </a>
+
+      <a class="tv-card" href="title.html">
+        <div class="thumb t-north">
+          <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--muted">Local P2P</span></div>
+          <span class="beam"></span><span class="window"></span><div class="thumb-scrim"></div>
+        </div>
+        <span class="tv-card-title">A Room Facing North</span>
+        <span class="tv-card-meta"><span>2023</span><span class="dot"></span><span>Drama</span><span class="dot"></span><span>1h 42m</span></span>
+      </a>
+
+      <a class="tv-card" href="title.html">
+        <div class="thumb t-night">
+          <div class="thumb-badges"><span class="tv-tag tv-tag--muted">HD</span><span class="tv-tag tv-tag--muted">VidSrc</span></div>
+          <span class="lane"></span><div class="thumb-scrim"></div>
+        </div>
+        <span class="tv-card-title">Night Bus 44</span>
+        <span class="tv-card-meta"><span>2026</span><span class="dot"></span><span>Thriller</span><span class="dot"></span><span>1h 44m</span></span>
+      </a>
+
+      <a class="tv-card" href="title.html">
+        <div class="thumb t-harbour">
+          <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--muted">Northlight</span></div>
+          <span class="water"></span><div class="thumb-scrim"></div>
+        </div>
+        <span class="tv-card-title">Harbour Lights</span>
+        <span class="tv-card-meta"><span>2025</span><span class="dot"></span><span>Drama</span><span class="dot"></span><span>1h 52m</span></span>
+      </a>
+
+      <a class="tv-card" href="title.html">
+        <div class="thumb t-glass">
+          <div class="thumb-badges"><span class="tv-tag tv-tag--muted">4K</span><span class="tv-tag tv-tag--muted">Orion</span></div>
+          <span class="glow"></span><span class="dome"></span><div class="thumb-scrim"></div>
+        </div>
+        <span class="tv-card-title">The Glasshouse Tapes</span>
+        <span class="tv-card-meta"><span>2021</span><span class="dot"></span><span>Documentary</span><span class="dot"></span><span>1h 14m</span></span>
+      </a>
+    </div>
+
+    <div class="search-bottom">
+      <span class="tv-hint">
+        <span class="tv-key" aria-hidden="true">OK</span> Open details
+        <span class="sep"></span>
+        <span class="tv-key" aria-hidden="true">←</span><span class="tv-key" aria-hidden="true">→</span> Move
+        <span class="sep"></span>
+        <span class="tv-key" aria-hidden="true">↑</span> Back to filters
+      </span>
+      <span>Results refresh automatically when a source changes</span>
+    </div>
+  </main>
+</div>
+</body>
+</html>
