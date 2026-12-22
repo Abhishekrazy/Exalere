@@ -315,7 +315,7 @@ class ProviderRegistry {
   }
 
   /// Maximum time to wait for a single provider to answer.
-  static const Duration _perProviderTimeout = Duration(seconds: 20);
+  static const Duration _perProviderTimeout = Duration(seconds: 25);
 
   /// After the first provider succeeds, how long to keep collecting alternates.
   static const Duration _graceWindow = Duration(milliseconds: 3000);
@@ -325,7 +325,7 @@ class ProviderRegistry {
   static const Duration _preferredGraceWindow = Duration(seconds: 9);
 
   /// Absolute ceiling on a single stream resolution attempt.
-  static const Duration _resolutionHardCap = Duration(seconds: 22);
+  static const Duration _resolutionHardCap = Duration(seconds: 28);
 
   /// Retrieve media details from the appropriate provider.
   Future<MediaDetails?> getDetails(

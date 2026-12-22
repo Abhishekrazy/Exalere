@@ -15,6 +15,14 @@ class _AvailabilityEntry {
   const _AvailabilityEntry({required this.available, required this.checkedAt});
 }
 
+/// Result of probing a title.
+///
+/// [unknown] is deliberately distinct from [unavailable]: a provider that timed
+/// out or errored did not say the title is missing, only that it did not answer
+/// in time. Callers keep unknown titles visible instead of hiding a playable
+/// movie because one server was slow.
+enum _AvailabilityVerdict { available, unavailable, unknown }
+
 /// Decides whether a catalog item can actually be played with the providers the
 /// user has installed right now.
 ///
@@ -57,7 +65,17 @@ class StreamAvailabilityService {
   static const Duration negativeTtl = Duration(hours: 3);
 
   /// Per-provider timeout while probing a single title.
-  static const Duration probeTimeout = Duration(seconds: 8);
+  ///
+  /// Some verified providers need well over eight seconds to search and resolve
+  /// a release. Giving up early and caching that as "unavailable" hid working
+  /// titles from Home for hours.
+  static const Duration probeTimeout = Duration(seconds: 15);
+
+  /// Default wall-clock budget for a background availability pass.
+  ///
+  /// Anything not settled inside the budget is kept optimistically and left
+  /// uncached, so Home paints promptly and a slow server cannot remove titles.
+  static const Duration defaultFilterBudget = Duration(seconds: 8);
 
   final Map<String, _AvailabilityEntry> _entries =
       <String, _AvailabilityEntry>{};
@@ -68,7 +86,8 @@ class StreamAvailabilityService {
       <String, _AvailabilityEntry>{};
 
   /// De-duplicates concurrent probes for the same item key.
-  final Map<String, Future<bool>> _inFlight = <String, Future<bool>>{};
+  final Map<String, Future<_AvailabilityVerdict>> _inFlight =
+      <String, Future<_AvailabilityVerdict>>{};
 
   bool _loaded = false;
   Future<void>? _loadingFuture;
@@ -123,27 +142,44 @@ class StreamAvailabilityService {
 
   /// Whether [item] is currently known to be playable.
   Future<bool> isAvailable(MediaItem item) async {
-    if (isProviderSourced(item)) return true;
+    final verdict = await _resolveAvailability(item);
+    // "Unknown" is not "unavailable": when no answer arrived in time, keep the
+    // title visible rather than telling the user it cannot be played.
+    return verdict != _AvailabilityVerdict.unavailable;
+  }
+
+  Future<_AvailabilityVerdict> _resolveAvailability(MediaItem item) async {
+    if (isProviderSourced(item)) return _AvailabilityVerdict.available;
 
     final key = cacheKeyFor(item);
-    if (key.startsWith('|')) return false; // Untitled item: nothing to look up.
+    if (key.startsWith('|')) {
+      return _AvailabilityVerdict.unavailable;
+    } // Untitled item: nothing to look up.
 
     await _ensureLoaded();
 
     final cached = _entries[key];
-    if (cached != null && !_isExpired(cached)) return cached.available;
+    if (cached != null && !_isExpired(cached)) {
+      return cached.available
+          ? _AvailabilityVerdict.available
+          : _AvailabilityVerdict.unavailable;
+    }
 
     final existing = _inFlight[key];
     if (existing != null) return existing;
 
     final probe = _probe(item)
-        .then((available) {
-          _entries[key] = _AvailabilityEntry(
-            available: available,
-            checkedAt: DateTime.now(),
-          );
-          _schedulePersist();
-          return available;
+        .then((verdict) {
+          // Only definitive answers are cached and persisted. A timeout or
+          // network error must be retried next time instead of hiding a title.
+          if (verdict != _AvailabilityVerdict.unknown) {
+            _entries[key] = _AvailabilityEntry(
+              available: verdict == _AvailabilityVerdict.available,
+              checkedAt: DateTime.now(),
+            );
+            _schedulePersist();
+          }
+          return verdict;
         })
         // Must not return the removed future: whenComplete awaits a returned
         // future, and the removed value is this very future, which deadlocks.
@@ -164,11 +200,16 @@ class StreamAvailabilityService {
   Future<List<MediaItem>> filterAvailable(
     Iterable<MediaItem> items, {
     void Function(MediaItem item, bool available)? onVerdict,
+    Duration? budget,
   }) async {
     final source = items.toList(growable: false);
     if (source.isEmpty) return const [];
 
-    final results = List<bool>.filled(source.length, false);
+    // Pending items start optimistic: if the budget expires before a probe
+    // settles, the title stays visible. Only a definitive negative drops it.
+    final results = List<bool>.filled(source.length, true);
+    final deadline = budget == null ? null : DateTime.now().add(budget);
+    bool expired() => deadline != null && !DateTime.now().isBefore(deadline);
 
     // Trusted items short-circuit without any I/O.
     final pending = <int>[];
@@ -189,10 +230,11 @@ class StreamAvailabilityService {
             : pending.length,
         (_) async {
           while (true) {
+            if (expired()) return;
             final index = cursor < pending.length ? pending[cursor++] : -1;
             if (index < 0) return;
             final item = source[index];
-            var available = false;
+            var available = true;
             try {
               available = await isAvailable(item);
             } catch (e) {
@@ -200,12 +242,21 @@ class StreamAvailabilityService {
                 '[StreamAvailability] Probe failed for ${item.title}: $e',
               );
             }
+            if (expired()) return;
             results[index] = available;
             onVerdict?.call(item, available);
           }
         },
       );
-      await Future.wait(workers);
+      final allWorkers = Future.wait(workers);
+      if (deadline == null) {
+        await allWorkers;
+      } else {
+        final remaining = deadline.difference(DateTime.now());
+        if (remaining > Duration.zero) {
+          await allWorkers.timeout(remaining, onTimeout: () => const <void>[]);
+        }
+      }
     }
 
     final filtered = <MediaItem>[];
@@ -223,36 +274,46 @@ class StreamAvailabilityService {
   /// an id), the title is verified by asking those providers for streams
   /// directly. That is the accurate check, so it is used only as a fallback
   /// because it costs a real resolve.
-  Future<bool> _probe(MediaItem item) async {
+  Future<_AvailabilityVerdict> _probe(MediaItem item) async {
     final registry = ProviderRegistry();
     final applicable = registry.streamProviders
         .where((p) => item.isSeries ? p.supportsSeries : p.supportsMovies)
         .toList(growable: false);
 
     if (applicable.isEmpty) {
-      // Nothing installed can play anything, so playability is unknown and
-      // unknown is not "available".
-      return false;
+      // Nothing installed can play anything, so nothing can be offered.
+      return _AvailabilityVerdict.unavailable;
     }
 
     final title = item.cleanTitle.isNotEmpty ? item.cleanTitle : item.title;
-    if (title.trim().isEmpty) return false;
+    if (title.trim().isEmpty) return _AvailabilityVerdict.unavailable;
 
     final searchable = applicable
         .where((p) => p.supportsSearch)
         .toList(growable: false);
 
-    if (searchable.isNotEmpty &&
-        await _probeViaSearch(item, title, searchable)) {
-      return true;
+    var searchVerdict = _AvailabilityVerdict.unavailable;
+    if (searchable.isNotEmpty) {
+      searchVerdict = await _probeViaSearch(item, title, searchable);
+      if (searchVerdict == _AvailabilityVerdict.available) {
+        return _AvailabilityVerdict.available;
+      }
     }
 
     final resolvers = applicable
         .where((p) => !p.supportsSearch)
         .toList(growable: false);
-    if (resolvers.isEmpty) return false;
+    if (resolvers.isEmpty) return searchVerdict;
 
-    return _probeViaResolution(item, title, resolvers);
+    final resolverVerdict = await _probeViaResolution(item, title, resolvers);
+    if (resolverVerdict == _AvailabilityVerdict.available) {
+      return _AvailabilityVerdict.available;
+    }
+    if (searchVerdict == _AvailabilityVerdict.unknown ||
+        resolverVerdict == _AvailabilityVerdict.unknown) {
+      return _AvailabilityVerdict.unknown;
+    }
+    return _AvailabilityVerdict.unavailable;
   }
 
   /// Checks whether a provider can actually serve this title.
@@ -264,11 +325,12 @@ class StreamAvailabilityService {
   ///
   /// This costs a resolve per title, which is why verdicts are cached on disk
   /// and why the caller bounds concurrency.
-  Future<bool> _probeViaSearch(
+  Future<_AvailabilityVerdict> _probeViaSearch(
     MediaItem item,
     String title,
     List<MediaProviderPlugin> providers,
   ) async {
+    var sawUnknown = false;
     for (final provider in providers) {
       final memoKey =
           '${ProviderRegistry.providerMatchKey(provider.id)}|'
@@ -277,11 +339,12 @@ class StreamAvailabilityService {
 
       final memo = _probeMemo[memoKey];
       if (memo != null && !_isExpired(memo)) {
-        if (memo.available) return true;
+        if (memo.available) return _AvailabilityVerdict.available;
         continue;
       }
 
       MediaItem? match;
+      var searchFailed = false;
       try {
         final matches = await provider.search(title).timeout(probeTimeout);
         if (matches.isNotEmpty) {
@@ -293,26 +356,41 @@ class StreamAvailabilityService {
           );
         }
       } catch (e) {
+        sawUnknown = true;
+        searchFailed = true;
         debugPrint(
           '[StreamAvailability] ${provider.name} search failed for "$title": $e',
         );
       }
+      if (searchFailed) continue;
 
       // A listing is not a stream. Resolve the matched candidate before
       // declaring the title playable.
-      final verified = match != null && await _hasStreams(provider, match);
+      final verified = match == null
+          ? false
+          : await _hasStreams(provider, match);
+
+      if (verified == null) {
+        sawUnknown = true;
+        continue;
+      }
 
       _probeMemo[memoKey] = _AvailabilityEntry(
         available: verified,
         checkedAt: DateTime.now(),
       );
-      if (verified) return true;
+      if (verified) return _AvailabilityVerdict.available;
     }
-    return false;
+    return sawUnknown
+        ? _AvailabilityVerdict.unknown
+        : _AvailabilityVerdict.unavailable;
   }
 
   /// Whether [provider] returns at least one usable stream for [candidate].
-  Future<bool> _hasStreams(
+  ///
+  /// Returns null when the provider did not answer in time or errored, so the
+  /// caller can keep the title visible instead of caching "unavailable".
+  Future<bool?> _hasStreams(
     MediaProviderPlugin provider,
     MediaItem candidate,
   ) async {
@@ -334,16 +412,17 @@ class StreamAvailabilityService {
         '[StreamAvailability] ${provider.name} could not serve '
         '"${candidate.title}": $e',
       );
-      return false;
+      return null;
     }
   }
 
   /// Accurate check: can any provider actually hand back a stream?
-  Future<bool> _probeViaResolution(
+  Future<_AvailabilityVerdict> _probeViaResolution(
     MediaItem item,
     String title,
     List<MediaProviderPlugin> providers,
   ) async {
+    var sawUnknown = false;
     final attempts = providers.map((provider) async {
       try {
         final streams = await provider
@@ -357,15 +436,18 @@ class StreamAvailabilityService {
             .timeout(probeTimeout);
         return streams.any((s) => s.url.isNotEmpty);
       } catch (e) {
+        sawUnknown = true;
         debugPrint(
           '[StreamAvailability] ${provider.name} resolve failed for "$title": $e',
         );
-        return false;
+        return null;
       }
     });
 
     final verdicts = await Future.wait(attempts);
-    return verdicts.any((v) => v);
+    if (verdicts.any((v) => v == true)) return _AvailabilityVerdict.available;
+    if (sawUnknown) return _AvailabilityVerdict.unknown;
+    return _AvailabilityVerdict.unavailable;
   }
 
   static bool _isExpired(_AvailabilityEntry entry) {

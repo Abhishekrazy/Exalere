@@ -30,7 +30,10 @@ class ExalerePluginAdapter extends MediaProviderPlugin {
   /// Stremio catalogs do not advertise a page size; 100 is the de-facto value.
   static const int _catalogPageSize = 100;
 
-  static const Duration _requestTimeout = Duration(seconds: 12);
+  /// Remote add-ons can spend several seconds searching and resolving their
+  /// source before answering. A 12 s cutoff returned an empty list while the
+  /// provider was still working, which surfaced as "no streams available".
+  static const Duration _requestTimeout = Duration(seconds: 22);
 
   @override
   String get id => config.id;

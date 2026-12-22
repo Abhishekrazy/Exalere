@@ -76,6 +76,15 @@ class AppProvider extends ChangeNotifier {
   bool _isLoadingHome = false;
   bool _needsProviderSetup = false;
   bool _availabilityFiltered = false;
+  int _homeFeedsGeneration = 0;
+
+  // Theme data depends only on the appearance settings below. Caching it by
+  // those settings stops every unrelated notifyListeners (search slices, home
+  // rows, plugin updates) from rebuilding both full ThemeData trees.
+  String? _themeCacheSignature;
+  ThemeData? _cachedLightThemeData;
+  ThemeData? _cachedDarkThemeData;
+  AppThemeOption? _cachedCurrentTheme;
 
   /// Shelves filled from the installed providers' own catalogues. Loaded after
   /// the editorial feeds so a slow provider never delays Home.
@@ -215,10 +224,29 @@ class AppProvider extends ChangeNotifier {
     await _storageService.setAccentColorIndex(normalised);
   }
 
-  ThemeData get lightThemeData => _buildDynamicThemeData(AppThemes.lightTheme);
-  ThemeData get darkThemeData => _buildDynamicThemeData(AppThemes.darkTheme);
+  ThemeData get lightThemeData {
+    _ensureThemeCache();
+    return _cachedLightThemeData!;
+  }
+
+  ThemeData get darkThemeData {
+    _ensureThemeCache();
+    return _cachedDarkThemeData!;
+  }
 
   AppThemeOption get currentTheme {
+    _ensureThemeCache();
+    return _cachedCurrentTheme!;
+  }
+
+  void _ensureThemeCache() {
+    final signature =
+        '$_currentThemeIndex|${_cornerStyle.name}|${_surfaceMorphism.name}|'
+        '$_accentColorIndex|${_fontFamily ?? ''}';
+    if (signature == _themeCacheSignature) return;
+
+    _cachedLightThemeData = _buildDynamicThemeData(AppThemes.lightTheme);
+    _cachedDarkThemeData = _buildDynamicThemeData(AppThemes.darkTheme);
     final base = _currentThemeIndex == 2
         ? AppThemes.lightTheme
         : AppThemes.darkTheme;
@@ -229,7 +257,7 @@ class AppProvider extends ChangeNotifier {
       primaryAccent: _accentFor(base.tokens),
       borderFocus: _accentFor(base.tokens),
     );
-    return AppThemeOption(
+    _cachedCurrentTheme = AppThemeOption(
       name: base.name,
       primaryColor: base.primaryColor,
       backgroundColor: base.backgroundColor,
@@ -237,6 +265,7 @@ class AppProvider extends ChangeNotifier {
       tokens: updatedTokens,
       themeData: _buildDynamicThemeData(base),
     );
+    _themeCacheSignature = signature;
   }
 
   bool get useExternalPlayer => _useExternalPlayer;
@@ -743,6 +772,7 @@ class AppProvider extends ChangeNotifier {
   }
 
   Future<void> loadHomeFeeds() async {
+    final generation = ++_homeFeedsGeneration;
     _isLoadingHome = true;
     notifyListeners();
 
@@ -840,56 +870,21 @@ class AppProvider extends ChangeNotifier {
           ? allSeries.where(_isSafeContent).toList()
           : allSeries;
 
-      // Gate the base feeds before the derived shelves are built, so trending,
-      // popular and genre rows inherit the filter instead of re-probing. Skipped
-      // when no stream provider is installed: there is nothing to verify against,
-      // and the catalogue stays browsable behind the browse-only notice.
-      _availabilityFiltered = false;
-      if (_onlyShowAvailableOnProviders && hasStreamProviders) {
-        await _applyAvailabilityGate();
-        _availabilityFiltered = true;
+      // Paint from the catalogue immediately. The availability gate can take
+      // many seconds because every metadata title costs a search + resolve, so
+      // it runs after the first frame instead of holding Home on a spinner.
+      // Its wall-clock budget keeps the background pass bounded, and titles
+      // that did not settle in time stay visible and uncached.
+      final shouldGate = _onlyShowAvailableOnProviders && hasStreamProviders;
+      _availabilityFiltered = !shouldGate;
+      _rebuildDerivedFeeds();
+      if (shouldGate) {
+        Future.microtask(() {
+          if (generation == _homeFeedsGeneration) {
+            unawaited(_applyAvailabilityGate(generation));
+          }
+        });
       }
-
-      // 1. Trending: hot featured titles beyond billboard + prominent movies & series
-      final trendingCandidates = [
-        ..._featuredFeed.skip(8),
-        ..._moviesFeed.take(15),
-        ..._seriesFeed.take(15),
-      ];
-      _trendingFeed = _deduplicateResults(trendingCandidates);
-
-      // 2. Popular: High-rated items across catalog sorted by rating descending
-      final popularCandidates = [
-        ..._moviesFeed,
-        ..._seriesFeed,
-        ..._featuredFeed,
-      ];
-      final ratedItems =
-          popularCandidates
-              .where((i) => i.rating != null && i.rating! >= 6.5)
-              .toList()
-            ..sort((a, b) => (b.rating ?? 0).compareTo(a.rating ?? 0));
-      _popularFeed = _deduplicateResults(
-        ratedItems.isNotEmpty ? ratedItems : popularCandidates,
-      );
-
-      // 3. Populate initial genre shelves from loaded catalogue
-      final catalogue = allCataloguePool;
-      _horrorFeed = _deduplicateResults(
-        catalogue.where((i) => i.matchesCategory('horror')).toList(),
-      );
-      _documentaryFeed = _deduplicateResults(
-        catalogue.where((i) => i.matchesCategory('documentary')).toList(),
-      );
-      _actionFeed = _deduplicateResults(
-        catalogue.where((i) => i.matchesCategory('action')).toList(),
-      );
-      _comedyFeed = _deduplicateResults(
-        catalogue.where((i) => i.matchesCategory('comedy')).toList(),
-      );
-      _sciFiFeed = _deduplicateResults(
-        catalogue.where((i) => i.matchesCategory('sci-fi')).toList(),
-      );
     } catch (e) {
       debugPrint('Error in loadHomeFeeds: $e');
     } finally {
@@ -897,10 +892,65 @@ class AppProvider extends ChangeNotifier {
       notifyListeners();
     }
 
+    if (generation != _homeFeedsGeneration) return;
     // Asynchronously enrich hero billboard backdrops and genre shelves with targeted discovery
-    _enrichFeaturedBackdrops();
-    _enrichGenreShelves();
+    _enrichFeaturedBackdrops(generation);
+    _enrichGenreShelves(generation);
     unawaited(_loadProviderHomeRows());
+  }
+
+  /// Rebuilds trending, popular and genre shelves from the three base feeds.
+  ///
+  /// Kept in one place so the background availability pass can rebuild them
+  /// after dropping unplayable titles without duplicating the shelf rules.
+  void _rebuildDerivedFeeds() {
+    // 1. Trending: hot featured titles beyond billboard + prominent movies & series
+    final trendingCandidates = [
+      ..._featuredFeed.skip(8),
+      ..._moviesFeed.take(15),
+      ..._seriesFeed.take(15),
+    ];
+    _trendingFeed = _deduplicateResults(trendingCandidates);
+
+    // 2. Popular: High-rated items across catalog sorted by rating descending
+    final popularCandidates = [
+      ..._moviesFeed,
+      ..._seriesFeed,
+      ..._featuredFeed,
+    ];
+    final ratedItems =
+        popularCandidates
+            .where((i) => i.rating != null && i.rating! >= 6.5)
+            .toList()
+          ..sort((a, b) => (b.rating ?? 0).compareTo(a.rating ?? 0));
+    _popularFeed = _deduplicateResults(
+      ratedItems.isNotEmpty ? ratedItems : popularCandidates,
+    );
+
+    // 3. Populate initial genre shelves from the loaded catalogue, not from
+    // shelves from an earlier load (which may still hold removed titles).
+    final catalogue = _deduplicateResults([
+      ..._featuredFeed,
+      ..._moviesFeed,
+      ..._seriesFeed,
+      ..._popularFeed,
+      ..._trendingFeed,
+    ]);
+    _horrorFeed = _deduplicateResults(
+      catalogue.where((i) => i.matchesCategory('horror')).toList(),
+    );
+    _documentaryFeed = _deduplicateResults(
+      catalogue.where((i) => i.matchesCategory('documentary')).toList(),
+    );
+    _actionFeed = _deduplicateResults(
+      catalogue.where((i) => i.matchesCategory('action')).toList(),
+    );
+    _comedyFeed = _deduplicateResults(
+      catalogue.where((i) => i.matchesCategory('comedy')).toList(),
+    );
+    _sciFiFeed = _deduplicateResults(
+      catalogue.where((i) => i.matchesCategory('sci-fi')).toList(),
+    );
   }
 
   /// Drops every title that no installed provider can actually play.
@@ -908,7 +958,7 @@ class AppProvider extends ChangeNotifier {
   /// Items served by a provider's own catalogue pass through untouched; only
   /// metadata-sourced titles (TMDB discovery and similar) are checked, and they
   /// are checked against the providers' own search indexes.
-  Future<void> _applyAvailabilityGate() async {
+  Future<void> _applyAvailabilityGate(int generation) async {
     // With no stream-capable provider installed, nothing can be verified —
     // and nothing can be played either. Under the "only show available" rule
     // that means every title is unplayable, so the shelves are emptied rather
@@ -928,17 +978,39 @@ class AppProvider extends ChangeNotifier {
     }
 
     try {
-      // Gated one shelf at a time: the service bounds concurrency per call, so
-      // running the three in parallel would multiply the request fan-out.
-      _featuredFeed = await _availability.filterAvailable(_featuredFeed);
-      _moviesFeed = await _availability.filterAvailable(_moviesFeed);
-      _seriesFeed = await _availability.filterAvailable(_seriesFeed);
+      // Shared wall-clock budget across all three feeds. Once it is spent the
+      // remaining shelves are left untouched (kept visible), never blanked.
+      final deadline = DateTime.now().add(
+        StreamAvailabilityService.defaultFilterBudget,
+      );
+      Future<List<MediaItem>> gate(List<MediaItem> items) {
+        final remaining = deadline.difference(DateTime.now());
+        if (remaining <= Duration.zero) return Future.value(items);
+        return _availability.filterAvailable(
+          List<MediaItem>.of(items),
+          budget: remaining,
+        );
+      }
+
+      final featured = await gate(_featuredFeed);
+      if (generation != _homeFeedsGeneration) return;
+      final movies = await gate(_moviesFeed);
+      if (generation != _homeFeedsGeneration) return;
+      final series = await gate(_seriesFeed);
+      if (generation != _homeFeedsGeneration) return;
+
+      _featuredFeed = featured;
+      _moviesFeed = movies;
+      _seriesFeed = series;
+      _availabilityFiltered = true;
+      _rebuildDerivedFeeds();
 
       debugPrint(
         'AppProvider: availability gate kept '
         '${_featuredFeed.length} featured / ${_moviesFeed.length} movies / '
         '${_seriesFeed.length} series.',
       );
+      notifyListeners();
     } catch (e) {
       // Never blank the catalogue because a probe failed: showing a title that
       // might not play is better than showing nothing at all.
@@ -962,7 +1034,10 @@ class AppProvider extends ChangeNotifier {
     if (before.isEmpty) return;
 
     try {
-      final filtered = await _availability.filterAvailable(before);
+      final filtered = await _availability.filterAvailable(
+        before,
+        budget: StreamAvailabilityService.defaultFilterBudget,
+      );
       if (generation != _searchGeneration) return;
       if (filtered.length == before.length) return;
 
@@ -981,7 +1056,7 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> _enrichGenreShelves() async {
+  Future<void> _enrichGenreShelves(int generation) async {
     try {
       // Only providers the user actually installed may contribute shelves.
       final searchProviders = ProviderRegistry().streamProviders
@@ -1034,13 +1109,18 @@ class AppProvider extends ChangeNotifier {
         void Function(List<MediaItem>) assign,
       ) async {
         if (additions.isEmpty) return;
+        if (generation != _homeFeedsGeneration) return;
         var merged = _deduplicateResults([...current, ...additions]);
         if (_filterAdultContent) {
           merged = merged.where(_isSafeContent).toList();
         }
         if (_onlyShowAvailableOnProviders) {
-          merged = await _availability.filterAvailable(merged);
+          merged = await _availability.filterAvailable(
+            merged,
+            budget: StreamAvailabilityService.defaultFilterBudget,
+          );
         }
+        if (generation != _homeFeedsGeneration) return;
         assign(merged);
         hasUpdates = true;
       }
@@ -1055,7 +1135,7 @@ class AppProvider extends ChangeNotifier {
       await mergeShelf(_comedyFeed, genreSearches[3], (v) => _comedyFeed = v);
       await mergeShelf(_sciFiFeed, genreSearches[4], (v) => _sciFiFeed = v);
 
-      if (hasUpdates) {
+      if (hasUpdates && generation == _homeFeedsGeneration) {
         notifyListeners();
       }
     } catch (e) {
@@ -1131,7 +1211,7 @@ class AppProvider extends ChangeNotifier {
     return true;
   }
 
-  Future<void> _enrichFeaturedBackdrops() async {
+  Future<void> _enrichFeaturedBackdrops(int generation) async {
     if (_featuredFeed.isEmpty) return;
     try {
       final tmdb = TmdbService();
@@ -1140,6 +1220,7 @@ class AppProvider extends ChangeNotifier {
       bool anyUpdated = false;
 
       for (final item in itemsToEnrich) {
+        if (generation != _homeFeedsGeneration) return;
         if (item.backdropUrl != null && item.backdropUrl!.isNotEmpty) {
           continue; // Already has sharp backdrop from MovieBox
         }
@@ -1152,6 +1233,7 @@ class AppProvider extends ChangeNotifier {
             year: item.year,
             isSeries: item.isSeries,
           );
+          if (generation != _homeFeedsGeneration) return;
 
           if (enriched?.backdropUrl != null &&
               enriched!.backdropUrl!.isNotEmpty) {
@@ -1169,7 +1251,7 @@ class AppProvider extends ChangeNotifier {
         }
       }
 
-      if (anyUpdated) {
+      if (anyUpdated && generation == _homeFeedsGeneration) {
         notifyListeners();
       }
     } catch (e) {
