@@ -9,11 +9,11 @@ import '../../../providers/library_provider.dart';
 import '../../../providers/plugin_provider.dart';
 import '../../../services/external_player_service.dart';
 import '../../../services/provider_registry.dart';
+import '../../../services/stream_health_service.dart';
 import '../../theme/app_tokens.dart';
 import '../../widgets/tv/tv_episode_options_dialog.dart';
 import '../../widgets/tv/tv_popup_scope.dart';
 import '../../widgets/tv_focusable.dart';
-import '../player/player_server_sheet.dart';
 import '../player_screen.dart';
 
 /// Mixin managing TV movie/episode playback resolution, loading overlays,
@@ -54,7 +54,7 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Looking for servers…',
+                'Finding a working server…',
                 style: TextStyle(
                   color: ctx.tokens.textPrimary,
                   fontWeight: FontWeight.w700,
@@ -63,7 +63,7 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Waiting for provider responses',
+                'Checking provider links',
                 style: TextStyle(color: ctx.tokens.textMuted, fontSize: 12),
               ),
             ],
@@ -193,9 +193,8 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
       );
 
       if (!mounted) return;
-      Navigator.of(context, rootNavigator: true).pop(); // dismiss loading
-
       if (streams.isEmpty) {
+        Navigator.of(context, rootNavigator: true).pop(); // dismiss loading
         showErrorDialog(
           'No server returned a playable stream for this episode in time. Some providers may still be slow or temporarily unavailable — try again.',
         );
@@ -211,34 +210,29 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
             );
       final isResuming = resumePos > 0 && lastStream != null;
 
-      StreamSource? selected;
-      if (isResuming) {
-        // For resume, use the same stream as before used
-        selected = library.pickBestMatchingStream(
-          streams,
-          preferredStream: lastStream,
-          preferredProviderId:
-              ProviderRegistry().defaultProviderId ?? preferred,
-        );
-      } else {
-        // Before running fresh, allow selecting stream link if multiple exist
-        if (streams.length > 1) {
-          final bestMatch = library.pickBestMatchingStream(
-            streams,
-            preferredStream: lastStream,
-            preferredProviderId:
-                ProviderRegistry().defaultProviderId ?? preferred,
-          );
-          final defaultIdx = streams.indexOf(bestMatch);
-          selected = await PlayerServerDialog.selectSource(
-            context,
-            sources: streams,
-            initialIndex: defaultIdx >= 0 ? defaultIdx : 0,
-          );
-          if (selected == null) return;
-        } else {
-          selected = streams.first;
-        }
+      final preferredStream = library.pickBestMatchingStream(
+        streams,
+        preferredStream: isResuming ? lastStream : null,
+        preferredProviderId: ProviderRegistry().defaultProviderId ?? preferred,
+      );
+      final preferredIndex = streams.indexOf(preferredStream);
+
+      // Pre-test all links and automatically play the best working one. The
+      // results stay cached for the player's server picker indicators.
+      final choice = await StreamHealthProbe.instance.findBest(
+        streams,
+        preferredIndex: preferredIndex >= 0 ? preferredIndex : 0,
+        budget: const Duration(seconds: 6),
+      );
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop(); // dismiss loading
+
+      var playSources = streams;
+      final resolved = choice.result?.resolvedSource;
+      final selected = resolved ?? streams[choice.index];
+      if (resolved != null) {
+        playSources = List<StreamSource>.of(streams);
+        playSources[choice.index] = resolved;
       }
 
       await library.saveLastUsedStream(mediaItem.id, selected);
@@ -264,8 +258,8 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
         MaterialPageRoute(
           builder: (_) => PlayerScreen(
             mediaItem: mediaItem,
-            streamSource: selected!,
-            availableSources: streams,
+            streamSource: selected,
+            availableSources: playSources,
             season: episode.season,
             episode: episode.episode,
             startPositionSeconds: resumePos > 0 ? resumePos : null,
@@ -335,9 +329,8 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
       );
 
       if (!mounted) return;
-      Navigator.of(context, rootNavigator: true).pop(); // dismiss loading
-
       if (streams.isEmpty) {
+        Navigator.of(context, rootNavigator: true).pop(); // dismiss loading
         showErrorDialog(
           'No server returned a playable stream for this movie in time. Some providers may still be slow or temporarily unavailable — try again.',
         );
@@ -346,34 +339,28 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
 
       final isResuming = resumePos > 0 && lastStream != null;
 
-      StreamSource? selected;
-      if (isResuming) {
-        // For resume, use the same stream as before used
-        selected = library.pickBestMatchingStream(
-          streams,
-          preferredStream: lastStream,
-          preferredProviderId:
-              ProviderRegistry().defaultProviderId ?? preferred,
-        );
-      } else {
-        // Before running fresh, allow selecting stream link if multiple exist
-        if (streams.length > 1) {
-          final bestMatch = library.pickBestMatchingStream(
-            streams,
-            preferredStream: lastStream,
-            preferredProviderId:
-                ProviderRegistry().defaultProviderId ?? preferred,
-          );
-          final defaultIdx = streams.indexOf(bestMatch);
-          selected = await PlayerServerDialog.selectSource(
-            context,
-            sources: streams,
-            initialIndex: defaultIdx >= 0 ? defaultIdx : 0,
-          );
-          if (selected == null) return;
-        } else {
-          selected = streams.first;
-        }
+      final preferredStream = library.pickBestMatchingStream(
+        streams,
+        preferredStream: isResuming ? lastStream : null,
+        preferredProviderId: ProviderRegistry().defaultProviderId ?? preferred,
+      );
+      final preferredIndex = streams.indexOf(preferredStream);
+
+      // Pre-test all links and automatically play the best working one.
+      final choice = await StreamHealthProbe.instance.findBest(
+        streams,
+        preferredIndex: preferredIndex >= 0 ? preferredIndex : 0,
+        budget: const Duration(seconds: 6),
+      );
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).pop(); // dismiss loading
+
+      var playSources = streams;
+      final resolved = choice.result?.resolvedSource;
+      final selected = resolved ?? streams[choice.index];
+      if (resolved != null) {
+        playSources = List<StreamSource>.of(streams);
+        playSources[choice.index] = resolved;
       }
 
       await library.saveLastUsedStream(mediaItem.id, selected);
@@ -399,8 +386,8 @@ mixin TvDetailsPlaybackMixin<T extends StatefulWidget> on State<T> {
         MaterialPageRoute(
           builder: (_) => PlayerScreen(
             mediaItem: mediaItem,
-            streamSource: selected!,
-            availableSources: streams,
+            streamSource: selected,
+            availableSources: playSources,
             startPositionSeconds: resumePos > 0 ? resumePos : null,
             mediaDetails: details,
             imdbId: resolvedImdbId,

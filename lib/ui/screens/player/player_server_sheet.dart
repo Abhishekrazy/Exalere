@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 
 import '../../../models/stream_source.dart';
+import '../../../services/stream_health_service.dart';
 import '../../../services/stream_source_classifier.dart';
 import '../../theme/app_tokens.dart';
 import '../../widgets/tv/tv_popup_scope.dart';
@@ -20,11 +23,21 @@ class PlayerServerDialog extends StatefulWidget {
   final int currentSourceIndex;
   final ValueChanged<int> onSourceSelected;
 
+  /// Whether the dialog should automatically pre-test every source link to show
+  /// Working / Not working indicators. Tests may disable this to pin layout.
+  final bool autoProbe;
+
+  /// Optional health results already known by the caller, keyed by
+  /// [StreamHealthProbe.keyFor].
+  final Map<String, ServerProbeResult> initialHealth;
+
   const PlayerServerDialog({
     super.key,
     required this.sources,
     required this.currentSourceIndex,
     required this.onSourceSelected,
+    this.autoProbe = true,
+    this.initialHealth = const {},
   });
 
   static Future<void> show(
@@ -32,6 +45,7 @@ class PlayerServerDialog extends StatefulWidget {
     required List<StreamSource> sources,
     required int currentSourceIndex,
     required ValueChanged<int> onSourceSelected,
+    bool autoProbe = true,
   }) {
     final tokens = context.tokens;
     return showDialog(
@@ -42,6 +56,7 @@ class PlayerServerDialog extends StatefulWidget {
         sources: sources,
         currentSourceIndex: currentSourceIndex,
         onSourceSelected: onSourceSelected,
+        autoProbe: autoProbe,
       ),
     );
   }
@@ -82,6 +97,60 @@ class PlayerServerDialog extends StatefulWidget {
 
 class _PlayerServerDialogState extends State<PlayerServerDialog> {
   StreamSourceKind? _filter;
+  bool _workingOnly = false;
+  final Map<String, ServerProbeResult> _health = {};
+  bool _probing = false;
+  bool _probeStarted = false;
+  int _probeGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _health.addAll(widget.initialHealth);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_probeStarted) {
+      _probeStarted = true;
+      if (widget.autoProbe && widget.sources.isNotEmpty) {
+        unawaited(_startProbing());
+      }
+    }
+  }
+
+  ServerProbeResult? _healthFor(StreamSource source) =>
+      _health[StreamHealthProbe.keyFor(source)];
+
+  Future<void> _startProbing({bool force = false}) async {
+    final generation = ++_probeGeneration;
+    if (mounted) {
+      setState(() {
+        _probing = true;
+        if (force) _health.clear();
+      });
+    }
+    try {
+      await StreamHealthProbe.instance.probeAll(
+        widget.sources,
+        force: force,
+        onResult: (index, result) {
+          if (!mounted || generation != _probeGeneration) return;
+          if (index < 0 || index >= widget.sources.length) return;
+          setState(() {
+            _health[StreamHealthProbe.keyFor(widget.sources[index])] = result;
+          });
+        },
+      );
+    } catch (_) {
+      // A failed probe must never crash the picker; rows stay "Not tested".
+    } finally {
+      if (mounted && generation == _probeGeneration) {
+        setState(() => _probing = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,13 +178,65 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
     final activeIndexValid =
         widget.currentSourceIndex >= 0 &&
         widget.currentSourceIndex < sources.length;
-    final visible = [
-      for (var i = 0; i < sources.length; i++)
-        if (_filter == null || kinds[i] == _filter) (index: i, kind: kinds[i]),
-    ];
+    final visible =
+        <({int index, StreamSourceKind kind})>[
+          for (var i = 0; i < sources.length; i++)
+            if ((_filter == null || kinds[i] == _filter) &&
+                (!_workingOnly ||
+                    _healthFor(sources[i])?.health == ServerHealth.working))
+              (index: i, kind: kinds[i]),
+        ]..sort((a, b) {
+          int rank(int index) {
+            final health = _healthFor(sources[index])?.health;
+            if (health == ServerHealth.working) return 0;
+            if (health == ServerHealth.notWorking) return 2;
+            return 1;
+          }
+
+          final byHealth = rank(a.index).compareTo(rank(b.index));
+          return byHealth != 0 ? byHealth : a.index.compareTo(b.index);
+        });
     final providerNames = {
       for (final source in sources) source.effectiveProviderName,
     };
+    var workingCount = 0;
+    var failedCount = 0;
+    for (final source in sources) {
+      final health = _healthFor(source)?.health;
+      if (health == ServerHealth.working) workingCount++;
+      if (health == ServerHealth.notWorking) failedCount++;
+    }
+    final firstWorkingVisible = visible
+        .where(
+          (entry) =>
+              _healthFor(sources[entry.index])?.health == ServerHealth.working,
+        )
+        .map((entry) => entry.index)
+        .firstOrNull;
+    final activeIsWorking =
+        activeIndexValid &&
+        _healthFor(sources[widget.currentSourceIndex])?.health ==
+            ServerHealth.working;
+    final activeVisible =
+        activeIndexValid &&
+        visible.any((entry) => entry.index == widget.currentSourceIndex);
+    final autofocusIndex =
+        activeVisible && (activeIsWorking || firstWorkingVisible == null)
+        ? widget.currentSourceIndex
+        : (firstWorkingVisible ??
+              (visible.isNotEmpty ? visible.first.index : null));
+
+    final summaryParts = <String>[];
+    if (workingCount > 0) summaryParts.add('$workingCount working');
+    if (failedCount > 0) summaryParts.add('$failedCount not working');
+    if (_probing) summaryParts.add('checking…');
+    final baseSubtitle = sources.isEmpty
+        ? 'No servers available'
+        : '${sources.length} ${sources.length == 1 ? 'source' : 'sources'} from '
+              '${providerNames.length} ${providerNames.length == 1 ? 'provider' : 'providers'}';
+    final subtitle = summaryParts.isEmpty
+        ? baseSubtitle
+        : '$baseSubtitle · ${summaryParts.join(' · ')}';
 
     return PopScope(
       canPop: true,
@@ -168,10 +289,7 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
                                   ),
                                 ),
                                 Text(
-                                  sources.isEmpty
-                                      ? 'No servers available'
-                                      : '${sources.length} ${sources.length == 1 ? 'source' : 'sources'} from '
-                                            '${providerNames.length} ${providerNames.length == 1 ? 'provider' : 'providers'}',
+                                  subtitle,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -182,6 +300,23 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
                               ],
                             ),
                           ),
+                          if (widget.autoProbe && sources.isNotEmpty)
+                            TvFocusable(
+                              shape: tokens.shapePill,
+                              onTap: _probing
+                                  ? null
+                                  : () => _startProbing(force: true),
+                              child: Padding(
+                                padding: EdgeInsets.all(isCompact ? 4 : 6),
+                                child: Icon(
+                                  Icons.refresh_rounded,
+                                  color: _probing
+                                      ? tokens.textMuted
+                                      : tokens.textSecondary,
+                                  size: isCompact ? 19 : 22,
+                                ),
+                              ),
+                            ),
                           TvFocusable(
                             shape: tokens.shapePill,
                             onTap: () {
@@ -205,10 +340,16 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
                         _ActiveSourceBanner(
                           source: sources[widget.currentSourceIndex],
                           kind: kinds[widget.currentSourceIndex],
+                          health: _healthFor(
+                            sources[widget.currentSourceIndex],
+                          ),
+                          probing: _probing,
                           isCompact: isCompact,
                         ),
                       ],
-                      if (availableFilters.length > 1) ...[
+                      if (availableFilters.length > 1 ||
+                          workingCount > 0 ||
+                          failedCount > 0) ...[
                         SizedBox(height: isCompact ? 8 : 10),
                         SizedBox(
                           height: 42,
@@ -217,6 +358,17 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
                             clipBehavior: Clip.none,
                             child: Row(
                               children: [
+                                _FilterChip(
+                                  label: workingCount > 0
+                                      ? 'Working ($workingCount)'
+                                      : 'Working',
+                                  selected: _workingOnly,
+                                  isCompact: isCompact,
+                                  onTap: () => setState(
+                                    () => _workingOnly = !_workingOnly,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
                                 _FilterChip(
                                   label: 'All (${sources.length})',
                                   selected: _filter == null,
@@ -240,14 +392,18 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
                       ],
                       SizedBox(height: isCompact ? 8 : 12),
                       Flexible(
-                        child: sources.isEmpty
+                        child: sources.isEmpty || visible.isEmpty
                             ? Padding(
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 24,
                                 ),
                                 child: Center(
                                   child: Text(
-                                    'No streaming servers available',
+                                    sources.isEmpty
+                                        ? 'No streaming servers available'
+                                        : (_workingOnly
+                                              ? 'No working servers match this filter'
+                                              : 'No servers match this filter'),
                                     style: TextStyle(
                                       color: tokens.textMuted,
                                       fontSize: 13,
@@ -272,15 +428,7 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
                                   final kind = entry.kind;
                                   final isSelected =
                                       index == widget.currentSourceIndex;
-                                  final autofocus =
-                                      activeIndexValid &&
-                                          visible.any(
-                                            (e) =>
-                                                e.index ==
-                                                widget.currentSourceIndex,
-                                          )
-                                      ? isSelected
-                                      : position == 0;
+                                  final autofocus = index == autofocusIndex;
 
                                   return Padding(
                                     padding: EdgeInsets.only(
@@ -290,6 +438,8 @@ class _PlayerServerDialogState extends State<PlayerServerDialog> {
                                       index: index,
                                       source: source,
                                       kind: kind,
+                                      health: _healthFor(source),
+                                      probing: _probing,
                                       isSelected: isSelected,
                                       autofocus: autofocus,
                                       isCompact: isCompact,
@@ -320,11 +470,15 @@ class _ActiveSourceBanner extends StatelessWidget {
   const _ActiveSourceBanner({
     required this.source,
     required this.kind,
+    required this.health,
+    required this.probing,
     required this.isCompact,
   });
 
   final StreamSource source;
   final StreamSourceKind kind;
+  final ServerProbeResult? health;
+  final bool probing;
   final bool isCompact;
 
   @override
@@ -392,7 +546,19 @@ class _ActiveSourceBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          _KindBadge(kind: kind, isCompact: isCompact),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _HealthBadge(
+                health: health,
+                probing: probing,
+                isCompact: isCompact,
+              ),
+              const SizedBox(height: 4),
+              _KindBadge(kind: kind, isCompact: isCompact),
+            ],
+          ),
         ],
       ),
     );
@@ -452,6 +618,8 @@ class _ServerSourceRow extends StatelessWidget {
     required this.index,
     required this.source,
     required this.kind,
+    required this.health,
+    required this.probing,
     required this.isSelected,
     required this.autofocus,
     required this.isCompact,
@@ -461,6 +629,8 @@ class _ServerSourceRow extends StatelessWidget {
   final int index;
   final StreamSource source;
   final StreamSourceKind kind;
+  final ServerProbeResult? health;
+  final bool probing;
   final bool isSelected;
   final bool autofocus;
   final bool isCompact;
@@ -492,6 +662,9 @@ class _ServerSourceRow extends StatelessWidget {
       if (providerName.isNotEmpty && providerName != title) providerName,
       if (source.quality.isNotEmpty) source.quality,
       if (source.format.isNotEmpty) source.format,
+      if (health?.health == ServerHealth.notWorking &&
+          (health?.reason?.trim().isNotEmpty ?? false))
+        health!.reason!.trim(),
     ].join(' Â· ');
 
     return TvFocusable(
@@ -574,9 +747,98 @@ class _ServerSourceRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            _KindBadge(kind: kind, isCompact: isCompact),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                _HealthBadge(
+                  health: health,
+                  probing: probing,
+                  isCompact: isCompact,
+                ),
+                const SizedBox(height: 4),
+                _KindBadge(kind: kind, isCompact: isCompact),
+              ],
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _HealthBadge extends StatelessWidget {
+  const _HealthBadge({
+    required this.health,
+    required this.probing,
+    required this.isCompact,
+  });
+
+  final ServerProbeResult? health;
+  final bool probing;
+  final bool isCompact;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final status = health?.health;
+    final bool checking = status == null && probing;
+    final String label;
+    final Color color;
+    final IconData? icon;
+    if (checking) {
+      label = 'Checking';
+      color = tokens.textSecondary;
+      icon = null;
+    } else if (status == ServerHealth.working) {
+      label = 'Working';
+      color = tokens.liveColor;
+      icon = Icons.check_circle_rounded;
+    } else if (status == ServerHealth.notWorking) {
+      label = 'Not working';
+      color = tokens.errorColor;
+      icon = Icons.error_rounded;
+    } else if (status == ServerHealth.unknown) {
+      label = 'Not tested';
+      color = tokens.textMuted;
+      icon = Icons.help_outline_rounded;
+    } else {
+      label = 'Not tested';
+      color = tokens.textMuted;
+      icon = Icons.help_outline_rounded;
+    }
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: isCompact ? 6 : 7, vertical: 3),
+      decoration: tokens.getShapeDecoration(
+        color: color.withValues(alpha: 0.14),
+        radius: tokens.cardRadius * 0.35,
+        side: BorderSide(
+          color: color.withValues(alpha: 0.4),
+          width: AppStroke.border,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (checking)
+            SizedBox(
+              width: 10,
+              height: 10,
+              child: CircularProgressIndicator(strokeWidth: 1.5, color: color),
+            )
+          else
+            Icon(icon, size: isCompact ? 10 : 11, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: isCompact ? 9.5 : 10.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1146,6 +1408,7 @@ class PlayerServerSheet extends StatelessWidget {
   final VideoTrack? activeVideoTrack;
   final ValueChanged<VideoTrack>? onVideoTrackSelected;
   final PlayerServerSheetSection initialSection;
+  final bool autoProbe;
 
   const PlayerServerSheet({
     super.key,
@@ -1156,6 +1419,7 @@ class PlayerServerSheet extends StatelessWidget {
     this.activeVideoTrack,
     this.onVideoTrackSelected,
     this.initialSection = PlayerServerSheetSection.servers,
+    this.autoProbe = true,
   });
 
   static Future<void> show(
@@ -1167,6 +1431,7 @@ class PlayerServerSheet extends StatelessWidget {
     VideoTrack? activeVideoTrack,
     ValueChanged<VideoTrack>? onVideoTrackSelected,
     PlayerServerSheetSection initialSection = PlayerServerSheetSection.servers,
+    bool autoProbe = true,
   }) {
     if (initialSection == PlayerServerSheetSection.quality &&
         onVideoTrackSelected != null) {
@@ -1191,6 +1456,7 @@ class PlayerServerSheet extends StatelessWidget {
       sources: sources,
       currentSourceIndex: currentSourceIndex,
       onSourceSelected: onSourceSelected,
+      autoProbe: autoProbe,
     );
   }
 
@@ -1227,6 +1493,7 @@ class PlayerServerSheet extends StatelessWidget {
       sources: sources,
       currentSourceIndex: currentSourceIndex,
       onSourceSelected: onSourceSelected ?? (_) {},
+      autoProbe: autoProbe,
     );
   }
 }

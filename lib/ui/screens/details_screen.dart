@@ -11,6 +11,7 @@ import '../../providers/library_provider.dart';
 import '../../providers/plugin_provider.dart';
 import '../../services/external_player_service.dart';
 import '../../services/provider_registry.dart';
+import '../../services/stream_health_service.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/details/details_backdrop_header.dart';
 import 'explore_screen.dart';
@@ -25,7 +26,6 @@ import '../widgets/details/details_reviews_section.dart';
 import '../widgets/download_server_dialog.dart';
 import 'details/details_metadata_mixin.dart';
 import 'details/details_trailer_mixin.dart';
-import 'player/player_server_sheet.dart';
 import 'player_screen.dart';
 import 'settings_screen.dart';
 
@@ -165,7 +165,7 @@ class _DetailsScreenState extends State<DetailsScreen>
               ),
               const SizedBox(height: 14),
               Text(
-                'Looking for servers…',
+                'Finding a working server…',
                 style: TextStyle(
                   color: tokens.textPrimary,
                   fontWeight: FontWeight.w700,
@@ -174,7 +174,7 @@ class _DetailsScreenState extends State<DetailsScreen>
               ),
               const SizedBox(height: 4),
               Text(
-                'Waiting for provider responses',
+                'Checking provider links',
                 style: TextStyle(color: tokens.textMuted, fontSize: 12),
               ),
             ],
@@ -212,9 +212,8 @@ class _DetailsScreenState extends State<DetailsScreen>
     }
 
     if (!mounted) return;
-    Navigator.of(context, rootNavigator: true).pop(); // dismiss loading dialog
-
     if (streams.isEmpty) {
+      Navigator.of(context, rootNavigator: true).pop(); // dismiss loading
       _showErrorDialog(
         resolutionError != null
             ? 'Failed to resolve streaming sources: $resolutionError'
@@ -227,33 +226,52 @@ class _DetailsScreenState extends State<DetailsScreen>
         (startPositionSeconds != null && startPositionSeconds > 0) &&
         lastStream != null;
 
-    StreamSource? chosenStream;
+    StreamSource? preferredStream;
     if (isResuming) {
       // For resume, use the same stream as before used
-      chosenStream = library.pickBestMatchingStream(
+      preferredStream = library.pickBestMatchingStream(
         streams,
         preferredStream: lastStream,
         preferredProviderId: ProviderRegistry().defaultProviderId ?? preferred,
       );
     } else {
-      // Before running the title fresh, allow user to select the stream link
-      if (streams.length > 1) {
-        final bestMatch = library.pickBestMatchingStream(
-          streams,
-          preferredStream: lastStream,
-          preferredProviderId:
-              ProviderRegistry().defaultProviderId ?? preferred,
-        );
-        final defaultIdx = streams.indexOf(bestMatch);
-        chosenStream = await PlayerServerDialog.selectSource(
-          context,
-          sources: streams,
-          initialIndex: defaultIdx >= 0 ? defaultIdx : 0,
-        );
-        if (chosenStream == null) return;
-      } else {
-        chosenStream = streams.first;
-      }
+      preferredStream = library.pickBestMatchingStream(
+        streams,
+        preferredStream: lastStream,
+        preferredProviderId: ProviderRegistry().defaultProviderId ?? preferred,
+      );
+    }
+    final preferredIndex = streams.indexOf(preferredStream);
+
+    // Pre-test every candidate link, then automatically start the best one
+    // that actually responds instead of asking the user to hunt for a working
+    // server. Probes are cached, so the player's Change Server list already
+    // shows Working / Not working indicators when opened.
+    BestServerChoice choice;
+    try {
+      choice = await StreamHealthProbe.instance.findBest(
+        streams,
+        preferredIndex: preferredIndex >= 0 ? preferredIndex : 0,
+        budget: const Duration(seconds: 6),
+      );
+    } catch (e) {
+      debugPrint('Server health pre-test failed: $e');
+      final fallback = preferredIndex >= 0 ? preferredIndex : 0;
+      choice = BestServerChoice(
+        index: fallback,
+        result: null,
+        hasWorking: false,
+      );
+    }
+    if (!mounted) return;
+    Navigator.of(context, rootNavigator: true).pop(); // dismiss loading dialog
+
+    var playSources = streams;
+    final resolved = choice.result?.resolvedSource;
+    final chosenStream = resolved ?? streams[choice.index];
+    if (resolved != null) {
+      playSources = List<StreamSource>.of(streams);
+      playSources[choice.index] = resolved;
     }
 
     await library.saveLastUsedStream(widget.mediaItem.id, chosenStream);
@@ -263,7 +281,7 @@ class _DetailsScreenState extends State<DetailsScreen>
       season: season,
       episode: episode,
       startPositionSeconds: startPositionSeconds,
-      availableSources: streams,
+      availableSources: playSources,
     );
   }
 

@@ -7,8 +7,8 @@ import '../../providers/library_provider.dart';
 import '../../providers/plugin_provider.dart';
 import '../../services/provider_registry.dart';
 import '../../services/storage_service.dart';
+import '../../services/stream_health_service.dart';
 import '../../services/tmdb_service.dart';
-import '../screens/player/player_server_sheet.dart';
 import '../screens/player_screen.dart';
 import '../theme/app_tokens.dart';
 import 'tv/tv_popup_scope.dart';
@@ -44,11 +44,14 @@ class TvPlayHelper {
       builder: (ctx) => Center(
         child: Container(
           padding: const EdgeInsets.all(26),
-          decoration: BoxDecoration(
+          decoration: ctx.tokens.getShapeDecoration(
             color: ctx.tokens.surfaceElevated,
-            borderRadius: ctx.tokens.borderRadiusLg,
-            border: Border.all(color: ctx.tokens.borderSubtle),
-            boxShadow: ctx.tokens.getCardShadows(),
+            radius: ctx.tokens.cardRadius * 1.35,
+            side: BorderSide(
+              color: ctx.tokens.borderSubtle,
+              width: AppStroke.border,
+            ),
+            shadows: ctx.tokens.getCardShadows(),
           ),
           child: SizedBox(
             width: 42,
@@ -237,16 +240,16 @@ class TvPlayHelper {
                         TvFocusable(
                           autofocus: true,
                           scaleFactor: 1.08,
-                          borderRadius: ctx.tokens.borderRadiusSm,
+                          shape: ctx.tokens.shapeSm,
                           onTap: () => Navigator.of(ctx).pop('resume'),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 20,
                               vertical: 12,
                             ),
-                            decoration: BoxDecoration(
+                            decoration: ctx.tokens.getShapeDecoration(
                               color: theme.colorScheme.primary,
-                              borderRadius: ctx.tokens.borderRadiusSm,
+                              radius: ctx.tokens.cardRadius * 0.65,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -272,18 +275,19 @@ class TvPlayHelper {
                         const SizedBox(width: 14),
                         TvFocusable(
                           scaleFactor: 1.08,
-                          borderRadius: ctx.tokens.borderRadiusSm,
+                          shape: ctx.tokens.shapeSm,
                           onTap: () => Navigator.of(ctx).pop('start_over'),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 12,
                             ),
-                            decoration: BoxDecoration(
+                            decoration: ctx.tokens.getShapeDecoration(
                               color: ctx.tokens.surfaceElevated,
-                              borderRadius: ctx.tokens.borderRadiusSm,
-                              border: Border.all(
+                              radius: ctx.tokens.cardRadius * 0.65,
+                              side: BorderSide(
                                 color: ctx.tokens.borderSubtle,
+                                width: AppStroke.border,
                               ),
                             ),
                             child: Row(
@@ -343,11 +347,14 @@ class TvPlayHelper {
       builder: (ctx) => Center(
         child: Container(
           padding: const EdgeInsets.all(26),
-          decoration: BoxDecoration(
+          decoration: ctx.tokens.getShapeDecoration(
             color: ctx.tokens.surfaceElevated,
-            borderRadius: ctx.tokens.borderRadiusLg,
-            border: Border.all(color: ctx.tokens.borderSubtle),
-            boxShadow: ctx.tokens.getCardShadows(),
+            radius: ctx.tokens.cardRadius * 1.35,
+            side: BorderSide(
+              color: ctx.tokens.borderSubtle,
+              width: AppStroke.border,
+            ),
+            shadows: ctx.tokens.getCardShadows(),
           ),
           child: SizedBox(
             width: 42,
@@ -396,47 +403,44 @@ class TvPlayHelper {
         isSeries: item.isSeries,
       );
       if (!context.mounted) return;
-      Navigator.of(
-        context,
-        rootNavigator: true,
-      ).pop(); // dismiss loading dialog
-
       if (streams.isEmpty) {
+        Navigator.of(
+          context,
+          rootNavigator: true,
+        ).pop(); // dismiss loading dialog
         _showTvErrorDialog(
           context,
-          'No active streams found for "${item.cleanTitle}". Try another title or provider.',
+          'No server returned a playable stream for "${item.cleanTitle}" in time. Try again or choose another title.',
         );
         return;
       }
 
       final isResuming = startPosition > 0 && lastStream != null;
+      final preferredStream = library.pickBestMatchingStream(
+        streams,
+        preferredStream: isResuming ? lastStream : null,
+        preferredProviderId: ProviderRegistry().defaultProviderId ?? preferred,
+      );
+      final preferredIndex = streams.indexOf(preferredStream);
 
-      StreamSource? selected;
-      if (isResuming) {
-        selected = library.pickBestMatchingStream(
-          streams,
-          preferredStream: lastStream,
-          preferredProviderId:
-              ProviderRegistry().defaultProviderId ?? preferred,
-        );
-      } else {
-        if (streams.length > 1) {
-          final bestMatch = library.pickBestMatchingStream(
-            streams,
-            preferredStream: lastStream,
-            preferredProviderId:
-                ProviderRegistry().defaultProviderId ?? preferred,
-          );
-          final defaultIdx = streams.indexOf(bestMatch);
-          selected = await PlayerServerDialog.selectSource(
-            context,
-            sources: streams,
-            initialIndex: defaultIdx >= 0 ? defaultIdx : 0,
-          );
-          if (selected == null) return;
-        } else {
-          selected = streams.first;
-        }
+      // Pre-test all candidate links and automatically start a working one.
+      final choice = await StreamHealthProbe.instance.findBest(
+        streams,
+        preferredIndex: preferredIndex >= 0 ? preferredIndex : 0,
+        budget: const Duration(seconds: 6),
+      );
+      if (!context.mounted) return;
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).pop(); // dismiss loading dialog
+
+      var playSources = streams;
+      final resolved = choice.result?.resolvedSource;
+      final selected = resolved ?? streams[choice.index];
+      if (resolved != null) {
+        playSources = List<StreamSource>.of(streams);
+        playSources[choice.index] = resolved;
       }
 
       await library.saveLastUsedStream(item.id, selected);
@@ -446,8 +450,8 @@ class TvPlayHelper {
         MaterialPageRoute(
           builder: (_) => PlayerScreen(
             mediaItem: item,
-            streamSource: selected!,
-            availableSources: streams,
+            streamSource: selected,
+            availableSources: playSources,
             season: season,
             episode: episode,
             startPositionSeconds: startPosition > 0 ? startPosition : null,
@@ -506,15 +510,15 @@ class TvPlayHelper {
             TvFocusable(
               autofocus: true,
               onTap: () => Navigator.of(ctx).pop(),
-              borderRadius: ctx.tokens.borderRadiusSm,
+              shape: ctx.tokens.shapeSm,
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 8,
                 ),
-                decoration: BoxDecoration(
+                decoration: ctx.tokens.getShapeDecoration(
                   color: ctx.tokens.primaryAccent,
-                  borderRadius: ctx.tokens.borderRadiusSm,
+                  radius: ctx.tokens.cardRadius * 0.65,
                 ),
                 child: Text(
                   'OK',
