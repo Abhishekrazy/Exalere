@@ -6,6 +6,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.3] - 2026-12-22
+
+Patch release: a faster, clearer app on phones, tablets, desktops, and Android TV.
+
+### Added
+- **Dedicated Add-ons page on every device.** Settings now has a compact
+  Add-ons entry that opens a lazily built manager with search, Installed /
+  Browse / Updates tabs, and category filters. Installed add-ons can be
+  toggled, set as default, tested, removed, or updated individually or all at
+  once.
+- **Add-on version updates.** Built-in engine manifests are hydrated from the
+  current build on launch (`2.0.3`), the directory carries version metadata,
+  and installed remote add-ons can be checked against their latest manifest
+  and updated without reinstalling.
+- **Embed / web-player stream resolution.** Provider links that point at web
+  players or landing pages are followed for a bounded number of hops through
+  iframe, `data-*` endpoint, meta-refresh, JS redirect, and inline config
+  links until a direct MP4/HLS/DASH stream is found. Request headers are
+  preserved, private-network hosts are rejected, and video bodies are never
+  buffered by the resolver.
+
+### Changed
+- **Home paints before availability checks finish.** The provider
+  availability pass now runs after the first frame with a shared 8-second
+  wall-clock budget instead of holding Home on a spinner.
+- **Server selection is one scannable list.** The player's server picker now
+  shows every source directly with provider, server, quality, format, and
+  source type (Direct / Web player / Torrent / Link), a Now playing banner,
+  type filters, and clearer active-row focus for TV remotes.
+- Theme data is cached until an appearance setting changes, and long add-on
+  lists are built lazily.
+
+### Fixed
+- **Slow servers no longer look like missing videos.** Timeouts and errors
+  are treated as unknown (titles stay visible and are not cached as
+  unavailable), while definitive empty results still drop dead titles.
+  Per-provider wait budgets were raised so working slow servers are not cut
+  off; loading dialogs now say they are waiting for provider responses.
+- **Web links from providers are no longer rejected outright.** Embed and
+  extension-less links are classified and resolved into direct streams before
+  playback; pages that still expose no playable stream show an honest message
+  with browser/server fallbacks.
+
+### Checks
+- Full suite: 1083 tests passed (19 skipped). `flutter analyze`, format
+  verification, theme/shape audits, and the plugin catalog validator pass.
+
+---
+
 ## [2.0.2] - 2026-11-20
 
 Patch release: a provider could show one title and play another. It now either plays
