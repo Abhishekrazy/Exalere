@@ -308,7 +308,7 @@ void main() {
       expect(find.text('DUB'), findsOneWidget);
     });
 
-    testWidgets('accordion sections toggle visibility of secondary controls', (
+    testWidgets('advanced audio and subtitle controls live in More only', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1920, 1080);
@@ -318,33 +318,19 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      // Accordion headers should be visible
-      expect(find.text('AUDIO ENHANCEMENTS'), findsOneWidget);
-      expect(find.text('AUDIO SYNC DELAY'), findsOneWidget);
-      expect(find.text('PLAYBACK SPEED'), findsOneWidget);
-      expect(find.text('SUBTITLE SYNC DELAY'), findsOneWidget);
-      expect(find.text('SUBTITLE APPEARANCE & STYLING'), findsOneWidget);
+      // Language and track selection stays here.
+      expect(find.text('AUDIO TRACKS'), findsOneWidget);
+      expect(find.text('EMBEDDED SUBTITLES'), findsOneWidget);
 
-      // Initially collapsed, contents not rendered
+      // Enhancements, sync offsets, speed and subtitle styling moved to the
+      // player's More options menu.
+      expect(find.text('AUDIO ENHANCEMENTS'), findsNothing);
+      expect(find.text('AUDIO SYNC DELAY'), findsNothing);
+      expect(find.text('PLAYBACK SPEED'), findsNothing);
+      expect(find.text('SUBTITLE SYNC DELAY'), findsNothing);
+      expect(find.text('SUBTITLE APPEARANCE & STYLING'), findsNothing);
       expect(find.text('NIGHT MODE (DIALOGUE BOOST)'), findsNothing);
       expect(find.text('TEXT SIZE'), findsNothing);
-
-      // Tap AUDIO ENHANCEMENTS accordion header to expand
-      await tester.tap(find.text('AUDIO ENHANCEMENTS'));
-      await tester.pumpAndSettle();
-      expect(find.text('NIGHT MODE (DIALOGUE BOOST)'), findsOneWidget);
-      expect(find.text('VOLUME GAIN BOOST'), findsOneWidget);
-
-      // Tap again to collapse
-      await tester.tap(find.text('AUDIO ENHANCEMENTS'));
-      await tester.pumpAndSettle();
-      expect(find.text('NIGHT MODE (DIALOGUE BOOST)'), findsNothing);
-
-      // Tap SUBTITLE APPEARANCE & STYLING accordion header to expand
-      await tester.tap(find.text('SUBTITLE APPEARANCE & STYLING'));
-      await tester.pumpAndSettle();
-      expect(find.text('TEXT SIZE'), findsOneWidget);
-      expect(find.text('TEXT COLOR'), findsOneWidget);
     });
   });
 }

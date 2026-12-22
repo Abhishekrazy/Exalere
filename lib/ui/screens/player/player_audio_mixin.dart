@@ -16,6 +16,7 @@ import '../../../services/provider_registry.dart';
 import '../../../services/video_cache_service.dart';
 import 'player_audio_subtitles_sheet.dart';
 import 'player_audio_tuner_sheet.dart';
+import 'player_more_options_sheets.dart';
 import 'player_picture_tuner_sheet.dart';
 import 'player_playback_helper.dart';
 
@@ -109,6 +110,58 @@ mixin PlayerAudioMixin<T extends StatefulWidget> on State<T> {
         setAudioPreset(preset, boost);
       },
     ).whenComplete(() => resumeAfterModal(wasPlaying));
+  }
+
+  Future<void> showAudioEnhancementsModal() async {
+    final wasPlaying = pauseForModal();
+    await PlayerAudioEnhancementsDialog.show(
+      context,
+      initialNightMode: nightModeEnabled,
+      initialVolume: audioVolumeBoost,
+      onToggleNightMode: (enabled) => toggleNightMode(enabled),
+      onVolumeChanged: (volume) => setVolumeBoost(volume),
+    );
+    resumeAfterModal(wasPlaying);
+  }
+
+  Future<void> showAudioSyncDelayModal() async {
+    final wasPlaying = pauseForModal();
+    await PlayerSyncDelayDialog.show(
+      context,
+      title: 'Audio Sync Delay',
+      icon: Icons.sync_rounded,
+      initialDelay: audioDelay,
+      minDelay: -5.0,
+      maxDelay: 5.0,
+      onChanged: (delay) => setAudioDelay(delay),
+    );
+    resumeAfterModal(wasPlaying);
+  }
+
+  Future<void> showSubtitleSyncDelayModal() async {
+    final wasPlaying = pauseForModal();
+    await PlayerSyncDelayDialog.show(
+      context,
+      title: 'Subtitle Sync Delay',
+      icon: Icons.subtitles_rounded,
+      initialDelay: subtitleDelay,
+      minDelay: -10.0,
+      maxDelay: 10.0,
+      onChanged: (delay) => setSubtitleDelay(delay),
+    );
+    resumeAfterModal(wasPlaying);
+  }
+
+  Future<void> showSubtitleStyleModal() async {
+    final wasPlaying = pauseForModal();
+    await PlayerSubtitleStyleDialog.show(
+      context,
+      onStyleChanged: (style) {
+        final appProv = context.read<AppProvider>();
+        unawaited(applySubtitleStyleToPlayer(style, isTv: appProv.isTvMode));
+      },
+    );
+    resumeAfterModal(wasPlaying);
   }
 
   Future<void> setPictureTuning({
@@ -634,19 +687,6 @@ mixin PlayerAudioMixin<T extends StatefulWidget> on State<T> {
       initialSubtitlesEnabled: subtitlesEnabled,
       initialSubtitleTrack: activeSubtitleTrack ?? player.state.track.subtitle,
       initialExternalSubtitle: activeExternalSubtitle,
-      initialSubtitleDelay: subtitleDelay,
-      initialAudioDelay: audioDelay,
-      onAdjustSubtitleDelay: (delay) => setSubtitleDelay(delay),
-      onAdjustAudioDelay: (delay) => setAudioDelay(delay),
-      isNightMode: nightModeEnabled,
-      onToggleNightMode: (enabled) => toggleNightMode(enabled),
-      audioVolume: audioVolumeBoost,
-      onVolumeBoostChanged: (vol) => setVolumeBoost(vol),
-      playbackSpeed: player.state.rate,
-      onSpeedSelected: (speed) {
-        player.setRate(speed);
-        showToast('Playback speed: ${speed}x');
-      },
       onSelectDubOption: (dub) => switchDubLanguage(dub),
       onSelectAudioTrack: (track, label) {
         if (track != player.state.track.audio) {

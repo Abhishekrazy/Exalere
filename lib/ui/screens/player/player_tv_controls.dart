@@ -49,6 +49,10 @@ class PlayerTvControls extends StatefulWidget {
   final VoidCallback? onOpenSleepTimer;
   final VoidCallback? onOpenPictureTuner;
   final VoidCallback? onOpenAudioTuner;
+  final VoidCallback? onOpenAudioEnhancements;
+  final VoidCallback? onOpenAudioSyncDelay;
+  final VoidCallback? onOpenSubtitleSyncDelay;
+  final VoidCallback? onOpenSubtitleStyle;
   final VoidCallback? onToggleAudioOnly;
   final VoidCallback? onOpenWatchParty;
   final bool isStatsOverlayVisible;
@@ -85,6 +89,10 @@ class PlayerTvControls extends StatefulWidget {
     this.onOpenSleepTimer,
     this.onOpenPictureTuner,
     this.onOpenAudioTuner,
+    this.onOpenAudioEnhancements,
+    this.onOpenAudioSyncDelay,
+    this.onOpenSubtitleSyncDelay,
+    this.onOpenSubtitleStyle,
     this.onToggleAudioOnly,
     this.onOpenWatchParty,
     this.isStatsOverlayVisible = false,
@@ -1116,6 +1124,10 @@ class _PlayerTvControlsState extends State<PlayerTvControls> {
                   onOpenSleepTimer: widget.onOpenSleepTimer,
                   onOpenWatchParty: widget.onOpenWatchParty,
                   onOpenAudioTuner: widget.onOpenAudioTuner,
+                  onOpenAudioEnhancements: widget.onOpenAudioEnhancements,
+                  onOpenAudioSyncDelay: widget.onOpenAudioSyncDelay,
+                  onOpenSubtitleSyncDelay: widget.onOpenSubtitleSyncDelay,
+                  onOpenSubtitleStyle: widget.onOpenSubtitleStyle,
                   onToggleAudioOnly: widget.onToggleAudioOnly,
                 );
               },

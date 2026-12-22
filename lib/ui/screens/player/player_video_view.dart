@@ -103,6 +103,10 @@ class PlayerVideoView extends StatefulWidget {
   final VoidCallback? onToggleAudioOnly;
   final VoidCallback? onOpenWatchParty;
   final VoidCallback? onOpenAudioTuner;
+  final VoidCallback? onOpenAudioEnhancements;
+  final VoidCallback? onOpenAudioSyncDelay;
+  final VoidCallback? onOpenSubtitleSyncDelay;
+  final VoidCallback? onOpenSubtitleStyle;
   final String Function(Duration) formatDuration;
   final bool? playPauseIndicatorIsPlaying;
   final void Function(bool) onPlayPauseTriggered;
@@ -126,6 +130,10 @@ class PlayerVideoView extends StatefulWidget {
     this.onToggleAudioOnly,
     this.onOpenWatchParty,
     this.onOpenAudioTuner,
+    this.onOpenAudioEnhancements,
+    this.onOpenAudioSyncDelay,
+    this.onOpenSubtitleSyncDelay,
+    this.onOpenSubtitleStyle,
 
     this.currentEpisode,
     this.currentEpisodeData,
@@ -541,6 +549,14 @@ class _PlayerVideoViewState extends State<PlayerVideoView> {
                                                 widget.onOpenPictureTuner,
                                             onOpenAudioTuner:
                                                 widget.onOpenAudioTuner,
+                                            onOpenAudioEnhancements:
+                                                widget.onOpenAudioEnhancements,
+                                            onOpenAudioSyncDelay:
+                                                widget.onOpenAudioSyncDelay,
+                                            onOpenSubtitleSyncDelay:
+                                                widget.onOpenSubtitleSyncDelay,
+                                            onOpenSubtitleStyle:
+                                                widget.onOpenSubtitleStyle,
                                             onToggleAudioOnly:
                                                 widget.onToggleAudioOnly,
                                             onOpenWatchParty:
@@ -600,8 +616,6 @@ class _PlayerVideoViewState extends State<PlayerVideoView> {
                                                       .quality,
                                                   playbackSpeed:
                                                       widget.playbackSpeed,
-                                                  isFullscreen:
-                                                      widget.isFullscreen,
                                                   onUserActivity:
                                                       widget.onUserActivity,
                                                   onPlayNextEpisode:
@@ -619,14 +633,20 @@ class _PlayerVideoViewState extends State<PlayerVideoView> {
                                                   onOpenExternal:
                                                       widget.onOpenExternal,
                                                   onEnterPip: widget.onEnterPip,
-                                                  onToggleFullscreen:
-                                                      widget.onToggleFullscreen,
                                                   onOpenSleepTimer:
                                                       _openSleepTimer,
                                                   onOpenPictureTuner:
                                                       widget.onOpenPictureTuner,
                                                   onOpenAudioTuner:
                                                       widget.onOpenAudioTuner,
+                                                  onOpenAudioEnhancements: widget
+                                                      .onOpenAudioEnhancements,
+                                                  onOpenAudioSyncDelay: widget
+                                                      .onOpenAudioSyncDelay,
+                                                  onOpenSubtitleSyncDelay: widget
+                                                      .onOpenSubtitleSyncDelay,
+                                                  onOpenSubtitleStyle: widget
+                                                      .onOpenSubtitleStyle,
                                                   onToggleAudioOnly:
                                                       widget.onToggleAudioOnly,
                                                   onOpenWatchParty:
@@ -864,6 +884,10 @@ class _PlayerVideoViewState extends State<PlayerVideoView> {
                                                     .formatDuration,
                                                 onPlayPauseTriggered:
                                                     widget.onPlayPauseTriggered,
+                                                isFullscreen:
+                                                    widget.isFullscreen,
+                                                onToggleFullscreen:
+                                                    widget.onToggleFullscreen,
                                               ),
                                             ],
                                           ),

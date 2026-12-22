@@ -568,6 +568,8 @@ class PlayerBottomControls extends StatelessWidget {
   final void Function(bool) onInteractingWithUi;
   final String Function(Duration) formatDuration;
   final bool isLiveTv;
+  final bool isFullscreen;
+  final VoidCallback? onToggleFullscreen;
   final SkipInterval? activeSkip;
   final VoidCallback? onTriggerSkip;
   final void Function(bool)? onPlayPauseTriggered;
@@ -584,6 +586,8 @@ class PlayerBottomControls extends StatelessWidget {
     required this.onInteractingWithUi,
     required this.formatDuration,
     this.isLiveTv = false,
+    this.isFullscreen = false,
+    this.onToggleFullscreen,
     this.activeSkip,
     this.onTriggerSkip,
     this.onPlayPauseTriggered,
@@ -894,6 +898,41 @@ class PlayerBottomControls extends StatelessWidget {
                   ),
                 ],
               ],
+
+              // 7. Fullscreen toggle, pinned to the bottom-right on desktop.
+              if ((Platform.isWindows ||
+                      Platform.isLinux ||
+                      Platform.isMacOS) &&
+                  onToggleFullscreen != null) ...[
+                const SizedBox(width: 6),
+                Tooltip(
+                  message: isFullscreen
+                      ? 'Exit Fullscreen'
+                      : 'Enter Fullscreen',
+                  child: InkWell(
+                    onTap: onToggleFullscreen,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: tokens.getShapeDecoration(
+                        color: tokens.surfaceElevated.withValues(alpha: 0.6),
+                        radius: tokens.cardRadius * 2,
+                        side: BorderSide(
+                          color: tokens.borderSubtle,
+                          width: AppStroke.border,
+                        ),
+                      ),
+                      child: Icon(
+                        isFullscreen
+                            ? Icons.fullscreen_exit_rounded
+                            : Icons.fullscreen_rounded,
+                        color: tokens.textSecondary,
+                        size: 18,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           );
         },
@@ -908,7 +947,6 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
   final bool hasNextEpisode;
   final String activeQuality;
   final double playbackSpeed;
-  final bool isFullscreen;
   final VoidCallback onPlayNextEpisode;
   final VoidCallback onSelectServer;
   final VoidCallback? onSelectQuality;
@@ -917,7 +955,6 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
   final VoidCallback onToggleAspectRatio;
   final VoidCallback onOpenExternal;
   final VoidCallback onEnterPip;
-  final VoidCallback onToggleFullscreen;
   final VoidCallback onUserActivity;
   final VoidCallback? onCast;
   final VoidCallback? onOpenSleepTimer;
@@ -926,6 +963,10 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
   final VoidCallback? onToggleAudioOnly;
   final VoidCallback? onOpenWatchParty;
   final VoidCallback? onToggleStatsOverlay;
+  final VoidCallback? onOpenAudioEnhancements;
+  final VoidCallback? onOpenAudioSyncDelay;
+  final VoidCallback? onOpenSubtitleSyncDelay;
+  final VoidCallback? onOpenSubtitleStyle;
   final bool isStatsOverlayVisible;
 
   const PlayerMoreOptionsMenu({
@@ -934,7 +975,6 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
     required this.hasNextEpisode,
     required this.activeQuality,
     required this.playbackSpeed,
-    required this.isFullscreen,
     required this.onPlayNextEpisode,
     required this.onSelectServer,
     this.onSelectQuality,
@@ -943,7 +983,6 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
     required this.onToggleAspectRatio,
     required this.onOpenExternal,
     required this.onEnterPip,
-    required this.onToggleFullscreen,
     required this.onUserActivity,
     this.onCast,
     this.onOpenSleepTimer,
@@ -952,6 +991,10 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
     this.onToggleAudioOnly,
     this.onOpenWatchParty,
     this.onToggleStatsOverlay,
+    this.onOpenAudioEnhancements,
+    this.onOpenAudioSyncDelay,
+    this.onOpenSubtitleSyncDelay,
+    this.onOpenSubtitleStyle,
     this.isStatsOverlayVisible = false,
   });
 
@@ -1019,9 +1062,6 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
           case 'pip':
             onEnterPip();
             break;
-          case 'fullscreen':
-            onToggleFullscreen();
-            break;
           case 'sleep_timer':
             onOpenSleepTimer?.call();
             break;
@@ -1039,6 +1079,18 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
             break;
           case 'stats':
             onToggleStatsOverlay?.call();
+            break;
+          case 'audio_enhancements':
+            onOpenAudioEnhancements?.call();
+            break;
+          case 'audio_sync':
+            onOpenAudioSyncDelay?.call();
+            break;
+          case 'subtitle_sync':
+            onOpenSubtitleSyncDelay?.call();
+            break;
+          case 'subtitle_style':
+            onOpenSubtitleStyle?.call();
             break;
         }
       },
@@ -1206,6 +1258,82 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
             ],
           ),
         ),
+        if (onOpenAudioEnhancements != null)
+          PopupMenuItem(
+            value: 'audio_enhancements',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.graphic_eq_rounded,
+                  color: tokens.textSecondary,
+                  size: 18,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Audio Enhancements',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (onOpenAudioSyncDelay != null)
+          PopupMenuItem(
+            value: 'audio_sync',
+            child: Row(
+              children: [
+                Icon(Icons.sync_rounded, color: tokens.textSecondary, size: 18),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Audio Sync Delay',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (onOpenSubtitleSyncDelay != null)
+          PopupMenuItem(
+            value: 'subtitle_sync',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.closed_caption_rounded,
+                  color: tokens.textSecondary,
+                  size: 18,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Subtitle Sync Delay',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (onOpenSubtitleStyle != null)
+          PopupMenuItem(
+            value: 'subtitle_style',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.palette_rounded,
+                  color: tokens.textSecondary,
+                  size: 18,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Subtitle Appearance & Styling',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
         PopupMenuItem(
           value: 'aspect',
           child: Row(
@@ -1319,28 +1447,6 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
             ],
           ),
         ),
-        if (Platform.isWindows || Platform.isLinux || Platform.isMacOS)
-          PopupMenuItem(
-            value: 'fullscreen',
-            child: Row(
-              children: [
-                Icon(
-                  isFullscreen
-                      ? Icons.fullscreen_exit_rounded
-                      : Icons.fullscreen_rounded,
-                  color: tokens.textSecondary,
-                  size: 18,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen',
-                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
-                  ),
-                ),
-              ],
-            ),
-          ),
         if (onToggleStatsOverlay != null)
           PopupMenuItem(
             value: 'stats',

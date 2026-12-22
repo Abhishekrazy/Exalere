@@ -581,6 +581,7 @@ void main() {
         (tester) async {
           final player = _MockTestPlayer(isPlaying: true);
           bool? triggeredPlaying;
+          bool fullscreenToggled = false;
 
           await tester.pumpWidget(
             MaterialApp(
@@ -597,6 +598,8 @@ void main() {
                   onInteractingWithUi: (_) {},
                   formatDuration: (d) => '$d',
                   onPlayPauseTriggered: (val) => triggeredPlaying = val,
+                  isFullscreen: false,
+                  onToggleFullscreen: () => fullscreenToggled = true,
                 ),
               ),
             ),
@@ -612,6 +615,12 @@ void main() {
           await tester.pump();
 
           expect(triggeredPlaying, isFalse);
+
+          // Desktop fullscreen toggle sits on the bottom bar, not in More.
+          expect(find.byIcon(Icons.fullscreen_rounded), findsOneWidget);
+          await tester.tap(find.byIcon(Icons.fullscreen_rounded));
+          await tester.pump();
+          expect(fullscreenToggled, isTrue);
         },
       );
     });

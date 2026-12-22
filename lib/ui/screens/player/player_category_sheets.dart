@@ -156,6 +156,10 @@ class PlayerExtrasSheet extends StatelessWidget {
     this.onOpenSleepTimer,
     this.onOpenWatchParty,
     this.onOpenAudioTuner,
+    this.onOpenAudioEnhancements,
+    this.onOpenAudioSyncDelay,
+    this.onOpenSubtitleSyncDelay,
+    this.onOpenSubtitleStyle,
     this.onToggleAudioOnly,
     this.isAudioOnly = false,
   });
@@ -163,6 +167,10 @@ class PlayerExtrasSheet extends StatelessWidget {
   final VoidCallback? onOpenSleepTimer;
   final VoidCallback? onOpenWatchParty;
   final VoidCallback? onOpenAudioTuner;
+  final VoidCallback? onOpenAudioEnhancements;
+  final VoidCallback? onOpenAudioSyncDelay;
+  final VoidCallback? onOpenSubtitleSyncDelay;
+  final VoidCallback? onOpenSubtitleStyle;
   final VoidCallback? onToggleAudioOnly;
   final bool isAudioOnly;
 
@@ -171,6 +179,10 @@ class PlayerExtrasSheet extends StatelessWidget {
     VoidCallback? onOpenSleepTimer,
     VoidCallback? onOpenWatchParty,
     VoidCallback? onOpenAudioTuner,
+    VoidCallback? onOpenAudioEnhancements,
+    VoidCallback? onOpenAudioSyncDelay,
+    VoidCallback? onOpenSubtitleSyncDelay,
+    VoidCallback? onOpenSubtitleStyle,
     VoidCallback? onToggleAudioOnly,
     bool isAudioOnly = false,
   }) {
@@ -181,6 +193,10 @@ class PlayerExtrasSheet extends StatelessWidget {
         onOpenSleepTimer: onOpenSleepTimer,
         onOpenWatchParty: onOpenWatchParty,
         onOpenAudioTuner: onOpenAudioTuner,
+        onOpenAudioEnhancements: onOpenAudioEnhancements,
+        onOpenAudioSyncDelay: onOpenAudioSyncDelay,
+        onOpenSubtitleSyncDelay: onOpenSubtitleSyncDelay,
+        onOpenSubtitleStyle: onOpenSubtitleStyle,
         onToggleAudioOnly: onToggleAudioOnly,
         isAudioOnly: isAudioOnly,
       ),
@@ -292,6 +308,52 @@ class PlayerExtrasSheet extends StatelessWidget {
                         value: isAudioOnly ? 'On' : 'Off',
                         highlighted: isAudioOnly,
                         onTap: onToggleAudioOnly!,
+                      ),
+                    if (onOpenAudioEnhancements != null ||
+                        onOpenAudioSyncDelay != null ||
+                        onOpenSubtitleSyncDelay != null ||
+                        onOpenSubtitleStyle != null) ...[
+                      const SizedBox(height: 10),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 8),
+                        child: Text(
+                          'PLAYBACK & SYNC',
+                          style: TextStyle(
+                            color: tokens.textMuted,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (onOpenAudioEnhancements != null)
+                      _VideoSheetRow(
+                        icon: Icons.graphic_eq_rounded,
+                        title: 'Audio enhancements',
+                        value: 'Open',
+                        onTap: onOpenAudioEnhancements!,
+                      ),
+                    if (onOpenAudioSyncDelay != null)
+                      _VideoSheetRow(
+                        icon: Icons.sync_rounded,
+                        title: 'Audio sync delay',
+                        value: 'Open',
+                        onTap: onOpenAudioSyncDelay!,
+                      ),
+                    if (onOpenSubtitleSyncDelay != null)
+                      _VideoSheetRow(
+                        icon: Icons.closed_caption_rounded,
+                        title: 'Subtitle sync delay',
+                        value: 'Open',
+                        onTap: onOpenSubtitleSyncDelay!,
+                      ),
+                    if (onOpenSubtitleStyle != null)
+                      _VideoSheetRow(
+                        icon: Icons.palette_rounded,
+                        title: 'Subtitle appearance & styling',
+                        value: 'Open',
+                        onTap: onOpenSubtitleStyle!,
                       ),
                   ],
                 ),

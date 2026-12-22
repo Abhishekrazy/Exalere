@@ -88,10 +88,19 @@ void main() {
     testWidgets('offers sleep, party and the audio output rows', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(1280, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+      addTearDown(() => tester.view.resetDevicePixelRatio());
+
       var sleepTaps = 0;
       var partyTaps = 0;
       var eqTaps = 0;
       var audioOnlyTaps = 0;
+      var audioEnhancementsTaps = 0;
+      var audioSyncTaps = 0;
+      var subtitleSyncTaps = 0;
+      var subtitleStyleTaps = 0;
 
       await tester.pumpWidget(
         host(
@@ -100,6 +109,10 @@ void main() {
             onOpenWatchParty: () => partyTaps++,
             onOpenAudioTuner: () => eqTaps++,
             onToggleAudioOnly: () => audioOnlyTaps++,
+            onOpenAudioEnhancements: () => audioEnhancementsTaps++,
+            onOpenAudioSyncDelay: () => audioSyncTaps++,
+            onOpenSubtitleSyncDelay: () => subtitleSyncTaps++,
+            onOpenSubtitleStyle: () => subtitleStyleTaps++,
           ),
         ),
       );
@@ -109,17 +122,29 @@ void main() {
       expect(find.text('Watch party'), findsOneWidget);
       expect(find.text('Equalizer & clarity'), findsOneWidget);
       expect(find.text('Audio-only mode'), findsOneWidget);
+      expect(find.text('Audio enhancements'), findsOneWidget);
+      expect(find.text('Audio sync delay'), findsOneWidget);
+      expect(find.text('Subtitle sync delay'), findsOneWidget);
+      expect(find.text('Subtitle appearance & styling'), findsOneWidget);
 
       await tester.tap(find.text('Sleep timer'));
       await tester.tap(find.text('Watch party'));
       await tester.tap(find.text('Equalizer & clarity'));
       await tester.tap(find.text('Audio-only mode'));
+      await tester.tap(find.text('Audio enhancements'));
+      await tester.tap(find.text('Audio sync delay'));
+      await tester.tap(find.text('Subtitle sync delay'));
+      await tester.tap(find.text('Subtitle appearance & styling'));
       await tester.pumpAndSettle();
 
       expect(sleepTaps, 1);
       expect(partyTaps, 1);
       expect(eqTaps, 1);
       expect(audioOnlyTaps, 1);
+      expect(audioEnhancementsTaps, 1);
+      expect(audioSyncTaps, 1);
+      expect(subtitleSyncTaps, 1);
+      expect(subtitleStyleTaps, 1);
     });
 
     testWidgets('shows only what is available', (tester) async {
@@ -131,6 +156,9 @@ void main() {
       expect(find.text('Sleep timer'), findsOneWidget);
       expect(find.text('Watch party'), findsNothing);
       expect(find.text('Audio-only mode'), findsNothing);
+      // Advanced controls are also absent when no callbacks are supplied.
+      expect(find.text('Audio enhancements'), findsNothing);
+      expect(find.text('Subtitle sync delay'), findsNothing);
     });
   });
 }

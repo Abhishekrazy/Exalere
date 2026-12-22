@@ -248,6 +248,12 @@ class _MainScreenState extends State<MainScreen> {
     final tokens = context.tokens;
     final isTv = context.select<AppProvider, bool>((p) => p.isTvMode);
     final isDesktop = MediaQuery.of(context).size.width >= 800 || isTv;
+    // Downloads lives as a tab inside My List, so it is not a rail
+    // destination. Map visible rail slots back to screen indices.
+    final visibleTabIndices = [
+      for (var i = 0; i < _navItems.length; i++)
+        if (!_navItems[i].hidden) i,
+    ];
 
     final Widget content;
     if (isDesktop) {
@@ -282,8 +288,12 @@ class _MainScreenState extends State<MainScreen> {
                           child: IntrinsicHeight(
                             child: NavigationRail(
                               groupAlignment: 0.0,
-                              selectedIndex: _currentIndex,
-                              onDestinationSelected: _onSelectTab,
+                              selectedIndex:
+                                  visibleTabIndices.contains(_currentIndex)
+                                  ? visibleTabIndices.indexOf(_currentIndex)
+                                  : 0,
+                              onDestinationSelected: (railIndex) =>
+                                  _onSelectTab(visibleTabIndices[railIndex]),
                               backgroundColor: Colors.transparent,
                               selectedIconTheme: IconThemeData(
                                 color: theme.colorScheme.primary,
@@ -379,11 +389,6 @@ class _MainScreenState extends State<MainScreen> {
                                     Icons.video_library_rounded,
                                   ),
                                   label: Text('My List'),
-                                ),
-                                NavigationRailDestination(
-                                  icon: Icon(Icons.download_outlined),
-                                  selectedIcon: Icon(Icons.download_rounded),
-                                  label: Text('Downloads'),
                                 ),
                                 NavigationRailDestination(
                                   icon: Icon(Icons.link_outlined),
