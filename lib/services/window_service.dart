@@ -168,6 +168,27 @@ class WindowService {
     }
   }
 
+  /// Whether the Exalere window is the current Windows foreground window.
+  ///
+  /// Used as a desktop fallback for pausing playback when another app takes
+  /// focus. Returns true whenever focus cannot be determined, so an FFI lookup
+  /// failure never pauses playback unexpectedly.
+  bool get isWindowFocused {
+    if (!Platform.isWindows) return true;
+    _initWin32();
+    if (_findWindowW == null || _getForegroundWindow == null) return true;
+    try {
+      final titlePtr = 'Exalere'.toNativeUtf16();
+      final hwnd = _findWindowW!(nullptr, titlePtr);
+      calloc.free(titlePtr);
+      if (hwnd == 0) return true;
+      return _getForegroundWindow!() == hwnd;
+    } catch (e) {
+      debugPrint('WindowService focus check error: $e');
+      return true;
+    }
+  }
+
   Future<void> setFullscreen(bool fullscreen) async {
     if (_isFullscreen == fullscreen) return;
 

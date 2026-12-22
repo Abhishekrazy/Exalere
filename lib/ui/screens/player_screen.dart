@@ -15,8 +15,10 @@ import '../../providers/library_provider.dart';
 import '../../services/embed_stream_resolver.dart';
 import '../../services/external_player_service.dart';
 import '../../services/libmpv_helper.dart';
+import '../../services/pip_service.dart';
 import '../../services/playback_fallback_policy.dart';
 import '../../services/playback_profile.dart';
+import '../../services/player_focus_pause_policy.dart';
 import '../../services/stream_source_classifier.dart';
 import '../../services/torrent_service.dart';
 import '../../services/video_cache_service.dart';
@@ -67,7 +69,8 @@ class _PlayerScreenState extends State<PlayerScreen>
         PlayerAudioMixin,
         PlayerEpisodesMixin,
         PlayerDeviceMixin,
-        PlayerControlsVisibilityMixin {
+        PlayerControlsVisibilityMixin,
+        WidgetsBindingObserver {
   late final Player _player;
   late final VideoController _controller;
   final WindowService _windowService = WindowService();
@@ -84,6 +87,13 @@ class _PlayerScreenState extends State<PlayerScreen>
   /// True while a web-player / landing-page link is being resolved to a direct
   /// stream. The startup watchdog pauses during this work.
   bool _isResolvingEmbed = false;
+
+  /// Whether the app/window currently has focus. Playback is paused while this
+  /// is false unless background playback or PiP explicitly allows it.
+  bool _appFocused = true;
+  bool _lastDesktopWindowFocused = true;
+  Timer? _focusPauseTimer;
+  Timer? _windowFocusTimer;
 
   String? get _resolvedImdbId {
     if (widget.imdbId != null && widget.imdbId!.startsWith('tt')) {
@@ -409,6 +419,13 @@ class _PlayerScreenState extends State<PlayerScreen>
 
     _playingSub = _player.stream.playing.listen((playing) {
       if (playing && mounted) {
+        if (!_appFocused &&
+            PlayerFocusPausePolicy.shouldPause(
+              backgroundPlayback: _backgroundPlaybackEnabled(),
+              inPip: _inPipNow(),
+            )) {
+          _player.pause();
+        }
         _sourceWatchdogTimer?.cancel();
         _bufferingDebounceTimer?.cancel();
         if (_isLoadingVideo || _isBuffering || !_isPlayerReady) {
@@ -458,6 +475,17 @@ class _PlayerScreenState extends State<PlayerScreen>
       initialSubtitles: _activeSource.subtitles,
     );
     loadSeriesSkipMarkers();
+
+    WidgetsBinding.instance.addObserver(this);
+    if (Platform.isWindows &&
+        !WidgetsBinding.instance.runtimeType.toString().contains('Test')) {
+      _lastDesktopWindowFocused = _windowService.isWindowFocused;
+      _appFocused = _lastDesktopWindowFocused;
+      _windowFocusTimer = Timer.periodic(
+        const Duration(milliseconds: 500),
+        (_) => _pollDesktopWindowFocus(),
+      );
+    }
     startHideTimer();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -479,6 +507,104 @@ class _PlayerScreenState extends State<PlayerScreen>
   void _onFullscreenChanged() {
     if (mounted) {
       setState(() => _isFullscreen = _windowService.isFullscreen);
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (!mounted) return;
+    if (state == AppLifecycleState.resumed) {
+      _focusPauseTimer?.cancel();
+      _focusPauseTimer = null;
+      _lastDesktopWindowFocused = true;
+      _appFocused = true;
+      if (_isLoadingVideo || !_isPlayerReady) {
+        _startSourceWatchdog();
+      }
+      return;
+    }
+    if (PlayerFocusPausePolicy.isFocusLost(state)) {
+      _handleFocusLost();
+    }
+  }
+
+  /// Desktop fallback: Flutter lifecycle events are not emitted by every
+  /// Windows setup when another window takes foreground, so poll the Win32
+  /// foreground window while the player is visible.
+  void _pollDesktopWindowFocus() {
+    if (!mounted || !Platform.isWindows) return;
+    final focused = _windowService.isWindowFocused;
+    if (focused == _lastDesktopWindowFocused) return;
+    _lastDesktopWindowFocused = focused;
+    if (focused) {
+      _focusPauseTimer?.cancel();
+      _focusPauseTimer = null;
+      _appFocused = true;
+      if (_isLoadingVideo || !_isPlayerReady) {
+        _startSourceWatchdog();
+      }
+    } else {
+      _handleFocusLost();
+    }
+  }
+
+  bool _backgroundPlaybackEnabled() {
+    try {
+      return context.read<AppProvider>().backgroundPlayback;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _inPipNow() => isPipMode || PipService.instance.isInPipMode.value;
+
+  bool _pipAutoEnterPossible() {
+    try {
+      final app = context.read<AppProvider>();
+      return app.pipEnabled && _isPlayerReady && _errorMessage == null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _handleFocusLost() {
+    if (!mounted || !_appFocused) return;
+    _appFocused = false;
+    if (!PlayerFocusPausePolicy.shouldPause(
+      backgroundPlayback: _backgroundPlaybackEnabled(),
+      inPip: _inPipNow(),
+    )) {
+      return;
+    }
+    // On Android, PiP auto-enter can start just after the lifecycle becomes
+    // inactive. Give that transition a moment so PiP playback is not paused.
+    if (Platform.isAndroid && _pipAutoEnterPossible()) {
+      _focusPauseTimer?.cancel();
+      _focusPauseTimer = Timer(const Duration(milliseconds: 350), () {
+        _focusPauseTimer = null;
+        if (!mounted || _appFocused) return;
+        _pauseForFocusLossNow();
+      });
+      return;
+    }
+    _pauseForFocusLossNow();
+  }
+
+  void _pauseForFocusLossNow() {
+    if (!mounted || _appFocused) return;
+    if (!PlayerFocusPausePolicy.shouldPause(
+      backgroundPlayback: _backgroundPlaybackEnabled(),
+      inPip: _inPipNow(),
+    )) {
+      return;
+    }
+    if (_player.state.playing) {
+      _player.pause();
+    }
+    // Keep controls visible so returning to the app shows the paused state.
+    if (!showControls && mounted) {
+      setState(() => showControls = true);
     }
   }
 
@@ -772,6 +898,12 @@ class _PlayerScreenState extends State<PlayerScreen>
 
   Future<void> _onStartupWatchdog() async {
     if (!mounted) return;
+    if (!_appFocused) {
+      // Never report a playback failure while the app is in the background;
+      // the watchdog resumes when focus returns.
+      _startSourceWatchdog();
+      return;
+    }
 
     // Already playing: the watchdog's job is done. A live stream may report a
     // zero position, so a playing, non-buffering player also counts as started.
@@ -1258,6 +1390,9 @@ class _PlayerScreenState extends State<PlayerScreen>
   @override
   void dispose() {
     _saveProgressNow();
+    WidgetsBinding.instance.removeObserver(this);
+    _focusPauseTimer?.cancel();
+    _windowFocusTimer?.cancel();
     // Stop seeding and drop the torrent's scratch data once playback ends.
     final torrentHash = _activeTorrentHash;
     if (torrentHash != null) {
