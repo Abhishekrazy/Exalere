@@ -12,10 +12,12 @@ import '../../models/media_item.dart';
 import '../../models/stream_source.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/library_provider.dart';
+import '../../services/embed_stream_resolver.dart';
 import '../../services/external_player_service.dart';
 import '../../services/libmpv_helper.dart';
 import '../../services/playback_fallback_policy.dart';
 import '../../services/playback_profile.dart';
+import '../../services/stream_source_classifier.dart';
 import '../../services/torrent_service.dart';
 import '../../services/video_cache_service.dart';
 import '../../services/watch_party_service.dart';
@@ -78,6 +80,10 @@ class _PlayerScreenState extends State<PlayerScreen>
 
   /// True while the torrent engine is fetching metadata and the first pieces.
   bool _isPreparingTorrent = false;
+
+  /// True while a web-player / landing-page link is being resolved to a direct
+  /// stream. The startup watchdog pauses during this work.
+  bool _isResolvingEmbed = false;
 
   String? get _resolvedImdbId {
     if (widget.imdbId != null && widget.imdbId!.startsWith('tt')) {
@@ -519,6 +525,48 @@ class _PlayerScreenState extends State<PlayerScreen>
     }
   }
 
+  bool _isDirectSource(StreamSource source) =>
+      StreamSourceClassifier.kindOf(source) == StreamSourceKind.direct;
+
+  /// Resolves the current non-direct source (web player / landing link) and
+  /// replaces it in place so retries and the server list use the final URL.
+  Future<bool> _resolveEmbedSourceIfNeeded() async {
+    if (_isDirectSource(_activeSource)) return true;
+    if (TorrentService.isMagnetUrl(_activeSource.url)) return false;
+    if (_isResolvingEmbed) return false;
+
+    if (mounted) {
+      setState(() {
+        _isResolvingEmbed = true;
+        _isLoadingVideo = true;
+        _isBuffering = false;
+        _errorMessage = null;
+      });
+    }
+    try {
+      final resolved = await EmbedStreamResolver.instance.resolve(
+        _activeSource,
+      );
+      if (resolved == null || !_isDirectSource(resolved)) return false;
+      _activeSource = resolved;
+      if (_currentSourceIndex >= 0 && _currentSourceIndex < _sources.length) {
+        _sources[_currentSourceIndex] = resolved;
+      }
+      debugPrint(
+        'PlayerScreen: resolved ${_activeSource.effectiveProviderName} to '
+        '${_activeSource.format} ${_activeSource.url}',
+      );
+      return true;
+    } catch (e) {
+      debugPrint('PlayerScreen: embed resolution failed: $e');
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() => _isResolvingEmbed = false);
+      }
+    }
+  }
+
   Future<void> _initPlayer() async {
     try {
       final library = context.read<LibraryProvider>();
@@ -552,11 +600,18 @@ class _PlayerScreenState extends State<PlayerScreen>
         debugPrint('PlayerScreen: magnet resolved to ${_activeSource.url}');
       }
 
+      // Providers sometimes hand back an embed page or landing link instead of
+      // a playable container. Resolve those bounded hops before deciding the
+      // source cannot be played.
+      if (!_isDirectSource(_activeSource) &&
+          !TorrentService.isMagnetUrl(_activeSource.url)) {
+        await _resolveEmbedSourceIfNeeded();
+        if (!mounted) return;
+      }
+
       // Validate that active stream is a direct playable media stream
-      if (!isDirectPlayableMediaUrl(_activeSource.url)) {
-        final playableIdx = _sources.indexWhere(
-          (s) => isDirectPlayableMediaUrl(s.url),
-        );
+      if (!_isDirectSource(_activeSource)) {
+        final playableIdx = _sources.indexWhere(_isDirectSource);
         if (playableIdx >= 0) {
           _currentSourceIndex = playableIdx;
           _activeSource = _sources[playableIdx];
@@ -567,11 +622,15 @@ class _PlayerScreenState extends State<PlayerScreen>
           handlePlaybackFailure(
             isMagnet
                 ? 'Torrent stream detected. The internal player cannot decode torrent peer-to-peer protocols directly. Please open with an external player (e.g. VLC / Just Player) or choose another server.'
-                : 'The selected stream is an external web embed designed for web browsers and cannot be decoded directly by the native media player. Try opening in your web browser or select another server.',
+                : 'This source is a web player or landing page that did not expose a playable stream. Try another server, or open it in your web browser.',
           );
           return;
         }
       }
+
+      // Resolution can take a few seconds; restart the start watchdog so its
+      // deadline covers opening the resolved stream rather than the extractor.
+      _startSourceWatchdog();
 
       final mediaKey = _currentMediaKey;
       if (VideoCacheService.instance.shouldClearForNewVideo(mediaKey)) {
@@ -722,6 +781,10 @@ class _PlayerScreenState extends State<PlayerScreen>
     // A torrent still has to find peers, and an in-flight retry needs its own
     // window; neither is a hang.
     if (_isPreparingTorrent || _isRetryingWithSoftware) {
+      _startSourceWatchdog();
+      return;
+    }
+    if (_isResolvingEmbed) {
       _startSourceWatchdog();
       return;
     }
@@ -911,11 +974,17 @@ class _PlayerScreenState extends State<PlayerScreen>
 
       if (!mounted) return;
 
-      if (!isDirectPlayableMediaUrl(_activeSource.url)) {
+      if (!_isDirectSource(_activeSource) &&
+          !TorrentService.isMagnetUrl(_activeSource.url)) {
+        await _resolveEmbedSourceIfNeeded();
+        if (!mounted) return;
+      }
+
+      if (!_isDirectSource(_activeSource)) {
         final isMagnet = TorrentService.isMagnetUrl(_activeSource.url);
         final reason = isMagnet
             ? 'Server ${idx + 1} (${_activeSource.server ?? "Torrent"}) is a torrent magnet link and cannot be decoded directly by the internal player. Try opening in an external player or select another server.'
-            : 'Server ${idx + 1} (${_activeSource.server ?? "Web Embed"}) is an external web embed designed for web browsers and cannot be decoded directly by the native media player. Try opening in your web browser or select another server.';
+            : 'Server ${idx + 1} (${_activeSource.server ?? "Web player"}) is a web player or landing page that did not expose a playable stream. Try another server, or open it in your web browser.';
         handlePlaybackFailure(reason);
         return;
       }
@@ -987,48 +1056,6 @@ class _PlayerScreenState extends State<PlayerScreen>
         _isSwitchingServer = false;
       }
     }
-  }
-
-  static bool isDirectPlayableMediaUrl(String rawUrl) {
-    final trimmed = rawUrl.trim();
-    if (trimmed.isEmpty) return false;
-    final url = trimmed.toLowerCase();
-
-    // Local downloaded files and file URIs are always directly playable
-    if (url.startsWith('file:') ||
-        trimmed.startsWith('/') ||
-        RegExp(r'^[a-zA-Z]:[/\\]').hasMatch(trimmed)) {
-      return true;
-    }
-
-    if (!url.startsWith('http://') && !url.startsWith('https://')) return false;
-
-    // Direct streams with known extensions or parameters are always valid
-    if (url.endsWith('.m3u8') ||
-        url.endsWith('.mpd') ||
-        url.endsWith('.mp4') ||
-        url.endsWith('.mkv') ||
-        url.contains('.m3u8?') ||
-        url.contains('.mpd?') ||
-        url.contains('.mp4?') ||
-        url.contains('.mkv?')) {
-      return true;
-    }
-
-    // Embed/iframe web links cannot be decoded by libmpv demuxers
-    if (url.contains('/embed/') ||
-        url.contains('vidsrc') ||
-        url.contains('youtube.com/watch') ||
-        url.contains('youtu.be/')) {
-      return false;
-    }
-
-    // Intermediate landing pages
-    if (url.contains('hubcloud') || url.contains('hubdrive')) {
-      return false;
-    }
-
-    return true;
   }
 
   Future<void> _switchToNextSource(String message) async {

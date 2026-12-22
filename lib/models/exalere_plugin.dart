@@ -264,12 +264,32 @@ class ExalerePluginStream {
     if (lowerUrl.startsWith('magnet:') ||
         (infoHash != null && infoHash!.isNotEmpty)) {
       format = 'Torrent';
-    } else if (lowerUrl.contains('.m3u8')) {
+    } else if (lowerUrl.contains('.m3u8') || lowerUrl.contains('/hls/')) {
       format = 'HLS';
     } else if (lowerUrl.contains('.mpd')) {
       format = 'DASH';
-    } else if (ytId != null && ytId!.isNotEmpty) {
+    } else if ((ytId != null && ytId!.isNotEmpty) ||
+        lowerUrl.contains('youtube.com/watch') ||
+        lowerUrl.contains('youtu.be/')) {
       format = 'YouTube';
+    } else if (RegExp(r'\.(?:mkv)(?:$|[?#&])').hasMatch(lowerUrl)) {
+      format = 'MKV';
+    } else if (RegExp(r'\.(?:webm)(?:$|[?#&])').hasMatch(lowerUrl)) {
+      format = 'WEBM';
+    } else if (RegExp(r'\.(?:mp4|m4v|mov)(?:$|[?#&])').hasMatch(lowerUrl)) {
+      format = 'MP4';
+    } else if ((externalUrl != null &&
+            externalUrl!.isNotEmpty &&
+            externalUrl == url) ||
+        lowerUrl.contains('/embed/')) {
+      // A browser page, not a media container: the player resolves this to a
+      // direct stream (or opens it in a browser) instead of handing it to mpv.
+      format = 'Web Embed';
+    } else if (lowerUrl.startsWith('http://') ||
+        lowerUrl.startsWith('https://')) {
+      // Extension-less HTTP endpoints are common CDN links; the player probes
+      // them once and uses the declared content type or resolves the page.
+      format = 'Link';
     }
 
     // Prefer clean name / provider title

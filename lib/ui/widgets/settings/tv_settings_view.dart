@@ -265,7 +265,7 @@ class _TvSettingsViewState extends State<TvSettingsView> {
       case CornerStyle.rounded:
         return 'Rounded';
       case CornerStyle.sharp:
-        return 'Sharp (90Ã‚Â°)';
+        return 'Sharp (90°)';
       case CornerStyle.cut:
         return 'Cut (Bevel)';
     }
@@ -510,7 +510,7 @@ class _TvSettingsViewState extends State<TvSettingsView> {
                           icon: Icons.rounded_corner_rounded,
                         ),
                         TvSettingChoice(
-                          label: 'Sharp (90Ã‚Â°)',
+                          label: 'Sharp (90°)',
                           description: 'Crisp, modern squared-off corners',
                           value: CornerStyle.sharp,
                           icon: Icons.square_outlined,
@@ -1168,11 +1168,11 @@ class _TvSettingsViewState extends State<TvSettingsView> {
           ),
           const SizedBox(height: 24),
 
-          // 5. Network bypass Ã¢â‚¬â€ same section widget as the phone settings.
+          // 5. Network bypass — same section widget as the phone settings.
           const NetworkSettingsSection(),
           const SizedBox(height: 24),
 
-          // 6. Diagnostics Ã¢â‚¬â€ same dialog as the phone settings, so a log viewed
+          // 6. Diagnostics — same dialog as the phone settings, so a log viewed
           // on the TV is identical to one viewed on a phone. Two tiles keep the
           // section on the same two-column grid as every row above it: a
           // full-width singleton had no vertical neighbour to focus into, so
@@ -1225,7 +1225,7 @@ class _TvSettingsViewState extends State<TvSettingsView> {
                   icon: Icons.info_outline_rounded,
                   title: 'About Exalere',
                   subtitle:
-                      'v${app.currentVersion} Ã¢â‚¬Â¢ PolyForm Noncommercial 1.0.0',
+                      'v${app.currentVersion} • PolyForm Noncommercial 1.0.0',
                   valueText: 'Info',
                   onTap: () => _pushSubpage((BuildContext ctx) {
                     final app = ctx.read<AppProvider>();
