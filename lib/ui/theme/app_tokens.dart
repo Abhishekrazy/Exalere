@@ -785,3 +785,64 @@ class AdaptiveBevelBorder extends OutlinedBorder {
   @override
   int get hashCode => Object.hash(side, fraction, minCut, maxCut);
 }
+
+/// Curated app-wide accent choices. The first four preserve the original
+/// semantic colors (primary, secondary, VIP amber, live green); the rest add
+/// vivid streaming-oriented accents that work in both dark and light themes.
+class AppAccentPalette {
+  AppAccentPalette._();
+
+  static const List<String> names = [
+    'Crimson',
+    'Cyan',
+    'Amber',
+    'Emerald',
+    'Violet',
+    'Pink',
+    'Blue',
+    'Orange',
+    'Teal',
+    'Lime',
+    'Indigo',
+    'Gold',
+  ];
+
+  static const List<Color> darkColors = [
+    Color(0xFFE50914),
+    Color(0xFF00D2FF),
+    Color(0xFFFFB800),
+    Color(0xFF10B981),
+    Color(0xFF8B5CF6),
+    Color(0xFFEC4899),
+    Color(0xFF3B82F6),
+    Color(0xFFF97316),
+    Color(0xFF14B8A6),
+    Color(0xFF84CC16),
+    Color(0xFF6366F1),
+    Color(0xFFEAB308),
+  ];
+
+  static const List<Color> lightColors = [
+    Color(0xFFE50914),
+    Color(0xFF0969DA),
+    Color(0xFF9A6700),
+    Color(0xFF1A7F37),
+    Color(0xFF7C3AED),
+    Color(0xFFDB2777),
+    Color(0xFF2563EB),
+    Color(0xFFEA580C),
+    Color(0xFF0D9488),
+    Color(0xFF4D7C0F),
+    Color(0xFF4F46E5),
+    Color(0xFFB45309),
+  ];
+
+  static int get count => names.length;
+
+  static String nameAt(int index) => names[index % count];
+
+  static Color colorAt(int index, Brightness brightness) {
+    final colors = brightness == Brightness.dark ? darkColors : lightColors;
+    return colors[index % colors.length];
+  }
+}

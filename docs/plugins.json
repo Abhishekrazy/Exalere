@@ -546,5 +546,723 @@
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/extraflix/icon.png",
     "version": "2.0.5"
+  },
+  {
+    "id": "1cinevood",
+    "name": "Cinewood",
+    "description": "Web Player add-on for Cinewood from the Vega provider bundle. Opens https://one.cinevood.business inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "1cinevood://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/1cinevood.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.38"
+  },
+  {
+    "id": "world4u",
+    "name": "World4uFree",
+    "description": "Web Player add-on for World4uFree from the Vega provider bundle. Opens https://world4ufree.vu inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "world4u://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/world4u.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.8"
+  },
+  {
+    "id": "katmovies",
+    "name": "KatMoviesHd",
+    "description": "Web Player add-on for KatMoviesHd from the Vega provider bundle. Opens https://new.katmoviehd.top inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "katmovies://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/katmovies.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV",
+      "Browser fallback"
+    ],
+    "version": "1.39"
+  },
+  {
+    "id": "protonmovies",
+    "name": "ProtonMovies",
+    "description": "Web Player add-on for ProtonMovies from the Vega provider bundle. Opens https://m.protonmovies.space inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "protonmovies://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/protonmovies/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV",
+      "Browser fallback"
+    ],
+    "version": "1.7"
+  },
+  {
+    "id": "cinemaluxe",
+    "name": "CinemaLuxe",
+    "description": "Web Player add-on for CinemaLuxe from the Vega provider bundle. Opens https://cinemalux.cyou inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "cinemaluxe://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/cinemaluxe/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV",
+      "Browser fallback"
+    ],
+    "version": "1.21"
+  },
+  {
+    "id": "filmyfly",
+    "name": "FilmyFly",
+    "description": "Web Player add-on for FilmyFly from the Vega provider bundle. Opens https://filmyfiy.co.in inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "filmyfly://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/filmyfly/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV",
+      "Browser fallback"
+    ],
+    "version": "1.10"
+  },
+  {
+    "id": "movieboxweb",
+    "name": "MovieBox Web",
+    "description": "Web Player add-on for MovieBox Web from the Vega provider bundle. Opens https://officialmoviebox.com inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "movieboxweb://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/movieBoxWeb.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "2.7"
+  },
+  {
+    "id": "dramacool",
+    "name": "DramaCool",
+    "description": "Web Player add-on for DramaCool from the Vega provider bundle. Opens https://asianc.id inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "dramacool://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/dramacool.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.4"
+  },
+  {
+    "id": "mkvdrama",
+    "name": "MKVDrama",
+    "description": "Web Player add-on for MKVDrama from the Vega provider bundle. Opens https://mkvdrama.net inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "mkvdrama://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/mkvdrama/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV",
+      "Browser fallback"
+    ],
+    "version": "1.74"
+  },
+  {
+    "id": "eonmovies",
+    "name": "EonMovies",
+    "description": "Web Player add-on for EonMovies from the Vega provider bundle. Opens https://new4.eonmovies.click inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "eonmovies://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/eonMovies.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.18"
+  },
+  {
+    "id": "kmmovies",
+    "name": "KmMovies",
+    "description": "Web Player add-on for KmMovies from the Vega provider bundle. Opens https://kmmovies.quest inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "kmmovies://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/kmMovies.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "2.35"
+  },
+  {
+    "id": "katmoviefix",
+    "name": "KatMovieFix",
+    "description": "Web Player add-on for KatMovieFix from the Vega provider bundle. Opens https://katmoviefix.study inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "katmoviefix://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/katmoviefix/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.18"
+  },
+  {
+    "id": "ringz",
+    "name": "Ringz",
+    "description": "Web Player add-on for Ringz from the Vega provider bundle. Opens https://privatereporz.pages.dev inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "ringz://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/ringz/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.2"
+  },
+  {
+    "id": "netflixmirror",
+    "name": "NetflixMirror",
+    "description": "Web Player add-on for NetflixMirror from the Vega provider bundle. Opens https://net52.cc inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "netflixmirror://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/netflixMirror.webp",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "2.11"
+  },
+  {
+    "id": "primemirror",
+    "name": "PrimeMirror",
+    "description": "Web Player add-on for PrimeMirror from the Vega provider bundle. Opens https://net52.cc inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "primemirror://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/primeMirror.webp",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "2.10"
+  },
+  {
+    "id": "disneymirror",
+    "name": "DisneyMirror",
+    "description": "Web Player add-on for DisneyMirror from the Vega provider bundle. Opens https://net52.cc inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "disneymirror://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/disneyMirror.webp",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "2.2"
+  },
+  {
+    "id": "ogomovies",
+    "name": "Ogomovies",
+    "description": "Web Player add-on for Ogomovies from the Vega provider bundle. Opens https://ogomovies.mobi inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "ogomovies://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/ogomovies/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.1"
+  },
+  {
+    "id": "a111477",
+    "name": "A.111477",
+    "description": "Web Player add-on for A.111477 from the Vega provider bundle. Opens https://a.111477.xyz inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "a111477://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/a111477/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.8"
+  },
+  {
+    "id": "vadapav",
+    "name": "VadaPav",
+    "description": "Web Player add-on for VadaPav from the Vega provider bundle. Opens https://vadapav.mov inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "vadapav://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/vadapav/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.1"
+  },
+  {
+    "id": "moviesapi",
+    "name": "MoviesApi",
+    "description": "Web Player add-on for MoviesApi from the Vega provider bundle. Opens https://vidspark.to inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "moviesapi://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/moviesapi/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.1"
+  },
+  {
+    "id": "moviezwap",
+    "name": "MoviezWap",
+    "description": "Web Player add-on for MoviezWap from the Vega provider bundle. Opens https://www.moviezwap.ing inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "moviezwap://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/moviezwap.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.4"
+  },
+  {
+    "id": "showbox",
+    "name": "ShowBox",
+    "description": "Web Player add-on for ShowBox from the Vega provider bundle. Opens https://www.showbox.media inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "showbox://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/showbox.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.8"
+  },
+  {
+    "id": "ridomovies",
+    "name": "RidoMovies",
+    "description": "Web Player add-on for RidoMovies from the Vega provider bundle. Opens https://ridomovies.tv inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "ridomovies://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/ridomovies/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.4"
+  },
+  {
+    "id": "flixhq",
+    "name": "FlixHQ",
+    "description": "Web Player add-on for FlixHQ from the Vega provider bundle. Opens https://flixhq.to inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "flixhq://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/flixhq/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.1"
+  },
+  {
+    "id": "primewire",
+    "name": "Primewire",
+    "description": "Web Player add-on for Primewire from the Vega provider bundle. Opens https://primewire.pw inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "primewire://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/primewire/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.4"
+  },
+  {
+    "id": "hianime",
+    "name": "HiAnime",
+    "description": "Web Player add-on for HiAnime from the Vega provider bundle. Opens https://hianime.to inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "hianime://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/hianime/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Anime",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.2"
+  },
+  {
+    "id": "animetsu",
+    "name": "Animetsu",
+    "description": "Web Player add-on for Animetsu from the Vega provider bundle. Opens https://animetsu.net inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "animetsu://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/animetsu/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Anime",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.10"
+  },
+  {
+    "id": "tokyoinsider",
+    "name": "TokyoInsider",
+    "description": "Web Player add-on for TokyoInsider from the Vega provider bundle. Opens https://www.tokyoinsider.com inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "tokyoinsider://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/tokyoinsider/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.1"
+  },
+  {
+    "id": "dooflix",
+    "name": "Dooflix",
+    "description": "Web Player add-on for Dooflix from the Vega provider bundle. Opens https://dooflix.com inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "dooflix://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/dooflix/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.5"
+  },
+  {
+    "id": "topmovies",
+    "name": "TopMovies",
+    "description": "Web Player add-on for TopMovies from the Vega provider bundle. Opens https://moviesleech.help inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "topmovies://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/topmovies.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV",
+      "Browser fallback"
+    ],
+    "version": "1.18"
+  },
+  {
+    "id": "guardahd",
+    "name": "GuardaHD",
+    "description": "Web Player add-on for GuardaHD from the Vega provider bundle. Opens https://guardahd.stream inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "guardahd://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/guardahd/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "2.0"
+  },
+  {
+    "id": "skymoviehd",
+    "name": "SkyMovieHD",
+    "description": "Web Player add-on for SkyMovieHD from the Vega provider bundle. Opens https://skymovieshd.xyz inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "skymoviehd://engine",
+    "icon": "https://abhishekrazy.github.io/Exalere/plugins/skymoviehd/icon.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.18"
+  },
+  {
+    "id": "joya9tv",
+    "name": "Joya9tv",
+    "description": "Web Player add-on for Joya9tv from the Vega provider bundle. Opens https://joya9tv1.com inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "joya9tv://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/Joya9tv.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV",
+      "Browser fallback"
+    ],
+    "version": "1.20"
+  },
+  {
+    "id": "cinefreak",
+    "name": "CineFreak",
+    "description": "Web Player add-on for CineFreak from the Vega provider bundle. Opens https://cinefreak.net inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "cinefreak://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/cinefreak.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.99"
+  },
+  {
+    "id": "everything",
+    "name": "Everything",
+    "description": "Web Player add-on for Everything from the Vega provider bundle. Opens https://downloadeverythingfromeverywhere.com inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "everything://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/everything.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV",
+      "Browser fallback"
+    ],
+    "version": "1.5"
+  },
+  {
+    "id": "movielinkdb",
+    "name": "MovieLinkBD",
+    "description": "Web Player add-on for MovieLinkBD from the Vega provider bundle. Opens https://ex5wfv.movielinkbd.li inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "movielinkdb://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/movielinkdb.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.01"
+  },
+  {
+    "id": "mxplayer",
+    "name": "MX Player",
+    "description": "Web Player add-on for MX Player from the Vega provider bundle. Opens https://www.mxplayer.in inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "mxplayer://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/mxplayer.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.3"
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube",
+    "description": "Web Player add-on for YouTube from the Vega provider bundle. Opens https://www.youtube.com inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "youtube://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/youtube.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.4"
+  },
+  {
+    "id": "kartoons",
+    "name": "Kartoons",
+    "description": "Web Player add-on for Kartoons from the Vega provider bundle. Opens https://kartoons.to inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "kartoons://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/kartoons.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Anime",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.10"
+  },
+  {
+    "id": "1flex",
+    "name": "1Flex",
+    "description": "Web Player add-on for 1Flex from the Vega provider bundle. Opens https://www.1flex.org inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "1flex://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/1flex.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.0.6"
+  },
+  {
+    "id": "rareanimes",
+    "name": "Rareanimes",
+    "description": "Web Player add-on for Rareanimes from the Vega provider bundle. Opens https://www.rareanimes.foo inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "rareanimes://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/rareanimes.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Anime",
+      "Movies",
+      "TV",
+      "Browser fallback"
+    ],
+    "version": "1.0"
+  },
+  {
+    "id": "durbinlive",
+    "name": "DurbinLive",
+    "description": "Web Player add-on for DurbinLive from the Vega provider bundle. Opens https://durbinlive.live inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "durbinlive://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/durbinLive-square.jpg",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.4"
+  },
+  {
+    "id": "livetgtv",
+    "name": "LiveTG TV",
+    "description": "Web Player add-on for LiveTG TV from the Vega provider bundle. Opens https://livetgtv.lovable.app inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "livetgtv://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/liveTgTv.jpg",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.6"
+  },
+  {
+    "id": "anidream",
+    "name": "AniDream",
+    "description": "Web Player add-on for AniDream from the Vega provider bundle. Opens https://anidream.to inside Exalere so the site's own search and player can run in the embedded web player.",
+    "manifestUrl": "anidream://engine",
+    "icon": "https://cdn.jsdelivr.net/gh/Zenda-Cross/vega-providers@main/assets/aniDream.png",
+    "author": "Vega / Exalere Community",
+    "isFeatured": false,
+    "tags": [
+      "Web Player",
+      "Web",
+      "Anime",
+      "Movies",
+      "TV"
+    ],
+    "version": "1.2"
   }
 ]

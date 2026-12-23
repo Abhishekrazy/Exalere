@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/stream_source.dart';
+import 'local_media_service.dart';
 import 'embed_stream_resolver.dart';
 import 'stream_source_classifier.dart';
 import 'web_player_policy.dart';
@@ -356,6 +357,15 @@ class StreamHealthProbe {
 
     // Local files: only existence can be checked cheaply.
     if (!lowerUrl.startsWith('http://') && !lowerUrl.startsWith('https://')) {
+      if (lowerUrl.startsWith('content://')) {
+        final accessible = await LocalMediaService.instance.canOpenLocalUri(
+          rawUrl,
+        );
+        return ServerProbeResult(
+          health: accessible ? ServerHealth.working : ServerHealth.notWorking,
+          reason: accessible ? null : 'File not accessible',
+        );
+      }
       try {
         final path = lowerUrl.startsWith('file:')
             ? Uri.parse(rawUrl).toFilePath()

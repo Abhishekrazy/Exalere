@@ -24,6 +24,7 @@ import 'live_tv_screen.dart';
 import 'library_screen.dart';
 import 'direct_stream_screen.dart';
 import 'downloads_screen.dart';
+import 'offline_media_screen.dart';
 import 'settings_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -44,7 +45,7 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
     _profileSidebarFocusNode = FocusNode(debugLabel: 'TvSidebar_Profile');
     _sidebarFocusNodes = List.generate(
-      7,
+      8,
       (i) => FocusNode(debugLabel: 'TvSidebar_$i'),
     );
     _screens = [
@@ -53,8 +54,9 @@ class _MainScreenState extends State<MainScreen> {
       const LiveTvScreen(),
       const LibraryScreen(),
       DownloadsScreen(onExitToSidebar: () => _focusSidebarItem(4)),
-      DirectStreamScreen(onExitToSidebar: () => _focusSidebarItem(5)),
-      SettingsScreen(onExitToSidebar: () => _focusSidebarItem(6)),
+      OfflineMediaScreen(onExitToSidebar: () => _focusSidebarItem(5)),
+      DirectStreamScreen(onExitToSidebar: () => _focusSidebarItem(6)),
+      SettingsScreen(onExitToSidebar: () => _focusSidebarItem(7)),
     ];
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setSystemUIOverlayStyle(
@@ -132,7 +134,7 @@ class _MainScreenState extends State<MainScreen> {
     if (isTv) {
       // If currently inside an inner settings subpage or one was just popped,
       // let the settings view handle it; do not escape to sidebar.
-      if (_currentIndex == 5 &&
+      if (_currentIndex == _settingsTabIndex &&
           (app.isSettingsSubpageOpen || app.hadRecentSettingsSubpagePop)) {
         return;
       }
@@ -226,6 +228,11 @@ class _MainScreenState extends State<MainScreen> {
       hidden: true,
     ),
     AppNavItem(
+      icon: Icons.usb_outlined,
+      activeIcon: Icons.usb_rounded,
+      label: 'Offline',
+    ),
+    AppNavItem(
       icon: Icons.link_outlined,
       activeIcon: Icons.link_rounded,
       label: 'Streams',
@@ -238,7 +245,7 @@ class _MainScreenState extends State<MainScreen> {
   ];
 
   /// Index of Settings in [_screens] and [_navItems].
-  static const int _settingsTabIndex = 6;
+  static const int _settingsTabIndex = 7;
 
   late final List<Widget> _screens;
 
@@ -329,13 +336,10 @@ class _MainScreenState extends State<MainScreen> {
                                         )?.activeProfile ??
                                         UserProfile.createDefault();
                                     final profileColor =
-                                        profile.avatarColorIndex == 1
-                                        ? tokens.secondaryAccent
-                                        : profile.avatarColorIndex == 2
-                                        ? tokens.vipColor
-                                        : profile.avatarColorIndex == 3
-                                        ? tokens.liveColor
-                                        : tokens.primaryAccent;
+                                        AppAccentPalette.colorAt(
+                                          profile.avatarColorIndex,
+                                          Theme.of(context).brightness,
+                                        );
 
                                     return GestureDetector(
                                       onTap: () =>
@@ -389,6 +393,11 @@ class _MainScreenState extends State<MainScreen> {
                                     Icons.video_library_rounded,
                                   ),
                                   label: Text('My List'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.usb_outlined),
+                                  selectedIcon: Icon(Icons.usb_rounded),
+                                  label: Text('Offline'),
                                 ),
                                 NavigationRailDestination(
                                   icon: Icon(Icons.link_outlined),
@@ -533,7 +542,7 @@ class _MainScreenState extends State<MainScreen> {
 
           if (isBackKey) {
             final app = context.read<AppProvider>();
-            if (_currentIndex == 5 &&
+            if (_currentIndex == _settingsTabIndex &&
                 (app.isSettingsSubpageOpen ||
                     app.hadRecentSettingsSubpagePop)) {
               return KeyEventResult.ignored;
@@ -571,8 +580,9 @@ class _MainScreenState extends State<MainScreen> {
       (Icons.search_rounded, Icons.search_outlined, 'Search', 1),
       (Icons.live_tv_rounded, Icons.live_tv_outlined, 'Live TV', 2),
       (Icons.video_library_rounded, Icons.video_library_outlined, 'My List', 3),
-      (Icons.link_rounded, Icons.link_outlined, 'Stream', 5),
-      (Icons.settings_rounded, Icons.settings_outlined, 'Settings', 6),
+      (Icons.usb_rounded, Icons.usb_outlined, 'Offline', 5),
+      (Icons.link_rounded, Icons.link_outlined, 'Stream', 6),
+      (Icons.settings_rounded, Icons.settings_outlined, 'Settings', 7),
     ];
 
     return Container(

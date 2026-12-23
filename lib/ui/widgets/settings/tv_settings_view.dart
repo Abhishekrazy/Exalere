@@ -74,6 +74,9 @@ class _TvSettingsViewState extends State<TvSettingsView> {
   );
   final FocusNode _themeFocus = FocusNode(debugLabel: 'tv_setting_theme');
   final FocusNode _uiScaleFocus = FocusNode(debugLabel: 'tv_setting_ui_scale');
+  final FocusNode _accentColorFocus = FocusNode(
+    debugLabel: 'tv_setting_accent_color',
+  );
   final FocusNode _cornerStyleFocus = FocusNode(
     debugLabel: 'tv_setting_corner_style',
   );
@@ -136,6 +139,7 @@ class _TvSettingsViewState extends State<TvSettingsView> {
     _trackFocus(_storageHygieneFocus);
     _trackFocus(_themeFocus);
     _trackFocus(_uiScaleFocus);
+    _trackFocus(_accentColorFocus);
     _trackFocus(_cornerStyleFocus);
     _trackFocus(_tvModeFocus);
     _trackFocus(_parentalFocus);
@@ -178,6 +182,7 @@ class _TvSettingsViewState extends State<TvSettingsView> {
     _storageHygieneFocus.dispose();
     _themeFocus.dispose();
     _uiScaleFocus.dispose();
+    _accentColorFocus.dispose();
     _cornerStyleFocus.dispose();
     _tvModeFocus.dispose();
     _parentalFocus.dispose();
@@ -597,6 +602,35 @@ class _TvSettingsViewState extends State<TvSettingsView> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          TvSettingsMenuItem(
+            focusNode: _accentColorFocus,
+            icon: Icons.color_lens_outlined,
+            title: 'Accent Color',
+            subtitle: 'Highlight color for buttons, focus rings and selections',
+            valueText: AppAccentPalette.nameAt(app.accentColorIndex),
+            onTap: () => _pushSubpage((BuildContext ctx) {
+              final app = ctx.read<AppProvider>();
+              return TvSettingsSubpage<int>(
+                title: 'Accent Color',
+                description:
+                    'Choose the primary highlight color used across Exalere.',
+                selectedValue: app.accentColorIndex,
+                choices: [
+                  for (var i = 0; i < AppAccentPalette.count; i++)
+                    TvSettingChoice<int>(
+                      label: AppAccentPalette.nameAt(i),
+                      description: 'Apply ${AppAccentPalette.nameAt(i)} accent',
+                      value: i,
+                      icon: Icons.circle,
+                    ),
+                ],
+                onSelected: (idx) => app.setAccentColorIndex(idx),
+                onBack: _popSubpage,
+                onPushSubpage: _pushSubpage,
+              );
+            }, _accentColorFocus),
           ),
           const SizedBox(height: 24),
 

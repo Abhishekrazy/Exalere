@@ -8,6 +8,8 @@ import '../services/uhdmovies_provider.dart';
 import '../services/media_provider_plugin.dart';
 import '../services/scrapers/vega_site_config.dart';
 import '../services/scrapers/vega_site_scraper.dart';
+import '../services/scrapers/vega_web_plugin.dart';
+import '../services/scrapers/vega_web_providers.g.dart';
 import 'castle/castle_plugin.dart';
 import 'vegamovies/vegamovies_plugin.dart';
 import 'circleftp/circleftp_plugin.dart';
@@ -62,6 +64,10 @@ MediaProviderPlugin createPlugin(ExalerePluginConfig config) {
   final vegaSite = VegaSiteConfig.byId(id);
   if (vegaSite != null) {
     return VegaSitePlugin(vegaSite);
+  }
+  final vegaWeb = VegaWebProviderData.byId(id);
+  if (vegaWeb != null) {
+    return VegaWebPlugin(vegaWeb);
   }
 
   if (id.contains('moviebox') || url.contains('moviebox')) {

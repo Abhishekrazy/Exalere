@@ -133,17 +133,17 @@ class AppProvider extends ChangeNotifier {
   String? get fontFamily => _fontFamily;
 
   ThemeData _buildDynamicThemeData(AppThemeOption base) {
+    final accent = _accentFor(base.themeData.brightness);
     final updatedTokens = base.tokens.copyWith(
       cornerStyle: _cornerStyle,
       surfaceMorphism: _surfaceMorphism,
       fontFamily: _fontFamily,
-      primaryAccent: _accentFor(base.tokens),
-      borderFocus: _accentFor(base.tokens),
+      primaryAccent: accent,
+      borderFocus: accent,
     );
     final textTheme = _fontFamily != null
         ? base.themeData.textTheme.apply(fontFamily: _fontFamily)
         : base.themeData.textTheme;
-    final accent = _accentFor(base.tokens);
     final baseScheme = base.themeData.colorScheme;
     return base.themeData.copyWith(
       textTheme: textTheme,
@@ -202,22 +202,11 @@ class AppProvider extends ChangeNotifier {
   /// App-wide accent, driven by the active profile's accent choice.
   int get accentColorIndex => _accentColorIndex;
 
-  Color _accentFor(AppDesignTokens tokens) {
-    switch (_accentColorIndex % 4) {
-      case 1:
-        return tokens.secondaryAccent;
-      case 2:
-        return tokens.vipColor;
-      case 3:
-        return tokens.liveColor;
-      case 0:
-      default:
-        return tokens.primaryAccent;
-    }
-  }
+  Color _accentFor(Brightness brightness) =>
+      AppAccentPalette.colorAt(_accentColorIndex, brightness);
 
   Future<void> setAccentColorIndex(int index) async {
-    final normalised = index % 4;
+    final normalised = index % AppAccentPalette.count;
     if (_accentColorIndex == normalised) return;
     _accentColorIndex = normalised;
     notifyListeners();
@@ -250,12 +239,13 @@ class AppProvider extends ChangeNotifier {
     final base = _currentThemeIndex == 2
         ? AppThemes.lightTheme
         : AppThemes.darkTheme;
+    final accent = _accentFor(base.themeData.brightness);
     final updatedTokens = base.tokens.copyWith(
       cornerStyle: _cornerStyle,
       surfaceMorphism: _surfaceMorphism,
       fontFamily: _fontFamily,
-      primaryAccent: _accentFor(base.tokens),
-      borderFocus: _accentFor(base.tokens),
+      primaryAccent: accent,
+      borderFocus: accent,
     );
     _cachedCurrentTheme = AppThemeOption(
       name: base.name,
@@ -482,7 +472,9 @@ class AppProvider extends ChangeNotifier {
       );
     }
 
-    _accentColorIndex = (await _storageService.getAccentColorIndex() ?? 0) % 4;
+    _accentColorIndex =
+        (await _storageService.getAccentColorIndex() ?? 0) %
+        AppAccentPalette.count;
 
     final savedMorphism = await _storageService.getSurfaceMorphism();
     if (savedMorphism != null) {

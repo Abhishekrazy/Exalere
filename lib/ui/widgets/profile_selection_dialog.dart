@@ -30,19 +30,8 @@ class ProfileSelectionDialog extends StatefulWidget {
 class _ProfileSelectionDialogState extends State<ProfileSelectionDialog> {
   bool _isManageMode = false;
 
-  Color _getProfileColor(int index, AppDesignTokens tokens) {
-    switch (index % 4) {
-      case 1:
-        return tokens.secondaryAccent;
-      case 2:
-        return tokens.vipColor;
-      case 3:
-        return tokens.liveColor;
-      case 0:
-      default:
-        return tokens.primaryAccent;
-    }
-  }
+  Color _getProfileColor(int index, Brightness brightness) =>
+      AppAccentPalette.colorAt(index, brightness);
 
   Future<bool> _promptPin(String expectedPin, String title) async {
     final result = await showDialog<bool>(
@@ -224,7 +213,7 @@ class _ProfileSelectionDialogState extends State<ProfileSelectionDialog> {
                             final isActive = profile.id == activeId;
                             final profileColor = _getProfileColor(
                               profile.avatarColorIndex,
-                              tokens,
+                              Theme.of(context).brightness,
                             );
 
                             return TvFocusable(
@@ -676,19 +665,8 @@ class _AddOrEditProfileModalState extends State<_AddOrEditProfileModal> {
     super.dispose();
   }
 
-  Color _getColor(int index, AppDesignTokens tokens) {
-    switch (index % 4) {
-      case 1:
-        return tokens.secondaryAccent;
-      case 2:
-        return tokens.vipColor;
-      case 3:
-        return tokens.liveColor;
-      case 0:
-      default:
-        return tokens.primaryAccent;
-    }
-  }
+  Color _getColor(int index, Brightness brightness) =>
+      AppAccentPalette.colorAt(index, brightness);
 
   Future<void> _save() async {
     final name = _nameController.text.trim();
@@ -969,7 +947,7 @@ class _AddOrEditProfileModalState extends State<_AddOrEditProfileModal> {
                                           opt.id == _selectedAvatar;
                                       final color = _getColor(
                                         _selectedColorIndex,
-                                        tokens,
+                                        Theme.of(context).brightness,
                                       );
 
                                       return TvFocusable(
@@ -1019,10 +997,16 @@ class _AddOrEditProfileModalState extends State<_AddOrEditProfileModal> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Row(
-                              children: List.generate(4, (i) {
+                            Wrap(
+                              runSpacing: 10,
+                              children: List.generate(AppAccentPalette.count, (
+                                i,
+                              ) {
                                 final isSelected = i == _selectedColorIndex;
-                                final color = _getColor(i, tokens);
+                                final color = _getColor(
+                                  i,
+                                  Theme.of(context).brightness,
+                                );
 
                                 return Padding(
                                   padding: const EdgeInsets.only(right: 12),
@@ -1396,7 +1380,7 @@ class _AddOrEditProfileModalState extends State<_AddOrEditProfileModal> {
                                         opt.id == _selectedAvatar;
                                     final color = _getColor(
                                       _selectedColorIndex,
-                                      tokens,
+                                      Theme.of(context).brightness,
                                     );
 
                                     return TvFocusable(
@@ -1439,10 +1423,16 @@ class _AddOrEditProfileModalState extends State<_AddOrEditProfileModal> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Row(
-                            children: List.generate(4, (i) {
+                          Wrap(
+                            runSpacing: 10,
+                            children: List.generate(AppAccentPalette.count, (
+                              i,
+                            ) {
                               final isSelected = i == _selectedColorIndex;
-                              final color = _getColor(i, tokens);
+                              final color = _getColor(
+                                i,
+                                Theme.of(context).brightness,
+                              );
 
                               return Padding(
                                 padding: const EdgeInsets.only(right: 12),

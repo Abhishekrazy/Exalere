@@ -61,6 +61,62 @@ class AppearanceSettingsSection extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 18),
+          Text(
+            'Accent Color',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: tokens.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Pick the highlight color used for buttons, focus rings, tabs and selections. '
+            'Active: ${AppAccentPalette.nameAt(app.accentColorIndex)}',
+            style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: List.generate(AppAccentPalette.count, (i) {
+              final isSelected = i == app.accentColorIndex;
+              final color = AppAccentPalette.colorAt(
+                i,
+                Theme.of(context).brightness,
+              );
+              return Tooltip(
+                message: AppAccentPalette.nameAt(i),
+                child: TvFocusable(
+                  shape: const CircleBorder(),
+                  scaleFactor: 1.08,
+                  onTap: () => app.setAccentColorIndex(i),
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: color,
+                      border: Border.all(
+                        color: isSelected
+                            ? tokens.textPrimary
+                            : tokens.borderSubtle,
+                        width: isSelected ? AppStroke.focus : AppStroke.border,
+                      ),
+                    ),
+                    child: isSelected
+                        ? Icon(
+                            Icons.check_rounded,
+                            size: 20,
+                            color: tokens.canvasBackground,
+                          )
+                        : null,
+                  ),
+                ),
+              );
+            }),
+          ),
           const SizedBox(height: 20),
           Divider(height: 1, color: tokens.borderSubtle),
           const SizedBox(height: 16),
@@ -225,37 +281,23 @@ class AppearanceSettingsSection extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     final tokens = context.tokens;
+    final previewTokens = tokens.copyWith(cornerStyle: style);
     final borderSide = BorderSide(
       color: isSelected ? tokens.primaryAccent : tokens.borderSubtle,
-      width: isSelected ? 1.5 : 1.0,
+      width: isSelected ? AppStroke.focus : AppStroke.border,
     );
 
     return Expanded(
       child: TvFocusable(
         onTap: onTap,
-        borderRadius: style == CornerStyle.sharp
-            ? BorderRadius.zero
-            : BorderRadius.circular(10),
+        shape: previewTokens.shapeSm,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           decoration: ShapeDecoration(
             color: isSelected
                 ? tokens.primaryAccent.withValues(alpha: 0.2)
                 : tokens.surfaceElevated,
-            shape: style == CornerStyle.sharp
-                ? RoundedRectangleBorder(
-                    borderRadius: BorderRadius.zero,
-                    side: borderSide,
-                  )
-                : (style == CornerStyle.cut
-                      ? BeveledRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          side: borderSide,
-                        )
-                      : RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          side: borderSide,
-                        )),
+            shape: previewTokens.shapeSm.copyWith(side: borderSide),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -292,11 +334,11 @@ class AppearanceSettingsSection extends StatelessWidget {
     final tokens = context.tokens;
     final borderSide = BorderSide(
       color: isSelected ? tokens.primaryAccent : tokens.borderSubtle,
-      width: isSelected ? 1.5 : 1.0,
+      width: isSelected ? AppStroke.focus : AppStroke.border,
     );
     return TvFocusable(
       onTap: onTap,
-      borderRadius: tokens.borderRadiusSm,
+      shape: tokens.shapeSm,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: tokens.getShapeDecoration(
@@ -339,16 +381,16 @@ class AppearanceSettingsSection extends StatelessWidget {
     final tokens = context.tokens;
     return TvFocusable(
       onTap: onTap,
-      borderRadius: tokens.borderRadiusSm,
+      shape: tokens.shapeSm,
       scaleFactor: 1.05,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
+        decoration: tokens.getShapeDecoration(
           color: tokens.surfaceElevated,
-          borderRadius: tokens.borderRadiusSm,
-          border: Border.all(
+          radius: tokens.borderRadiusSm.topLeft.x,
+          side: BorderSide(
             color: isSelected ? tokens.primaryAccent : tokens.borderSubtle,
-            width: isSelected ? 2.0 : 1.0,
+            width: isSelected ? AppStroke.focus : AppStroke.border,
           ),
         ),
         child: Row(

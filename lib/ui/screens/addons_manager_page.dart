@@ -65,7 +65,16 @@ class AddonsManagerPage extends StatelessWidget {
 
 enum _AddonTab { installed, browse, updates }
 
-enum _AddonCategory { all, movies, tv, anime, torrents, subtitles, metadata }
+enum _AddonCategory {
+  all,
+  movies,
+  tv,
+  anime,
+  torrents,
+  subtitles,
+  metadata,
+  web,
+}
 
 /// Shared add-on management surface for touch, mouse and TV D-Pad.
 class AddonsManagerView extends StatefulWidget {
@@ -167,6 +176,10 @@ class _AddonsManagerViewState extends State<AddonsManagerView> {
         return haystack.contains('metadata') ||
             haystack.contains('catalog') ||
             haystack.contains('catalogue');
+      case _AddonCategory.web:
+        return haystack.contains('web player') ||
+            haystack.contains('vega') ||
+            haystack.contains('web');
     }
   }
 
@@ -856,6 +869,8 @@ class _AddonsManagerViewState extends State<AddonsManagerView> {
         return 'Subtitles';
       case _AddonCategory.metadata:
         return 'Metadata';
+      case _AddonCategory.web:
+        return 'Web Player';
     }
   }
 

@@ -180,6 +180,9 @@ graph TD
 ```
 
 - **Streaming Scrapers & Host Pools**: Synchronized and powered by [MovieBox-TUI](https://github.com/mesamirh/MovieBox-TUI) for dynamic host pool rotation, HMAC-MD5 request signing, `x-client-build` tags, and visitor sessions. Runtime sync and the one-command updater (`dart run tool/update_moviebox_api.dart`) are documented in [MovieBox upstream updates](docs/moviebox-upstream.md).
+- **Offline Player & USB Storage**: Dedicated Offline section on Android, Android TV and Windows lists local/SD/USB videos, opens a native multi-file picker, prepares scoped-storage URIs, and plays directly in the player. Windows installer adds an optional Open-with association and command-line video paths launch straight into playback. See [Offline player and universal Vega web fallback](docs/offline-and-vega-web.md).
+- **All Vega Providers**: 24 native engines plus 44 installable Web Player add-ons cover all 68 providers from the Vega bundle; browser-rendered sites run in the in-app WebView web player. The same doc covers the generator and store catalog update.
+- **12 Accent Colors**: Appearance settings and profiles offer Crimson, Cyan, Amber, Emerald, Violet, Pink, Blue, Orange, Teal, Lime, Indigo and Gold accents across light and dark themes.
 - **Metadata Services**: Powered by [The Movie Database (TMDB)](https://www.themoviedb.org/) for rich posters, cast listings, release dates, ratings, and plot summaries.
 - **Live Broadcast TV**: Powered by [iptv-org/iptv](https://github.com/iptv-org/iptv) for legal, publicly available global broadcast television feeds.
 - **Redundant Provider Decoders**: Custom plugins and failover scrapers (including 4KHdHub and upcoming SuperEmbed/VidSrc resolvers) orchestrated via `ProviderRegistry`.

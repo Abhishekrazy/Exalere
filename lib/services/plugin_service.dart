@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/exalere_plugin.dart';
 import 'verified_providers.dart';
+import 'scrapers/vega_web_providers.g.dart';
 import '../plugins/plugins.dart';
 import 'provider_registry.dart';
 
@@ -417,6 +418,20 @@ class PluginService {
     for (final entry in builtInEngineManifests.entries) {
       if (raw.startsWith('${entry.key}://')) return entry.value;
     }
+    for (final provider in VegaWebProviderData.all) {
+      if (raw.startsWith('${provider.id}://')) {
+        return ExalerePluginManifest(
+          id: provider.id,
+          name: provider.displayName,
+          version: provider.version,
+          icon: provider.iconUrl,
+          description: provider.description,
+          resources: const ['stream', 'catalog'],
+          types: const ['movie', 'series'],
+          idPrefixes: [provider.id],
+        );
+      }
+    }
     return null;
   }
 
@@ -726,10 +741,14 @@ class PluginService {
       final raw = prefs.getString(_catalogCacheKey);
       if (raw != null && raw.isNotEmpty) {
         final list = json.decode(raw) as List<dynamic>;
-        _cachedCatalog = list
-            .map((e) => CommunityPluginItem.fromJson(e as Map<String, dynamic>))
-            .where((item) => item.manifestUrl.isNotEmpty)
-            .toList();
+        _cachedCatalog = _withVegaWebCatalog(
+          list
+              .map(
+                (e) => CommunityPluginItem.fromJson(e as Map<String, dynamic>),
+              )
+              .where((item) => item.manifestUrl.isNotEmpty)
+              .toList(),
+        );
         if (_cachedCatalog.isNotEmpty) {
           return _cachedCatalog;
         }
@@ -798,7 +817,7 @@ class PluginService {
   }
 
   List<CommunityPluginItem> _getDefaultCommunityCatalog() {
-    const items = [
+    const baseItems = [
       CommunityPluginItem(
         id: 'zeefliz',
         name: 'ZeeFliz',
@@ -1182,6 +1201,8 @@ class PluginService {
       ),
     ];
 
+    final items = _withVegaWebCatalog(baseItems);
+
     // Badges the store derives from the plugin itself, not from hand-written
     // lists: a provider whose streams were proven earns `Verified`, one that
     // currently resolves nothing says `Unavailable` with a reason, and one that
@@ -1266,5 +1287,29 @@ class PluginService {
       return a.name.toLowerCase().compareTo(b.name.toLowerCase());
     });
     return sorted;
+  }
+
+  /// Adds every Vega provider web fallback to the store directory (or replaces
+  /// a same-id legacy entry so the private engine scheme always works).
+  static List<CommunityPluginItem> _withVegaWebCatalog(
+    List<CommunityPluginItem> items,
+  ) {
+    final byId = <String, CommunityPluginItem>{
+      for (final item in items) item.id: item,
+    };
+    for (final provider in VegaWebProviderData.all) {
+      byId[provider.id] = CommunityPluginItem(
+        id: provider.id,
+        name: provider.displayName,
+        description: provider.description,
+        manifestUrl: '${provider.id}://engine',
+        icon: provider.iconUrl,
+        author: 'Vega / Exalere Community',
+        isFeatured: false,
+        tags: provider.tags,
+        version: provider.version,
+      );
+    }
+    return byId.values.toList(growable: false);
   }
 }

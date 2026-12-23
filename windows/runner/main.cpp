@@ -1,9 +1,60 @@
 #include <flutter/dart_project.h>
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
+#include <shellapi.h>
 
+#include <cwctype>
+#include <string>
 #include "flutter_window.h"
 #include "utils.h"
+
+namespace {
+
+constexpr ULONG_PTR kOpenVideoCopyData = 0x4558414C;  // 'EXAL'
+
+bool HasVideoExtension(const std::wstring& path) {
+  const auto dot = path.find_last_of(L'.');
+  if (dot == std::wstring::npos) return false;
+  std::wstring extension = path.substr(dot + 1);
+  for (auto& ch : extension) ch = static_cast<wchar_t>(::towlower(ch));
+  static const wchar_t* kExtensions[] = {
+      L"mp4",  L"mkv", L"avi",  L"mov", L"webm", L"m4v", L"wmv",
+      L"flv",  L"ts",  L"m2ts", L"mpg", L"mpeg", L"3gp", L"ogv",
+  };
+  for (const auto* candidate : kExtensions) {
+    if (extension == candidate) return true;
+  }
+  return false;
+}
+
+bool FindVideoArgument(std::wstring* out) {
+  int argc = 0;
+  LPWSTR* argv = ::CommandLineToArgvW(::GetCommandLineW(), &argc);
+  if (!argv) return false;
+  bool found = false;
+  for (int i = 1; i < argc; ++i) {
+    std::wstring argument = argv[i];
+    if (argument.size() >= 2 && argument.front() == L'"' &&
+        argument.back() == L'"') {
+      argument = argument.substr(1, argument.size() - 2);
+    }
+    if (!HasVideoExtension(argument)) continue;
+    if (::GetFileAttributesW(argument.c_str()) == INVALID_FILE_ATTRIBUTES) {
+      continue;
+    }
+    wchar_t full_path[MAX_PATH];
+    if (::GetFullPathNameW(argument.c_str(), MAX_PATH, full_path, nullptr) >
+        0) {
+      *out = full_path;
+      found = true;
+      break;
+    }
+  }
+  ::LocalFree(argv);
+  return found;
+}
+
+}  // namespace
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
@@ -16,6 +67,32 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // Initialize COM, so that it is available for use in the library and/or
   // plugins.
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+
+  // Single instance: a second launch (for example double-clicking another
+  // video in Explorer) hands its path to the running player instead of
+  // spawning a second app.
+  HANDLE single_instance =
+      ::CreateMutexW(nullptr, FALSE, L"Local\\Exalere_SingleInstance_v1");
+  if (single_instance && ::GetLastError() == ERROR_ALREADY_EXISTS) {
+    std::wstring video_path;
+    const bool has_video = FindVideoArgument(&video_path);
+    HWND existing = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Exalere");
+    if (existing) {
+      if (has_video) {
+        COPYDATASTRUCT copy_data{};
+        copy_data.dwData = kOpenVideoCopyData;
+        copy_data.cbData = static_cast<DWORD>(
+            (video_path.size() + 1) * sizeof(wchar_t));
+        copy_data.lpData = const_cast<wchar_t*>(video_path.c_str());
+        ::SendMessageW(existing, WM_COPYDATA, 0,
+                       reinterpret_cast<LPARAM>(&copy_data));
+      }
+      ::ShowWindow(existing, SW_RESTORE);
+      ::SetForegroundWindow(existing);
+    }
+    ::CoUninitialize();
+    return EXIT_SUCCESS;
+  }
 
   // Initialize and protect libmpv-2.dll against libxml2 cleanup crashes on Windows 11.
   // 1. Initialize static critical sections (xmlMemMutex at 0x2082a60, xmlInitMutex at 0x2082d00, xmlDictMutex at 0x2082d60).

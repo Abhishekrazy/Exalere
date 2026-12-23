@@ -38,6 +38,7 @@ class StreamSourceClassifier {
     final lower = trimmed.toLowerCase();
 
     if (lower.startsWith('file:') ||
+        lower.startsWith('content://') ||
         trimmed.startsWith('/') ||
         RegExp(r'^[a-zA-Z]:[/\\]').hasMatch(trimmed)) {
       return true;

@@ -1,9 +1,11 @@
 package com.abhishekrazy.exalere
 
 import android.app.Activity
+import android.Manifest
 import android.app.PictureInPictureParams
 import android.app.UiModeManager
 import android.content.Context
+import android.content.ContentUris
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -12,6 +14,8 @@ import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Environment
+import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Rational
 import android.view.WindowManager
@@ -37,12 +41,16 @@ class MainActivity : FlutterActivity() {
     private val INSTALLER_CHANNEL = "com.exalere/app_installer"
     private val PIP_CHANNEL = "com.exalere/pip"
     private val EXTERNAL_PLAYER_CHANNEL = "com.exalere/external_player"
+    private val LOCAL_MEDIA_CHANNEL = "com.exalere/local_media"
     private var multicastLock: WifiManager.MulticastLock? = null
     private var pipMethodChannel: MethodChannel? = null
     private var autoEnterPip: Boolean = false
     private var pipAspectRatio: Rational? = null
     private var torrentChannel: TorrentBridge? = null
     private var warpChannel: WarpChannel? = null
+    private var localMediaChannel: MethodChannel? = null
+    private var pendingLocalScanResult: MethodChannel.Result? = null
+    private var pendingLocalPickResult: MethodChannel.Result? = null
 
     /**
      * Set while the OS VPN consent dialog is on screen. Android only lets an
@@ -53,6 +61,8 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val VPN_CONSENT_REQUEST = 0x57A2
+        private const val LOCAL_MEDIA_PERMISSION_REQUEST = 0x57B1
+        private const val LOCAL_MEDIA_PICK_REQUEST = 0x57B2
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -530,6 +540,212 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+
+        localMediaChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LOCAL_MEDIA_CHANNEL)
+        localMediaChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "scanVideos" -> scanLocalVideosWithPermission(result)
+                "pickVideos" -> pickLocalVideos(result)
+                "canOpenUri" -> {
+                    val uri = call.argument<String>("uri")
+                    result.success(if (uri.isNullOrBlank()) false else canOpenLocalUri(uri))
+                }
+                "localVideoAccessState" -> result.success(localVideoAccessState())
+                "requestFullVideoAccess" -> requestFullVideoAccess(result)
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun localVideoPermissions(): Array<String> {
+        return when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> arrayOf(
+                Manifest.permission.READ_MEDIA_VIDEO,
+                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+            )
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> arrayOf(
+                Manifest.permission.READ_MEDIA_VIDEO
+            )
+            else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+    }
+
+    private fun hasLocalVideoAccess(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+        return when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ->
+                checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED ||
+                    checkSelfPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) == PackageManager.PERMISSION_GRANTED
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED
+            else ->
+                checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    private fun localVideoAccessState(): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return "full"
+        return when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> when {
+                checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED -> "full"
+                checkSelfPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) == PackageManager.PERMISSION_GRANTED -> "partial"
+                else -> "denied"
+            }
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                if (checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED) "full" else "denied"
+            else ->
+                if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) "full" else "denied"
+        }
+    }
+
+    private fun requestFullVideoAccess(result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) == PackageManager.PERMISSION_GRANTED
+        ) {
+            scanLocalVideos(result)
+            return
+        }
+        pendingLocalScanResult = result
+        requestPermissions(arrayOf(Manifest.permission.READ_MEDIA_VIDEO), LOCAL_MEDIA_PERMISSION_REQUEST)
+    }
+
+    private fun scanLocalVideosWithPermission(result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !hasLocalVideoAccess()) {
+            pendingLocalScanResult = result
+            requestPermissions(localVideoPermissions(), LOCAL_MEDIA_PERMISSION_REQUEST)
+            return
+        }
+        scanLocalVideos(result)
+    }
+
+    private fun scanLocalVideos(result: MethodChannel.Result) {
+        try {
+            val videos = ArrayList<Map<String, Any?>>()
+            val seen = HashSet<String>()
+            val volumes: Set<String> =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    MediaStore.getExternalVolumeNames(this)
+                } else {
+                    setOf("external")
+                }
+            val projection = arrayOf(
+                MediaStore.Video.Media._ID,
+                MediaStore.Video.Media.DISPLAY_NAME,
+                MediaStore.Video.Media.DURATION,
+                MediaStore.Video.Media.SIZE,
+                MediaStore.Video.Media.DATE_MODIFIED,
+                MediaStore.Video.Media.WIDTH,
+                MediaStore.Video.Media.HEIGHT,
+                MediaStore.Video.Media.BUCKET_DISPLAY_NAME
+            )
+            for (volume in volumes) {
+                if (videos.size >= 1500) break
+                try {
+                    val collection =
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            MediaStore.Video.Media.getContentUri(volume)
+                        } else {
+                            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+                        }
+                    contentResolver.query(
+                        collection,
+                        projection,
+                        null,
+                        null,
+                        "${MediaStore.Video.Media.DATE_MODIFIED} DESC"
+                    )?.use { cursor ->
+                        val idCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
+                        val nameCol = cursor.getColumnIndex(MediaStore.Video.Media.DISPLAY_NAME)
+                        val durCol = cursor.getColumnIndex(MediaStore.Video.Media.DURATION)
+                        val sizeCol = cursor.getColumnIndex(MediaStore.Video.Media.SIZE)
+                        val modCol = cursor.getColumnIndex(MediaStore.Video.Media.DATE_MODIFIED)
+                        val widthCol = cursor.getColumnIndex(MediaStore.Video.Media.WIDTH)
+                        val heightCol = cursor.getColumnIndex(MediaStore.Video.Media.HEIGHT)
+                        val bucketCol = cursor.getColumnIndex(MediaStore.Video.Media.BUCKET_DISPLAY_NAME)
+                        while (cursor.moveToNext() && videos.size < 1500) {
+                            val id = cursor.getLong(idCol)
+                            val contentUri = ContentUris.withAppendedId(collection, id)
+                            val uriText = contentUri.toString()
+                            if (!seen.add(uriText)) continue
+                            val rawName = if (nameCol >= 0 && !cursor.isNull(nameCol)) cursor.getString(nameCol) else "Local video"
+                            val title = rawName.substringBeforeLast('.', rawName)
+                            val duration = if (durCol >= 0) cursor.getLong(durCol) else 0L
+                            val size = if (sizeCol >= 0) cursor.getLong(sizeCol) else 0L
+                            val modified = if (modCol >= 0) cursor.getLong(modCol) * 1000L else 0L
+                            val width = if (widthCol >= 0) cursor.getInt(widthCol) else 0
+                            val height = if (heightCol >= 0) cursor.getInt(heightCol) else 0
+                            val folder = if (bucketCol >= 0 && !cursor.isNull(bucketCol)) cursor.getString(bucketCol) else volume
+                            val removable = volume != "external_primary"
+                            videos.add(mapOf(
+                                "uri" to uriText,
+                                "path" to uriText,
+                                "title" to title,
+                                "sizeBytes" to size,
+                                "durationMs" to duration,
+                                "modifiedMs" to modified,
+                                "width" to width,
+                                "height" to height,
+                                "folder" to folder,
+                                "removable" to removable,
+                                "mimeType" to "video/*"
+                            ))
+                        }
+                    }
+                } catch (_: Exception) {
+                    // A volume can disappear (USB unplugged) while querying; skip it.
+                }
+            }
+            result.success(videos)
+        } catch (e: Exception) {
+            result.error("LOCAL_MEDIA_ERROR", e.message ?: "Could not list local videos", null)
+        }
+    }
+
+    private fun pickLocalVideos(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "video/*"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            }
+            pendingLocalPickResult = result
+            startActivityForResult(intent, LOCAL_MEDIA_PICK_REQUEST)
+        } catch (e: Exception) {
+            pendingLocalPickResult = null
+            result.error("LOCAL_MEDIA_ERROR", e.message ?: "Could not open the file picker", null)
+        }
+    }
+
+    private fun canOpenLocalUri(uriString: String): Boolean {
+        return try {
+            val uri = Uri.parse(uriString)
+            when (uri.scheme) {
+                "content" -> contentResolver.openFileDescriptor(uri, "r")?.use { true } ?: false
+                "file" -> File(uri.path ?: "").canRead()
+                else -> false
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun queryUriMetadata(uri: Uri): Pair<String?, Long?> {
+        return try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val nameCol = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    val sizeCol = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    val name = if (nameCol >= 0 && !cursor.isNull(nameCol)) cursor.getString(nameCol) else null
+                    val size = if (sizeCol >= 0 && !cursor.isNull(sizeCol)) cursor.getLong(sizeCol) else null
+                    Pair(name, size)
+                } else {
+                    Pair(null, null)
+                }
+            } ?: Pair(null, null)
+        } catch (_: Exception) {
+            Pair(null, null)
+        }
     }
 
     private fun isPackageInstalled(pkg: String): Boolean {
@@ -609,6 +825,78 @@ class MainActivity : FlutterActivity() {
             val callback = vpnConsentCallback
             vpnConsentCallback = null
             callback?.invoke(resultCode == Activity.RESULT_OK)
+            return
+        }
+        if (requestCode == LOCAL_MEDIA_PICK_REQUEST) {
+            val callback = pendingLocalPickResult
+            pendingLocalPickResult = null
+            if (resultCode != Activity.RESULT_OK || data == null) {
+                callback?.success(emptyList<Map<String, Any?>>())
+                return
+            }
+            try {
+                val uris = ArrayList<Uri>()
+                val clip = data.clipData
+                if (clip != null) {
+                    for (i in 0 until clip.itemCount) {
+                        clip.getItemAt(i)?.uri?.let { uris.add(it) }
+                    }
+                } else {
+                    data.data?.let { uris.add(it) }
+                }
+                val items = ArrayList<Map<String, Any?>>()
+                for (uri in uris) {
+                    try {
+                        contentResolver.takePersistableUriPermission(
+                            uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        )
+                    } catch (_: Exception) {}
+                    val metadata = queryUriMetadata(uri)
+                    val rawName = metadata.first ?: uri.lastPathSegment ?: "Local video"
+                    val title = rawName.substringBeforeLast('.', rawName)
+                    items.add(mapOf(
+                        "uri" to uri.toString(),
+                        "path" to uri.toString(),
+                        "title" to title,
+                        "sizeBytes" to (metadata.second ?: 0L),
+                        "durationMs" to 0L,
+                        "folder" to "Picked files",
+                        "removable" to false,
+                        "mimeType" to (contentResolver.getType(uri) ?: "video/*")
+                    ))
+                }
+                callback?.success(items)
+            } catch (e: Exception) {
+                callback?.error("LOCAL_MEDIA_ERROR", e.message ?: "Could not read picked files", null)
+            }
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == LOCAL_MEDIA_PERMISSION_REQUEST) {
+            val callback = pendingLocalScanResult
+            pendingLocalScanResult = null
+            val videoGranted = permissions.indices.any { index ->
+                index < grantResults.size &&
+                    grantResults[index] == PackageManager.PERMISSION_GRANTED &&
+                    (permissions[index] == Manifest.permission.READ_MEDIA_VIDEO ||
+                        permissions[index] == Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+            }
+            if (videoGranted) {
+                scanLocalVideos(callback ?: return)
+            } else {
+                callback?.error(
+                    "PERMISSION_DENIED",
+                    "Allow video access to list local videos on this device",
+                    null
+                )
+            }
         }
     }
 
@@ -620,6 +908,10 @@ class MainActivity : FlutterActivity() {
         torrentChannel = null
         warpChannel?.dispose()
         warpChannel = null
+        localMediaChannel?.setMethodCallHandler(null)
+        localMediaChannel = null
+        pendingLocalScanResult = null
+        pendingLocalPickResult = null
         vpnConsentCallback = null
         try {
             val lp = window.attributes

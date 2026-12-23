@@ -18,7 +18,10 @@ import 'services/libmpv_helper.dart';
 import 'services/update_service.dart';
 import 'services/app_logger.dart';
 import 'services/network/network_bypass_service.dart';
+import 'services/local_media_service.dart';
 import 'services/video_cache_service.dart';
+import 'ui/screens/offline_media_screen.dart';
+import 'ui/screens/player_screen.dart';
 import 'ui/widgets/app_splash_screen.dart';
 
 Future<void> _initMaterialIcons() async {
@@ -39,9 +42,17 @@ Future<void> _initMaterialIcons() async {
   }
 }
 
-void main() async {
+void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
+  LocalMediaService.instance.ensureNativeHandler();
+
+  // Windows (and any desktop shell forwarding argv) can hand a video path
+  // straight to Exalere: opening a video from a drive/USB goes directly to
+  // the player with no home screen or intermediate interface.
+  final String? directVideoPath = LocalMediaService.directVideoPathFromArgs(
+    args,
+  );
 
   // Ensure edge-to-edge layout so app uses full screen space behind status/nav bars
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -159,7 +170,7 @@ void main() async {
         ChangeNotifierProvider.value(value: lanSyncService),
         ChangeNotifierProvider(create: (_) => CastProvider()),
       ],
-      child: const ExalereApp(),
+      child: ExalereApp(initialLocalVideoPath: directVideoPath),
     ),
   );
 
@@ -167,14 +178,60 @@ void main() async {
   unawaited(lanSyncService.init(isTv: appProvider.isTvMode));
 }
 
-class ExalereApp extends StatelessWidget {
-  const ExalereApp({super.key});
+class ExalereApp extends StatefulWidget {
+  const ExalereApp({super.key, this.initialLocalVideoPath});
+
+  final String? initialLocalVideoPath;
+
+  @override
+  State<ExalereApp> createState() => _ExalereAppState();
+}
+
+class _ExalereAppState extends State<ExalereApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  StreamSubscription<String>? _openPathsSub;
+
+  @override
+  void initState() {
+    super.initState();
+    final service = LocalMediaService.instance..ensureNativeHandler();
+    _openPathsSub = service.openPaths.listen(_openLocalVideo);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final pending = service.takePendingOpenPath();
+      if (pending != null) _openLocalVideo(pending);
+    });
+  }
+
+  @override
+  void dispose() {
+    _openPathsSub?.cancel();
+    super.dispose();
+  }
+
+  void _openLocalVideo(String path) {
+    LocalMediaService.instance.takePendingOpenPath();
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    final item = LocalVideoItem.fromFilePath(path);
+    final source = item.toStreamSource(path);
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => PlayerScreen(
+          mediaItem: item.toMediaItem(),
+          streamSource: source,
+          availableSources: [source],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppProvider>();
 
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'Exalere',
       debugShowCheckedModeBanner: false,
       theme: app.lightThemeData,
@@ -191,7 +248,9 @@ class ExalereApp extends StatelessWidget {
         const SingleActivator(LogicalKeyboardKey.gameButtonA):
             const ActivateIntent(),
       },
-      home: const AppSplashScreen(),
+      home: widget.initialLocalVideoPath != null
+          ? LocalVideoLauncher(path: widget.initialLocalVideoPath!)
+          : const AppSplashScreen(),
       builder: (context, child) {
         final mediaQuery = MediaQuery.of(context);
         final scaled = MediaQuery(
