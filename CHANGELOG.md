@@ -6,6 +6,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.6] - 2026-12-23
+
+Patch release: more accents, an Offline player for device/SD/USB videos, and the full Vega provider catalogue.
+
+### Added
+- **12 accent colors.** Appearance settings, TV Settings and profile swatches
+  now offer Crimson, Cyan, Amber, Emerald, Violet, Pink, Blue, Orange, Teal,
+  Lime, Indigo and Gold, saved across light and dark themes.
+- **Offline player section on mobile, Android TV and desktop.** A dedicated
+  Offline tab scans device/SD/USB videos, opens a native multi-file picker,
+  lists removable-drive labels and launches the player directly. Android uses
+  MediaStore/SAF content URIs with media_kit, Android 14 partial-access
+  handling and an **Allow all videos** action. Windows scans removable drives
+  and accepts video files from Open with / the command line.
+- **Windows direct video launch.** Video arguments open the player without
+  passing through Home. A second launch hands the path to the running player
+  through a queued single-instance handoff. The installer's optional **Open
+  with** task registers video extensions without changing existing defaults.
+- **All 68 Vega providers available.** 24 native engines plus 44 installable
+  web-player add-ons are listed in the store and both checked-in catalogues.
+  Web-only add-ons are explicitly homepage browser shortcuts that open each
+  provider's own canonical site in the embedded Web Player; they are not
+  native scrapers and do not fabricate title-search results.
+
+### Checks
+- Full suite: 1189 tests passed (19 skipped). `flutter analyze`, format
+  verification, theme/shape audits and both plugin catalogue validators pass.
+- Windows debug runner and Android `github` debug APK compile cleanly.
+- Physical-device Android playback, seek and persisted SAF permission checks
+  remain a post-build validation item (no Android device was connected).
+
+---
+
 ## [2.0.5] - 2026-12-23
 
 Feature release: in-app web playback, a cleaner player, and the refreshed MovieBox engine.

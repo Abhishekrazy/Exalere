@@ -85,7 +85,7 @@
       "TV",
       "Built-in"
     ],
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "hdhub4u",
@@ -293,7 +293,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/zeefliz/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "multimovies",
@@ -309,7 +309,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/multimovies/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "internetarchive",
@@ -324,7 +324,7 @@
       "Archive"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/internetarchive/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "torrentio",
@@ -340,7 +340,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/torrentio/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "kisskh",
@@ -357,7 +357,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/kisskh/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "kickassanime",
@@ -372,7 +372,7 @@
       "Series"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/kickassanime/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "animestream",
@@ -387,7 +387,7 @@
       "Series"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/animestream/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "animesalt",
@@ -403,7 +403,7 @@
       "Series"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/animesalt/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "animeworld",
@@ -418,7 +418,7 @@
       "Series"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/animeworld/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "animesub",
@@ -433,7 +433,7 @@
       "Series"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/animesub/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "castle",
@@ -449,7 +449,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/castle/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "anikoto",
@@ -464,7 +464,7 @@
       "Series"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/anikoto/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "autoembed",
@@ -481,7 +481,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/autoembed/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "gokuhd",
@@ -497,7 +497,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/gokuhd/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "vegamovies",
@@ -513,7 +513,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/vegamovies/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "fourkhdhub",
@@ -529,7 +529,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/fourkhdhub/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "extraflix",
@@ -545,7 +545,7 @@
       "TV"
     ],
     "icon": "https://abhishekrazy.github.io/Exalere/plugins/extraflix/icon.png",
-    "version": "2.0.5"
+    "version": "2.0.6"
   },
   {
     "id": "1cinevood",
