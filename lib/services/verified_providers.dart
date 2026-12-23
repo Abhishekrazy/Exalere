@@ -34,6 +34,11 @@ class VerifiedProviders {
     'internetarchive',
     'torrentio',
     'kisskh',
+    // Back in the badge after porting MovieBox-TUI's current API: the
+    // `x-client-build` request tag plus resource/v2, resource-position/v2 and
+    // `resourceDetectors` parsing replaced the shared 23-second upgrade clip.
+    // Live self-test resolves Dune and One Piece (checked 2026-12-23).
+    'moviebox',
     // Wave 3 — anime.
     'kickassanime',
     'animestream',
@@ -112,11 +117,6 @@ class VerifiedProviders {
         'its manifest.json (thepiratebay-plus.strem.fun) no longer answers, so '
         'the install fails (checked 2026-11-20)',
 
-    'moviebox':
-        'the visitor API answers every subject with the same 23-second macdn clip '
-        '— Dune and One Piece return one identical URL — so what comes back is an '
-        'advert, not a stream; the real files sit behind a member account '
-        '(checked 2026-11-20)',
     'animesalt':
         'Series and episode pages answer again (/series/one-piece is 416 KB with '
         'episode links) but the site exposes no catalogue and its search returns '

@@ -179,7 +179,7 @@ graph TD
     F --> H[media_kit Video Engine / External Players]
 ```
 
-- **Streaming Scrapers & Host Pools**: Synchronized and powered by [MovieBox-TUI](https://github.com/mesamirh/MovieBox-TUI) for dynamic host pool rotation, HMAC-SHA256 signature generation, and encrypted client tokens.
+- **Streaming Scrapers & Host Pools**: Synchronized and powered by [MovieBox-TUI](https://github.com/mesamirh/MovieBox-TUI) for dynamic host pool rotation, HMAC-MD5 request signing, `x-client-build` tags, and visitor sessions. Runtime sync and the one-command updater (`dart run tool/update_moviebox_api.dart`) are documented in [MovieBox upstream updates](docs/moviebox-upstream.md).
 - **Metadata Services**: Powered by [The Movie Database (TMDB)](https://www.themoviedb.org/) for rich posters, cast listings, release dates, ratings, and plot summaries.
 - **Live Broadcast TV**: Powered by [iptv-org/iptv](https://github.com/iptv-org/iptv) for legal, publicly available global broadcast television feeds.
 - **Redundant Provider Decoders**: Custom plugins and failover scrapers (including 4KHdHub and upcoming SuperEmbed/VidSrc resolvers) orchestrated via `ProviderRegistry`.

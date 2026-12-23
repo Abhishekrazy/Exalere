@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'moviebox_upstream_defaults.g.dart';
+import 'moviebox_upstream_parser.dart';
+
 class MovieBoxConfig {
   final List<String> hostPool;
   final String secretKey;
@@ -12,6 +15,10 @@ class MovieBoxConfig {
   final String versionName;
   final String spCode;
   final List<int> versionCodes;
+  final String certSha256;
+  final String buildTagSalt;
+  final String streamReferer;
+  final List<int> retryStatusCodes;
   final int lastSyncTimestamp;
   final String lastSyncStatus;
 
@@ -22,6 +29,10 @@ class MovieBoxConfig {
     required this.versionName,
     required this.spCode,
     required this.versionCodes,
+    this.certSha256 = MovieBoxUpstreamDefaults.certSha256,
+    this.buildTagSalt = MovieBoxUpstreamDefaults.buildTagSalt,
+    this.streamReferer = MovieBoxUpstreamDefaults.streamReferer,
+    this.retryStatusCodes = MovieBoxUpstreamDefaults.retryStatusCodes,
     required this.lastSyncTimestamp,
     required this.lastSyncStatus,
   });
@@ -33,18 +44,47 @@ class MovieBoxConfig {
     'versionName': versionName,
     'spCode': spCode,
     'versionCodes': versionCodes,
+    'certSha256': certSha256,
+    'buildTagSalt': buildTagSalt,
+    'streamReferer': streamReferer,
+    'retryStatusCodes': retryStatusCodes,
     'lastSyncTimestamp': lastSyncTimestamp,
     'lastSyncStatus': lastSyncStatus,
   };
 
   factory MovieBoxConfig.fromJson(Map<String, dynamic> json) {
+    List<String> hosts =
+        (json['hostPool'] as List<dynamic>?)
+            ?.map((e) => e.toString().trim())
+            .where((s) => s.startsWith('https://'))
+            .toList() ??
+        const [];
+    if (hosts.isEmpty) hosts = MovieBoxConfigService.defaultHostPool;
+
+    List<int> positiveInts(dynamic raw, List<int> fallback) {
+      if (raw is! List) return fallback;
+      final parsed = raw
+          .map((e) => int.tryParse(e.toString()) ?? 0)
+          .where((n) => n > 0)
+          .toList();
+      return parsed.isEmpty ? fallback : parsed;
+    }
+
+    List<int> errorStatuses(dynamic raw, List<int> fallback) {
+      if (raw is! List) return fallback;
+      final parsed = raw
+          .map((e) => int.tryParse(e.toString()) ?? 0)
+          .where((n) => n >= 400 && n <= 599)
+          .toList();
+      return parsed.isEmpty ? fallback : parsed;
+    }
+
+    final cert = json['certSha256']?.toString() ?? '';
+    final salt = json['buildTagSalt']?.toString() ?? '';
+    final referer = json['streamReferer']?.toString() ?? '';
+
     return MovieBoxConfig(
-      hostPool:
-          (json['hostPool'] as List<dynamic>?)
-              ?.map((e) => e.toString())
-              .where((s) => s.startsWith('http'))
-              .toList() ??
-          MovieBoxConfigService.defaultHostPool,
+      hostPool: hosts,
       secretKey:
           json['secretKey']?.toString() ??
           MovieBoxConfigService.defaultSecretKey,
@@ -55,12 +95,23 @@ class MovieBoxConfig {
           json['versionName']?.toString() ??
           MovieBoxConfigService.defaultVersionName,
       spCode: json['spCode']?.toString() ?? MovieBoxConfigService.defaultSpCode,
-      versionCodes:
-          (json['versionCodes'] as List<dynamic>?)
-              ?.map((e) => int.tryParse(e.toString()) ?? 0)
-              .where((c) => c > 0)
-              .toList() ??
-          MovieBoxConfigService.defaultVersionCodes,
+      versionCodes: positiveInts(
+        json['versionCodes'],
+        MovieBoxConfigService.defaultVersionCodes,
+      ),
+      certSha256: RegExp(r'^[0-9a-f]{64}$').hasMatch(cert.toLowerCase())
+          ? cert.toLowerCase()
+          : MovieBoxUpstreamDefaults.certSha256,
+      buildTagSalt: salt.isNotEmpty
+          ? salt
+          : MovieBoxUpstreamDefaults.buildTagSalt,
+      streamReferer: referer.startsWith('https://')
+          ? referer
+          : MovieBoxUpstreamDefaults.streamReferer,
+      retryStatusCodes: errorStatuses(
+        json['retryStatusCodes'],
+        MovieBoxUpstreamDefaults.retryStatusCodes,
+      ),
       lastSyncTimestamp: (json['lastSyncTimestamp'] as num?)?.toInt() ?? 0,
       lastSyncStatus: json['lastSyncStatus']?.toString() ?? 'Uninitialized',
     );
@@ -73,6 +124,10 @@ class MovieBoxConfig {
     String? versionName,
     String? spCode,
     List<int>? versionCodes,
+    String? certSha256,
+    String? buildTagSalt,
+    String? streamReferer,
+    List<int>? retryStatusCodes,
     int? lastSyncTimestamp,
     String? lastSyncStatus,
   }) {
@@ -83,6 +138,10 @@ class MovieBoxConfig {
       versionName: versionName ?? this.versionName,
       spCode: spCode ?? this.spCode,
       versionCodes: versionCodes ?? this.versionCodes,
+      certSha256: certSha256 ?? this.certSha256,
+      buildTagSalt: buildTagSalt ?? this.buildTagSalt,
+      streamReferer: streamReferer ?? this.streamReferer,
+      retryStatusCodes: retryStatusCodes ?? this.retryStatusCodes,
       lastSyncTimestamp: lastSyncTimestamp ?? this.lastSyncTimestamp,
       lastSyncStatus: lastSyncStatus ?? this.lastSyncStatus,
     );
@@ -90,38 +149,30 @@ class MovieBoxConfig {
 }
 
 /// Service that dynamically syncs API endpoints and signing keys
-/// directly from https://github.com/mesamirh/MovieBox-TUI
+/// directly from https://github.com/mesamirh/MovieBox-TUI.
 class MovieBoxConfigService {
   static final MovieBoxConfigService _instance =
       MovieBoxConfigService._internal();
   factory MovieBoxConfigService() => _instance;
 
-  static const String upstreamRepo = 'mesamirh/MovieBox-TUI';
+  static const String upstreamRepo = MovieBoxUpstreamParser.upstreamRepo;
   static const String upstreamBranch = 'main';
   static const String upstreamFallbackBranch = 'master';
 
-  static const List<String> defaultHostPool = [
-    'https://api6.aoneroom.com',
-    'https://api5.aoneroom.com',
-    'https://api4.aoneroom.com',
-    'https://api4sg.aoneroom.com',
-    'https://api3.aoneroom.com',
-    'https://api6sg.aoneroom.com',
-    'https://api.inmoviebox.com',
-  ];
-
-  static const String defaultSecretKey =
-      '76iRl07s0xSN9jqmEWAt79EBJZulIQIsV64FZr2O';
-  static const String defaultPackageName = 'com.community.oneroom';
-  static const String defaultVersionName = '4.0.01.0813.03';
-  static const String defaultSpCode = '40401';
-  static const List<int> defaultVersionCodes = [
-    50020117,
-    50020118,
-    50020119,
-    50020120,
-    50020121,
-  ];
+  static const List<String> defaultHostPool = MovieBoxUpstreamDefaults.hostPool;
+  static const String defaultSecretKey = MovieBoxUpstreamDefaults.secretKey;
+  static const String defaultPackageName = MovieBoxUpstreamDefaults.packageName;
+  static const String defaultVersionName = MovieBoxUpstreamDefaults.versionName;
+  static const String defaultSpCode = MovieBoxUpstreamDefaults.spCode;
+  static const List<int> defaultVersionCodes =
+      MovieBoxUpstreamDefaults.versionCodes;
+  static const String defaultCertSha256 = MovieBoxUpstreamDefaults.certSha256;
+  static const String defaultBuildTagSalt =
+      MovieBoxUpstreamDefaults.buildTagSalt;
+  static const String defaultStreamReferer =
+      MovieBoxUpstreamDefaults.streamReferer;
+  static const List<int> defaultRetryStatusCodes =
+      MovieBoxUpstreamDefaults.retryStatusCodes;
 
   static const String _prefKey = 'moviebox_upstream_config';
 
@@ -133,6 +184,10 @@ class MovieBoxConfigService {
     versionName: defaultVersionName,
     spCode: defaultSpCode,
     versionCodes: defaultVersionCodes,
+    certSha256: defaultCertSha256,
+    buildTagSalt: defaultBuildTagSalt,
+    streamReferer: defaultStreamReferer,
+    retryStatusCodes: defaultRetryStatusCodes,
     lastSyncTimestamp: 0,
     lastSyncStatus: 'Initialized with defaults',
   );
@@ -142,6 +197,36 @@ class MovieBoxConfigService {
 
   MovieBoxConfigService._internal();
 
+  /// Test hook: replaces the network sync while keeping persistence and
+  /// single-flight behavior intact.
+  @visibleForTesting
+  Future<bool> Function()? debugSyncOverride;
+
+  @visibleForTesting
+  void debugSetConfig(MovieBoxConfig config) {
+    _config = config;
+  }
+
+  @visibleForTesting
+  void debugReset() {
+    debugSyncOverride = null;
+    _initialized = false;
+    _config = const MovieBoxConfig(
+      hostPool: defaultHostPool,
+      secretKey: defaultSecretKey,
+      packageName: defaultPackageName,
+      versionName: defaultVersionName,
+      spCode: defaultSpCode,
+      versionCodes: defaultVersionCodes,
+      certSha256: defaultCertSha256,
+      buildTagSalt: defaultBuildTagSalt,
+      streamReferer: defaultStreamReferer,
+      retryStatusCodes: defaultRetryStatusCodes,
+      lastSyncTimestamp: 0,
+      lastSyncStatus: 'Initialized with defaults',
+    );
+  }
+
   MovieBoxConfig get config => _config;
   List<String> get hostPool => _config.hostPool;
   String get secretKey => _config.secretKey;
@@ -149,10 +234,14 @@ class MovieBoxConfigService {
   String get versionName => _config.versionName;
   String get spCode => _config.spCode;
   List<int> get versionCodes => _config.versionCodes;
+  String get certSha256 => _config.certSha256;
+  String get buildTagSalt => _config.buildTagSalt;
+  String get streamReferer => _config.streamReferer;
+  List<int> get retryStatusCodes => _config.retryStatusCodes;
   int get lastSyncTimestamp => _config.lastSyncTimestamp;
   String get lastSyncStatus => _config.lastSyncStatus;
 
-  /// Load persisted configuration from SharedPreferences and trigger background refresh if stale
+  /// Load persisted configuration from SharedPreferences and trigger background refresh if stale.
   Future<void> init() async {
     if (_initialized) return;
 
@@ -182,7 +271,7 @@ class MovieBoxConfigService {
     }
   }
 
-  /// Refresh configuration if older than [maxAge]
+  /// Refresh configuration if older than [maxAge].
   Future<void> refreshIfStale({
     Duration maxAge = const Duration(hours: 4),
   }) async {
@@ -192,8 +281,17 @@ class MovieBoxConfigService {
     }
   }
 
-  /// Sync configuration from GitHub upstream repository
+  /// Sync configuration from the MovieBox-TUI GitHub repository.
+  ///
+  /// Fetches `client.rs` (host rotation + retry codes), `crypto.rs` (signing
+  /// key, build-tag certificate/salt, client identity) and `mod.rs` (stream
+  /// referer), parses them with [MovieBoxUpstreamParser] and persists the
+  /// result. Failures keep the last known-good configuration.
   Future<bool> syncFromUpstream({bool force = false}) async {
+    final override = debugSyncOverride;
+    if (override != null) {
+      return override();
+    }
     if (_syncCompleter != null) {
       return _syncCompleter!.future;
     }
@@ -201,62 +299,71 @@ class MovieBoxConfigService {
     _syncCompleter = Completer<bool>();
 
     try {
-      debugPrint('Syncing MovieBox API endpoints from $upstreamRepo...');
+      debugPrint('Syncing MovieBox API config from $upstreamRepo...');
 
-      // 1. Fetch client.rs
-      String? clientCode = await _fetchRawFile(
-        'src/providers/moviebox/client.rs',
-        upstreamBranch,
-      );
-      if (clientCode == null || clientCode.isEmpty) {
-        clientCode = await _fetchRawFile(
-          'src/providers/moviebox/client.rs',
-          upstreamFallbackBranch,
-        );
-      }
+      final fetched = await Future.wait([
+        _fetchUpstreamFile(MovieBoxUpstreamParser.clientFile),
+        _fetchUpstreamFile(MovieBoxUpstreamParser.cryptoFile),
+        _fetchUpstreamFile(MovieBoxUpstreamParser.providerFile),
+      ]);
+      final clientCode = fetched[0];
+      final cryptoCode = fetched[1];
+      final providerCode = fetched[2];
 
-      // 2. Fetch crypto.rs
-      String? cryptoCode = await _fetchRawFile(
-        'src/providers/moviebox/crypto.rs',
-        upstreamBranch,
-      );
-      if (cryptoCode == null || cryptoCode.isEmpty) {
-        cryptoCode = await _fetchRawFile(
-          'src/providers/moviebox/crypto.rs',
-          upstreamFallbackBranch,
-        );
-      }
-
-      if (clientCode == null && cryptoCode == null) {
+      if (clientCode == null && cryptoCode == null && providerCode == null) {
         throw Exception(
           'Failed to download source files from upstream repository.',
         );
       }
 
-      // 3. Parse components
-      List<String> parsedHosts = clientCode != null
-          ? parseHostPool(clientCode)
-          : [];
-      String? parsedSecret = cryptoCode != null
-          ? parseSecretKey(cryptoCode)
+      final parsedHosts = clientCode != null
+          ? MovieBoxUpstreamParser.parseHostPool(clientCode)
+          : const <String>[];
+      final parsedRetryCodes = clientCode != null
+          ? MovieBoxUpstreamParser.parseRetryStatusCodes(clientCode)
+          : const <int>[];
+      final parsedSecret = cryptoCode != null
+          ? MovieBoxUpstreamParser.parseSecretKey(cryptoCode)
           : null;
       final parsedInfo = cryptoCode != null
-          ? parseClientInfo(cryptoCode)
+          ? MovieBoxUpstreamParser.parseClientInfo(cryptoCode)
+          : const <String, dynamic>{};
+      final parsedCert = cryptoCode != null
+          ? MovieBoxUpstreamParser.parseCertSha256(cryptoCode)
+          : null;
+      final parsedSalt = cryptoCode != null
+          ? MovieBoxUpstreamParser.parseBuildTagSalt(cryptoCode)
+          : null;
+      final parsedReferer = providerCode != null
+          ? MovieBoxUpstreamParser.parseStreamReferer(providerCode)
           : null;
 
       final updatedHosts = parsedHosts.isNotEmpty
           ? parsedHosts
           : _config.hostPool;
+      final updatedRetryCodes = parsedRetryCodes.isNotEmpty
+          ? parsedRetryCodes
+          : _config.retryStatusCodes;
       final updatedSecret = (parsedSecret != null && parsedSecret.length >= 16)
           ? parsedSecret
           : _config.secretKey;
       final updatedPkg =
-          parsedInfo?['packageName']?.toString() ?? _config.packageName;
+          parsedInfo['packageName']?.toString() ?? _config.packageName;
       final updatedVer =
-          parsedInfo?['versionName']?.toString() ?? _config.versionName;
-      final updatedSp = parsedInfo?['spCode']?.toString() ?? _config.spCode;
-      final updatedCodes =
-          (parsedInfo?['versionCodes'] as List<int>?) ?? _config.versionCodes;
+          parsedInfo['versionName']?.toString() ?? _config.versionName;
+      final updatedSp = parsedInfo['spCode']?.toString() ?? _config.spCode;
+      final parsedCodes = parsedInfo['versionCodes'];
+      final updatedCodes = parsedCodes is List && parsedCodes.isNotEmpty
+          ? parsedCodes.cast<int>()
+          : _config.versionCodes;
+      final updatedCert = parsedCert ?? _config.certSha256;
+      final updatedSalt = (parsedSalt != null && parsedSalt.isNotEmpty)
+          ? parsedSalt
+          : _config.buildTagSalt;
+      final updatedReferer =
+          (parsedReferer != null && parsedReferer.startsWith('https://'))
+          ? parsedReferer
+          : _config.streamReferer;
 
       final now = DateTime.now().millisecondsSinceEpoch;
       final statusMessage =
@@ -269,13 +376,20 @@ class MovieBoxConfigService {
         versionName: updatedVer,
         spCode: updatedSp,
         versionCodes: updatedCodes,
+        certSha256: updatedCert,
+        buildTagSalt: updatedSalt,
+        streamReferer: updatedReferer,
+        retryStatusCodes: updatedRetryCodes,
         lastSyncTimestamp: now,
         lastSyncStatus: statusMessage,
       );
 
-      // Persist to disk
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefKey, jsonEncode(_config.toJson()));
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_prefKey, jsonEncode(_config.toJson()));
+      } catch (e) {
+        debugPrint('MovieBoxConfigService cache persist error: $e');
+      }
 
       debugPrint('MovieBoxConfigService successfully updated: $statusMessage');
       _syncCompleter!.complete(true);
@@ -290,7 +404,14 @@ class MovieBoxConfigService {
     }
   }
 
-  /// Download raw file from GitHub with timeout
+  Future<String?> _fetchUpstreamFile(String path) async {
+    final primary = await _fetchRawFile(path, upstreamBranch);
+    if (primary != null && primary.isNotEmpty) return primary;
+    if (upstreamFallbackBranch == upstreamBranch) return null;
+    return _fetchRawFile(path, upstreamFallbackBranch);
+  }
+
+  /// Download raw file from GitHub with timeout.
   Future<String?> _fetchRawFile(String path, String branch) async {
     final url = 'https://raw.githubusercontent.com/$upstreamRepo/$branch/$path';
     try {
@@ -307,116 +428,15 @@ class MovieBoxConfigService {
     return null;
   }
 
-  /// Parse HOST_POOL array from Rust client.rs source
-  static List<String> parseHostPool(String source) {
-    try {
-      final hostPoolRegex = RegExp(
-        r'const\s+HOST_POOL\s*:\s*&\[&str\]\s*=\s*&\[([\s\S]*?)\];',
-      );
-      final match = hostPoolRegex.firstMatch(source);
-      if (match != null && match.groupCount >= 1) {
-        final content = match.group(1)!;
-        final urlRegex = RegExp(r'"(https?://[^"]+)"');
-        final hosts = <String>[];
-        for (final m in urlRegex.allMatches(content)) {
-          final url = m.group(1)!.trim();
-          if (url.startsWith('http') && !hosts.contains(url)) {
-            hosts.add(url);
-          }
-        }
-        if (hosts.isNotEmpty) {
-          return hosts;
-        }
-      }
-    } catch (e) {
-      debugPrint('Error parsing HOST_POOL: $e');
-    }
-    return [];
-  }
+  /// Parse HOST_POOL array from Rust client.rs source.
+  static List<String> parseHostPool(String source) =>
+      MovieBoxUpstreamParser.parseHostPool(source);
 
-  /// Parse SECRET_KEY_DEFAULT or DEFAULT_SECRET_BYTES from Rust crypto.rs source
-  static String? parseSecretKey(String source) {
-    try {
-      // 1. Try legacy literal string: const SECRET_KEY_DEFAULT: &str = "...";
-      final secretRegex = RegExp(
-        r'const\s+SECRET_KEY_DEFAULT\s*:\s*&str\s*=\s*"([^"]+)";',
-      );
-      final match = secretRegex.firstMatch(source);
-      if (match != null && match.groupCount >= 1) {
-        final secret = match.group(1)!.trim();
-        if (secret.length >= 16) {
-          return secret;
-        }
-      }
+  /// Parse SECRET_KEY_DEFAULT or DEFAULT_SECRET_BYTES from Rust crypto.rs source.
+  static String? parseSecretKey(String source) =>
+      MovieBoxUpstreamParser.parseSecretKey(source);
 
-      // 2. Try byte slice: const DEFAULT_SECRET_BYTES: &[u8] = b"...";
-      final bytesRegex = RegExp(
-        r'const\s+DEFAULT_SECRET_BYTES\s*:\s*&\[u8\]\s*=\s*b"([^"]+)";',
-      );
-      final bytesMatch = bytesRegex.firstMatch(source);
-      if (bytesMatch != null && bytesMatch.groupCount >= 1) {
-        final rawEscaped = bytesMatch.group(1)!;
-        final bytes = <int>[];
-        for (int i = 0; i < rawEscaped.length; i++) {
-          if (rawEscaped[i] == '\\' &&
-              i + 3 < rawEscaped.length &&
-              rawEscaped[i + 1] == 'x') {
-            final hex = rawEscaped.substring(i + 2, i + 4);
-            final val = int.tryParse(hex, radix: 16);
-            if (val != null) {
-              bytes.add(val);
-              i += 3;
-              continue;
-            }
-          }
-          bytes.add(rawEscaped.codeUnitAt(i));
-        }
-        if (bytes.length >= 16) {
-          final b64 = base64Encode(bytes);
-          return b64;
-        }
-      }
-    } catch (e) {
-      debugPrint('Error parsing secret key: $e');
-    }
-    return null;
-  }
-
-  /// Parse package_name, version_name, sp_code, version_codes from crypto.rs
-  static Map<String, dynamic> parseClientInfo(String source) {
-    final result = <String, dynamic>{};
-
-    try {
-      final pkgMatch = RegExp(
-        r'"package_name"\s*:\s*"([^"]+)"',
-      ).firstMatch(source);
-      if (pkgMatch != null) result['packageName'] = pkgMatch.group(1);
-
-      final verMatch = RegExp(
-        r'"version_name"\s*:\s*"([^"]+)"',
-      ).firstMatch(source);
-      if (verMatch != null) result['versionName'] = verMatch.group(1);
-
-      final spMatch = RegExp(r'"sp_code"\s*:\s*"([^"]+)"').firstMatch(source);
-      if (spMatch != null) result['spCode'] = spMatch.group(1);
-
-      final codesMatch = RegExp(
-        r'version_codes\s*=\s*\[([\s\S]*?)\];',
-      ).firstMatch(source);
-      if (codesMatch != null) {
-        final nums = RegExp(r'\b([0-9]{6,})\b')
-            .allMatches(codesMatch.group(1)!)
-            .map((m) => int.tryParse(m.group(1)!) ?? 0)
-            .where((n) => n > 0)
-            .toList();
-        if (nums.isNotEmpty) {
-          result['versionCodes'] = nums;
-        }
-      }
-    } catch (e) {
-      debugPrint('Error parsing client info: $e');
-    }
-
-    return result;
-  }
+  /// Parse package_name, version_name, sp_code, version_codes from crypto.rs.
+  static Map<String, dynamic> parseClientInfo(String source) =>
+      MovieBoxUpstreamParser.parseClientInfo(source);
 }

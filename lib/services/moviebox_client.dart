@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'moviebox_crypto.dart';
 import 'moviebox_config_service.dart';
+import 'moviebox_crypto.dart';
+import 'moviebox_endpoints.dart';
+import 'moviebox_upstream_defaults.g.dart';
 
 class MovieBoxSession {
   final String token;
@@ -20,6 +22,22 @@ class MovieBoxSession {
     this.expiresAt,
     required this.createdAt,
   });
+
+  /// Builds a session from a token, reading `uid`/`exp` from a JWT payload
+  /// when present (mirrors upstream MovieBox-TUI `session.rs`).
+  factory MovieBoxSession.fromToken(
+    String token, {
+    String? userId,
+    int? createdAt,
+  }) {
+    final claims = parseJwtClaims(token);
+    return MovieBoxSession(
+      token: token,
+      userId: userId ?? claims.userId,
+      expiresAt: claims.expiresAt,
+      createdAt: createdAt ?? DateTime.now().millisecondsSinceEpoch ~/ 1000,
+    );
+  }
 
   bool get isValid {
     if (token.trim().isEmpty) return false;
@@ -40,12 +58,40 @@ class MovieBoxSession {
   factory MovieBoxSession.fromJson(Map<String, dynamic> json) =>
       MovieBoxSession(
         token: json['token'] ?? '',
-        userId: json['userId'],
-        expiresAt: json['expiresAt'],
+        userId: json['userId']?.toString(),
+        expiresAt: (json['expiresAt'] as num?)?.toInt(),
         createdAt:
-            json['createdAt'] ??
+            (json['createdAt'] as num?)?.toInt() ??
             (DateTime.now().millisecondsSinceEpoch ~/ 1000),
       );
+
+  /// Decodes `userId`/`uid`/`sub` and `exp` from a JWT payload.
+  static ({String? userId, int? expiresAt}) parseJwtClaims(String token) {
+    final parts = token.split('.');
+    if (parts.length < 2) return (userId: null, expiresAt: null);
+    try {
+      final padded = base64Url.normalize(parts[1]);
+      final decoded = utf8.decode(base64Url.decode(padded));
+      final payload = jsonDecode(decoded);
+      if (payload is! Map) return (userId: null, expiresAt: null);
+      final rawUid = payload['userId'] ?? payload['uid'] ?? payload['sub'];
+      final rawExp = payload['exp'];
+      final exp = rawExp is num
+          ? rawExp.toInt()
+          : int.tryParse(rawExp?.toString() ?? '');
+      return (userId: rawUid?.toString(), expiresAt: exp);
+    } catch (_) {
+      return (userId: null, expiresAt: null);
+    }
+  }
+}
+
+class _MovieBoxHttpException implements Exception {
+  final int statusCode;
+  const _MovieBoxHttpException(this.statusCode);
+
+  @override
+  String toString() => 'MovieBox HTTP status $statusCode';
 }
 
 class MovieBoxClient {
@@ -56,12 +102,14 @@ class MovieBoxClient {
       MovieBoxConfigService.defaultHostPool;
   List<String> get hostPool => MovieBoxConfigService().hostPool;
 
-  static const List<int> retryStatusCodes = [403, 407, 429, 500, 502, 503, 504];
+  static const List<int> defaultRetryStatusCodes =
+      MovieBoxUpstreamDefaults.retryStatusCodes;
+  List<int> get retryStatusCodes => MovieBoxConfigService().retryStatusCodes;
 
   /// Per-request deadline; overridable so a test can shorten it.
   Duration requestTimeout = const Duration(seconds: 12);
 
-  final http.Client _client = http.Client();
+  final http.Client _client;
   final Map<String, (DateTime, dynamic)> _getCache = {};
   MovieBoxSession? _session;
   int _activeHostIdx = 0;
@@ -70,7 +118,14 @@ class MovieBoxClient {
   late String spoofedIp;
   Completer<String>? _loginCompleter;
 
-  MovieBoxClient._internal() {
+  MovieBoxClient._internal() : _client = http.Client() {
+    refreshClientInfo();
+  }
+
+  /// Creates an isolated client with an injectable HTTP transport for tests.
+  @visibleForTesting
+  MovieBoxClient.forTesting({http.Client? httpClient})
+    : _client = httpClient ?? http.Client() {
     refreshClientInfo();
   }
 
@@ -98,10 +153,12 @@ class MovieBoxClient {
     if (cached != null) {
       try {
         final decoded = jsonDecode(cached);
-        final session = MovieBoxSession.fromJson(decoded);
-        if (session.isValid) {
-          _session = session;
-          return session.token;
+        if (decoded is Map<String, dynamic>) {
+          final session = MovieBoxSession.fromJson(decoded);
+          if (session.isValid) {
+            _session = session;
+            return session.token;
+          }
         }
       } catch (_) {}
     }
@@ -118,10 +175,7 @@ class MovieBoxClient {
     try {
       final freshSession = await _fetchFreshSession();
       _session = freshSession;
-      await prefs.setString(
-        'moviebox_session',
-        jsonEncode(freshSession.toJson()),
-      );
+      await _persistSession(freshSession);
       if (!completer.isCompleted) {
         completer.complete(freshSession.token);
       }
@@ -137,8 +191,17 @@ class MovieBoxClient {
     }
   }
 
+  Future<void> _persistSession(MovieBoxSession session) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('moviebox_session', jsonEncode(session.toJson()));
+    } catch (e) {
+      debugPrint('MovieBox session persist failed: $e');
+    }
+  }
+
   Future<MovieBoxSession> _fetchFreshSession() async {
-    const path = '/wefeed-mobile-bff/user-api/visitor-login';
+    const path = MovieBoxEndpoints.visitorLogin;
     const bodyStr = '{}';
     final val = await _requestHosts(
       method: 'POST',
@@ -154,14 +217,15 @@ class MovieBoxClient {
     }
 
     final userId = (data['uid'] ?? data['userId'])?.toString();
-    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-
-    return MovieBoxSession(token: token, userId: userId, createdAt: now);
+    return MovieBoxSession.fromToken(token, userId: userId);
   }
 
-  void invalidateSession() {
+  Future<void> invalidateSession() async {
     _session = null;
-    SharedPreferences.getInstance().then((p) => p.remove('moviebox_session'));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('moviebox_session');
+    } catch (_) {}
   }
 
   Future<dynamic> get(
@@ -215,9 +279,9 @@ class MovieBoxClient {
         body: body,
         authToken: token,
       );
-    } catch (e) {
-      if (e.toString().contains('401') || e.toString().contains('403')) {
-        invalidateSession();
+    } on _MovieBoxHttpException catch (e) {
+      if (e.statusCode == 401 || e.statusCode == 403) {
+        await invalidateSession();
         final freshToken = await ensureSession();
         return await _requestHosts(
           method: method,
@@ -239,6 +303,7 @@ class MovieBoxClient {
   }) async {
     final hosts = hostPool;
     final startIdx = _activeHostIdx;
+    final retryCodes = retryStatusCodes;
 
     for (int i = 0; i < hosts.length; i++) {
       final idx = (startIdx + i) % hosts.length;
@@ -258,69 +323,60 @@ class MovieBoxClient {
       try {
         final uri = Uri.parse(url);
         final http.Response resp;
-        // A 200 ms timeout under the test binding made every request fail, so
-        // the provider looked dead in the harness while it was merely slow to
-        // answer from a cold host. Tests that want a short deadline pass one.
         final timeoutDuration = requestTimeout;
 
-        if (method.toUpperCase() == 'POST') {
-          resp = await _client
-              .post(uri, headers: headers, body: body)
-              .timeout(timeoutDuration);
-        } else {
-          resp = await _client
-              .get(uri, headers: headers)
-              .timeout(timeoutDuration);
+        // Match upstream: don't follow redirects blindly; rotate to the next
+        // host when a mirror redirects somewhere unusable.
+        final request = http.Request(method.toUpperCase(), uri)
+          ..followRedirects = false
+          ..headers.addAll(headers);
+        if (body != null) {
+          request.body = body;
         }
+        resp = await _client
+            .send(request)
+            .then(http.Response.fromStream)
+            .timeout(timeoutDuration);
 
         // Absorb x-user header if provided
-        final xUser = resp.headers['x-user'];
-        if (xUser != null && xUser.isNotEmpty) {
-          try {
-            final parsedUser = jsonDecode(xUser);
-            if (parsedUser['token'] != null) {
-              _session = MovieBoxSession(
-                token: parsedUser['token'],
-                userId:
-                    parsedUser['uid']?.toString() ??
-                    parsedUser['userId']?.toString(),
-                createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-              );
-            }
-          } catch (_) {}
-        }
+        await _absorbXUser(resp.headers);
+        final status = resp.statusCode;
 
-        if (retryStatusCodes.contains(resp.statusCode)) {
-          debugPrint(
-            'MovieBox host $idx returned retryable status ${resp.statusCode}',
-          );
+        if (status >= 300 && status < 400) {
+          debugPrint('MovieBox host $idx returned redirect $status');
+          _activeHostIdx = (idx + 1) % hosts.length;
           continue;
         }
 
-        if (resp.statusCode >= 200 && resp.statusCode < 300) {
-          _activeHostIdx = idx;
+        if (retryCodes.contains(status)) {
+          debugPrint('MovieBox host $idx returned retryable status $status');
+          _activeHostIdx = (idx + 1) % hosts.length;
+          continue;
+        }
+
+        _activeHostIdx = idx;
+
+        if (status >= 200 && status < 300) {
           final json = jsonDecode(resp.body);
           if (json is Map && json.containsKey('data')) {
             return json['data'];
           }
           return json;
-        } else {
-          debugPrint(
-            'MovieBox host $idx error: ${resp.statusCode} ${resp.body}',
-          );
-          if (resp.statusCode == 406) {
-            // "find no content"
-            return null;
-          }
-          continue;
         }
+
+        debugPrint('MovieBox host $idx error: $status ${resp.body}');
+        throw _MovieBoxHttpException(status);
+      } on _MovieBoxHttpException {
+        rethrow;
       } catch (e) {
         debugPrint('MovieBox host $idx exception: $e');
+        _activeHostIdx = (idx + 1) % hosts.length;
         continue;
       }
     }
 
-    // Auto-healing fallback: if all hosts failed, sync latest API from MovieBox-TUI and retry once
+    // Auto-healing fallback: if all hosts failed, sync latest API from
+    // MovieBox-TUI and retry once.
     if (!hasRetriedWithFreshConfig) {
       debugPrint(
         'All hosts exhausted. Triggering automatic self-healing sync from MovieBox-TUI...',
@@ -330,7 +386,7 @@ class MovieBoxClient {
       );
       if (synced) {
         refreshClientInfo();
-        invalidateSession();
+        await invalidateSession();
         final freshToken = authToken != null ? await ensureSession() : null;
         return _requestHosts(
           method: method,
@@ -343,5 +399,31 @@ class MovieBoxClient {
     }
 
     throw Exception('All MovieBox hosts exhausted');
+  }
+
+  Future<void> _absorbXUser(Map<String, String> headers) async {
+    final xUser = headers['x-user'];
+    if (xUser == null || xUser.isEmpty) return;
+    try {
+      final parsed = jsonDecode(xUser);
+      if (parsed is! Map) return;
+      final token = parsed['token']?.toString();
+      if (token == null || token.isEmpty) return;
+      if (_session?.token == token) return;
+
+      final uid = (parsed['uid'] ?? parsed['userId'])?.toString();
+      final session = MovieBoxSession.fromToken(token, userId: uid);
+      final current = _session;
+      if (current != null &&
+          current.expiresAt != null &&
+          session.expiresAt != null &&
+          session.expiresAt! < current.expiresAt!) {
+        return;
+      }
+      _session = session;
+      await _persistSession(session);
+    } catch (e) {
+      debugPrint('MovieBox x-user parse error: $e');
+    }
   }
 }

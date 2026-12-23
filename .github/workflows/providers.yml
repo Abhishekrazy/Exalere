@@ -81,6 +81,25 @@ jobs:
           git diff --exit-code docs/vega-porting-status.md \
             || { echo "docs/vega-porting-status.md is stale: commit the regenerated file"; exit 1; }
 
+      # MovieBox-TUI changes host pools, signing keys and build-tag material.
+      # Check on the nightly monitor (not PR CI). A network/GitHub failure
+      # (exit 75) only warns; real drift or parse failures turn the monitor red.
+      - name: Check pinned MovieBox upstream defaults
+        shell: bash
+        run: |
+          set +e
+          dart run tool/update_moviebox_api.dart --check 2>&1 | tee moviebox-upstream.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -eq 0 ]; then
+            exit 0
+          fi
+          if [ "$status" -eq 75 ]; then
+            echo "::warning::MovieBox upstream check could not reach GitHub (exit 75); skipping drift gate."
+            exit 0
+          fi
+          echo "::error::MovieBox upstream defaults/endpoints drifted (exit $status). Run dart run tool/update_moviebox_api.dart and review the diff."
+          exit 1
+
       - name: Summarise results
         if: always()
         run: |
@@ -109,4 +128,5 @@ jobs:
           path: |
             selftest.log
             concurrency.log
+            moviebox-upstream.log
           retention-days: 14

@@ -7,19 +7,23 @@ import '../models/media_details.dart';
 import '../models/stream_source.dart';
 import '../plugins/moviebox/moviebox_parser.dart';
 import 'moviebox_client.dart';
+import 'moviebox_config_service.dart';
+import 'moviebox_endpoints.dart';
 
 class MovieBoxProvider {
-  final MovieBoxClient _client = MovieBoxClient();
+  final MovieBoxClient _client;
+
+  MovieBoxProvider({MovieBoxClient? client})
+    : _client = client ?? MovieBoxClient();
 
   Future<void> init() async {
     await _client.init();
   }
 
-  /// Detect MovieBox 21-second deprecation/ad placeholder videos.
+  /// Detect MovieBox 23-second deprecation/upgrade placeholder videos.
   ///
-  /// Only the known placeholder assets, never a whole host: play-info/v2 now
-  /// serves real streams from `macdn.aoneroom.com/other/...`, and treating that
-  /// path as an ad dropped every source the API handed back.
+  /// Mirrors upstream `is_deprecation_notice_url` in MovieBox-TUI
+  /// `src/providers/moviebox/adapt.rs`.
   static bool isDeprecationNoticeUrl(String url) {
     if (url.isEmpty) return false;
     final lower = url.toLowerCase();
@@ -28,7 +32,8 @@ class MovieBoxProvider {
         lower.contains('b164fbfb4347792950bdfbfb563d39d9') ||
         lower.contains('/notice.mp4') ||
         lower.contains('notice_video') ||
-        lower.contains('deprecat');
+        lower.contains('deprecat') ||
+        (lower.contains('macdn.aoneroom.com') && lower.contains('/other/'));
   }
 
   /// Format resolution list and compute top resolution label and available quality tiers
@@ -85,6 +90,60 @@ class MovieBoxProvider {
     return pairs.join('; ');
   }
 
+  static List<int>? _decodeB64Padded(String input) {
+    final padding = (4 - input.length % 4) % 4;
+    final normalized = padding > 0 ? '$input${'=' * padding}' : input;
+    try {
+      return base64Decode(normalized);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Upstream `to_dash_mpd`: only returns a hosted `.mpd` URL. Rejects HLS
+  /// paths, unhosted paths and non-manifest URLs carrying an extension.
+  static String? _toDashMpd(String urlStr) {
+    var base = urlStr.trim();
+    while (base.endsWith('*')) {
+      base = base.substring(0, base.length - 1);
+    }
+    while (base.endsWith('/')) {
+      base = base.substring(0, base.length - 1);
+    }
+    if (base.isEmpty ||
+        !(base.startsWith('http://') || base.startsWith('https://'))) {
+      return null;
+    }
+    if (base.split('/').any((seg) => seg == 'hls')) return null;
+
+    final afterScheme = base.startsWith('https://')
+        ? base.substring('https://'.length)
+        : base.substring('http://'.length);
+    final slashIdx = afterScheme.indexOf('/');
+    if (slashIdx < 0) return null;
+    final hostPart = afterScheme.substring(0, slashIdx);
+    final pathPart = afterScheme.substring(slashIdx + 1);
+    if (!hostPart.contains('.') || pathPart.isEmpty) return null;
+
+    if (base.endsWith('.mpd')) return base;
+    final lastSegment = base.split('/').last;
+    if (lastSegment.contains('.')) return null;
+    return '$base/index.mpd';
+  }
+
+  static int _statementRenditionHeight(String resource) {
+    var best = 0;
+    for (final match in RegExp(r'(\d+)').allMatches('$resource/')) {
+      final value = int.tryParse(match.group(1)!);
+      if (value != null &&
+          const {2160, 1440, 1080, 720, 480, 360, 240}.contains(value) &&
+          value > best) {
+        best = value;
+      }
+    }
+    return best;
+  }
+
   /// Resolve DASH manifest index.mpd from CloudFront-Policy or Edge-Cache-Cookie (urlprefix)
   static String? resolveDashManifestFromPolicy(String signCookie) {
     if (signCookie.isEmpty) return null;
@@ -99,76 +158,394 @@ class MovieBoxProvider {
           urlPrefixIdx + 'urlprefix='.length,
         );
         final b64Token = prefixPart.split(':').first.trim();
-        var normalized = b64Token.replaceAll('-', '+').replaceAll('_', '/');
-        final pad = (4 - normalized.length % 4) % 4;
-        if (pad > 0) {
-          normalized += '=' * pad;
+        final normalized = b64Token.replaceAll('-', '+').replaceAll('_', '/');
+        final decodedBytes = _decodeB64Padded(normalized);
+        if (decodedBytes != null) {
+          try {
+            final urlStr = utf8.decode(decodedBytes);
+            final mpd = _toDashMpd(urlStr);
+            if (mpd != null) return mpd;
+          } catch (_) {}
         }
-
-        try {
-          final decodedBytes = base64Decode(normalized);
-          final urlStr = utf8.decode(decodedBytes);
-          var baseResource = urlStr.trim();
-          while (baseResource.endsWith('*') || baseResource.endsWith('/')) {
-            baseResource = baseResource.substring(0, baseResource.length - 1);
-          }
-          if (baseResource.startsWith('http://') ||
-              baseResource.startsWith('https://')) {
-            if (baseResource.endsWith('.mpd') ||
-                baseResource.endsWith('.m3u8') ||
-                baseResource.endsWith('.mp4')) {
-              return baseResource;
-            }
-            return '$baseResource/index.mpd';
-          }
-        } catch (_) {}
       }
 
       // 2. CloudFront-Policy legacy format check
       if (trimmed.startsWith('CloudFront-Policy=')) {
         final rawPolicy = trimmed.substring('CloudFront-Policy='.length).trim();
-
-        for (final mode in [1, 2, 3]) {
-          String normalized = rawPolicy;
-          if (mode == 1) {
-            normalized = normalized
-                .replaceAll('-', '+')
-                .replaceAll('_', '=')
-                .replaceAll('~', '/');
-          } else if (mode == 2) {
-            normalized = normalized.replaceAll('-', '+').replaceAll('_', '/');
-          }
-          final pad = (4 - normalized.length % 4) % 4;
-          if (pad > 0) {
-            normalized += '=' * pad;
-          }
-
-          try {
-            final decodedBytes = base64Decode(normalized);
-            final decodedJson = jsonDecode(utf8.decode(decodedBytes));
-            if (decodedJson is Map && decodedJson['Statement'] is List) {
-              final firstStmt = (decodedJson['Statement'] as List).firstOrNull;
-              if (firstStmt is Map && firstStmt['Resource'] is String) {
-                var resource = (firstStmt['Resource'] as String).trim();
-                while (resource.endsWith('*') || resource.endsWith('/')) {
-                  resource = resource.substring(0, resource.length - 1);
-                }
-                if (resource.startsWith('http://') ||
-                    resource.startsWith('https://')) {
-                  if (resource.endsWith('.mpd') ||
-                      resource.endsWith('.m3u8') ||
-                      resource.endsWith('.mp4')) {
-                    return resource;
-                  }
-                  return '$resource/index.mpd';
-                }
+        final normalized = rawPolicy
+            .replaceAll('-', '+')
+            .replaceAll('_', '=')
+            .replaceAll('~', '/');
+        final decodedBytes = _decodeB64Padded(normalized);
+        if (decodedBytes == null) continue;
+        try {
+          final decodedJson = jsonDecode(utf8.decode(decodedBytes));
+          if (decodedJson is Map && decodedJson['Statement'] is List) {
+            var bestHeight = -1;
+            String? bestMpd;
+            for (final statement in decodedJson['Statement'] as List) {
+              if (statement is! Map || statement['Resource'] is! String) {
+                continue;
+              }
+              final resource = statement['Resource'] as String;
+              final mpd = _toDashMpd(resource);
+              if (mpd == null) continue;
+              final height = _statementRenditionHeight(resource);
+              if (height > bestHeight) {
+                bestHeight = height;
+                bestMpd = mpd;
               }
             }
-          } catch (_) {}
-        }
+            if (bestMpd != null) return bestMpd;
+          }
+        } catch (_) {}
       }
     }
     return null;
+  }
+
+  static String _urlBase(String url) => url.split('?').first;
+
+  static bool _isSafeHttpUrl(String? url) {
+    if (url == null || url.isEmpty) return false;
+    final lower = url.toLowerCase();
+    if (!(lower.startsWith('http://') || lower.startsWith('https://'))) {
+      return false;
+    }
+    if (isDeprecationNoticeUrl(url)) return false;
+    final uri = Uri.tryParse(url);
+    return uri != null && uri.host.isNotEmpty;
+  }
+
+  static int? _parseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString().trim());
+  }
+
+  static String? _firstString(Map<dynamic, dynamic> item, List<String> keys) {
+    for (final key in keys) {
+      final value = item[key];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
+  }
+
+  static String? _firstHttpUrl(Map<dynamic, dynamic> item) {
+    final link = _firstString(item, const [
+      'resourceLink',
+      'url',
+      'downloadUrl',
+      'playUrl',
+      'downUrl',
+      'link',
+      'fileUrl',
+    ]);
+    return _isSafeHttpUrl(link) ? link : null;
+  }
+
+  /// Reads the signed CDN files from a subject details payload.
+  ///
+  /// MovieBox serves a placeholder clip from play-info/resource listings while
+  /// subject details still expose real files under `resourceDetectors`:
+  /// detectors either carry `resolutionList` entries or a single `downloadUrl`
+  /// with its resolution encoded in `resourceLink` (e.g. `Inception-480P-h265`).
+  static List<StreamSource> parseDetectorSources(
+    Map<dynamic, dynamic> details, {
+    required String userAgent,
+    int season = 0,
+    int episode = 0,
+    String providerId = 'moviebox',
+    String providerName = 'MovieBox',
+  }) {
+    Map<dynamic, dynamic>? container;
+    final data = details['data'];
+    final subject = details['subject'];
+    final candidates = <dynamic>[
+      if (data is Map) data,
+      details,
+      if (subject is Map) subject,
+      if (data is Map && data['subject'] is Map) data['subject'],
+      if (details['data'] is Map && details['data']['subject'] is Map)
+        details['data']['subject'],
+    ];
+    for (final candidate in candidates) {
+      if (candidate is Map && candidate['resourceDetectors'] is List) {
+        container = candidate;
+        break;
+      }
+    }
+    if (container == null) return const [];
+
+    final detectors = container['resourceDetectors'] as List;
+    final title =
+        container['title']?.toString() ?? details['title']?.toString() ?? '';
+
+    final items = <Map<dynamic, dynamic>>[];
+    for (final detector in detectors) {
+      if (detector is! Map) continue;
+      final resolutionList = detector['resolutionList'];
+      if (resolutionList is List && resolutionList.isNotEmpty) {
+        for (final entry in resolutionList) {
+          if (entry is Map) items.add(entry);
+        }
+        continue;
+      }
+      final downloadUrl = detector['downloadUrl']?.toString() ?? '';
+      if (downloadUrl.isEmpty) continue;
+      final sourceLink = detector['resourceLink']?.toString() ?? '';
+      final inferredResolution = _resolutionFromSourceLink(sourceLink);
+      items.add({
+        'title': title,
+        'resourceLink': downloadUrl,
+        'se': detector['se'] ?? season,
+        'ep': detector['ep'] ?? episode,
+        'size': ?detector['firstSize'],
+        'codecName': ?detector['codecName'],
+        'resourceId': ?detector['resourceId'],
+        'uploadBy': ?detector['uploadBy'],
+        'resolution': ?inferredResolution,
+      });
+    }
+
+    final sources = <StreamSource>[];
+    final seen = <String>{};
+    for (final item in items) {
+      final se = _parseInt(item['se']) ?? 0;
+      final ep = _parseInt(item['ep']) ?? 0;
+      if (se != season || ep != episode) continue;
+      final link = _firstHttpUrl(item);
+      if (link == null) continue;
+      if (!seen.add(_urlBase(link))) continue;
+
+      final (topRes, resDisplay, qualityList) = parseResolutions(
+        item['resolution']?.toString(),
+      );
+      sources.add(
+        StreamSource(
+          quality: '$topRes Direct',
+          resolution: resDisplay,
+          format: 'MP4',
+          url: link,
+          // Direct CDN files reject the DASH Referer with HTTP 429.
+          headers: {'User-Agent': userAgent},
+          codec: item['codecName']?.toString() ?? item['codec']?.toString(),
+          sizeBytes: _parseInt(item['size']) ?? _parseInt(item['firstSize']),
+          resourceId: item['resourceId']?.toString() ?? item['id']?.toString(),
+          server: 'MovieBox Direct',
+          providerId: providerId,
+          providerName: providerName,
+          availableQualities: qualityList,
+        ),
+      );
+    }
+    return sources;
+  }
+
+  static int? _resolutionFromSourceLink(String link) {
+    final upper = link.toUpperCase();
+    final match = RegExp(r'(?<!\d)(\d{3,4})P').firstMatch(upper);
+    return match == null ? null : int.tryParse(match.group(1)!);
+  }
+
+  /// Parses play-info/v2 streams into direct MP4 and DASH fallback sources.
+  static List<StreamSource> parsePlayInfoSources(
+    Map<dynamic, dynamic> payload, {
+    required String userAgent,
+    String referer = MovieBoxConfigService.defaultStreamReferer,
+    String providerId = 'moviebox',
+    String providerName = 'MovieBox',
+  }) {
+    final data = payload['data'] is Map ? payload['data'] : payload;
+    final streams = data['streams'];
+    if (streams is! List) return const [];
+    final rootDisplayResolutions = data['displayResolutions']?.toString();
+
+    final sources = <StreamSource>[];
+    for (var i = 0; i < streams.length; i++) {
+      final stream = streams[i];
+      if (stream is! Map) continue;
+
+      // A source reporting under ~45 s is an advert/placeholder, not a release.
+      final durationSeconds = _parseInt(stream['duration']);
+      if (durationSeconds != null && durationSeconds <= 45) continue;
+
+      final streamId =
+          _parseInt(stream['id'])?.toString() ?? stream['id']?.toString();
+      final format = stream['format']?.toString() ?? 'MP4';
+      final codec = stream['codecName'] ?? stream['codec'];
+      final signCookie = stream['signCookie']?.toString() ?? '';
+      final streamUrl = stream['url']?.toString() ?? '';
+      final rawResolutions =
+          stream['resolutions']?.toString() ??
+          rootDisplayResolutions ??
+          '1080,720,480';
+      final (topRes, resDisplay, qualityList) = parseResolutions(
+        rawResolutions,
+      );
+      final sizeBytes = _parseInt(stream['size']);
+
+      final headers = <String, String>{
+        'User-Agent': userAgent,
+        if (referer.isNotEmpty) 'Referer': referer,
+      };
+      final cleanCookie = sanitizeCookieString(signCookie);
+      if (cleanCookie.isNotEmpty) headers['Cookie'] = cleanCookie;
+
+      final dashUrl = resolveDashManifestFromPolicy(signCookie);
+      final directUrl =
+          (streamUrl.startsWith('http') && !isDeprecationNoticeUrl(streamUrl))
+          ? streamUrl
+          : null;
+
+      final labelPrefix = streams.length > 1 ? 'MovieBox ${i + 1}' : 'MovieBox';
+
+      if (directUrl != null && directUrl != dashUrl) {
+        sources.add(
+          StreamSource(
+            quality: '$topRes Direct',
+            resolution: resDisplay,
+            format: format,
+            url: directUrl,
+            headers: headers,
+            codec: codec?.toString(),
+            sizeBytes: sizeBytes,
+            resourceId: streamId,
+            server: labelPrefix,
+            providerId: providerId,
+            providerName: providerName,
+            availableQualities: qualityList,
+          ),
+        );
+      }
+
+      if (dashUrl != null) {
+        final dashQualityLabel = qualityList.length > 1
+            ? 'Auto (Up to $topRes)'
+            : topRes;
+        sources.add(
+          StreamSource(
+            quality: dashQualityLabel,
+            resolution: resDisplay,
+            format: 'DASH',
+            url: dashUrl,
+            headers: headers,
+            codec: codec?.toString(),
+            sizeBytes: sizeBytes,
+            resourceId: streamId,
+            server: directUrl != null ? '$labelPrefix (DASH)' : labelPrefix,
+            providerId: providerId,
+            providerName: providerName,
+            availableQualities: qualityList,
+          ),
+        );
+      }
+    }
+    return sources;
+  }
+
+  static List<dynamic> _extractResourceList(dynamic payload) {
+    if (payload is Map) {
+      for (final key in const ['list', 'items', 'resources']) {
+        final value = payload[key];
+        if (value is List) return value;
+      }
+      if (payload['data'] != null) return _extractResourceList(payload['data']);
+    } else if (payload is List) {
+      return payload;
+    }
+    return const [];
+  }
+
+  /// Finds the matching recovered resource entry in a resource-position/v2
+  /// response payload (matching resource id, season/episode and a playable URL).
+  static Map<dynamic, dynamic>? findResourceRecoveryCandidate(
+    dynamic payload, {
+    required String resourceId,
+    int? season,
+    int? episode,
+  }) {
+    for (final item in _extractResourceList(payload)) {
+      if (item is! Map) continue;
+      final candidateId =
+          item['resourceId']?.toString() ?? item['id']?.toString();
+      if (candidateId != resourceId) continue;
+      if (_parseInt(item['se']) != season || _parseInt(item['ep']) != episode) {
+        continue;
+      }
+      if (_firstHttpUrl(item) == null) continue;
+      return item;
+    }
+    return null;
+  }
+
+  static StreamSource _resourceStreamSource({
+    required String url,
+    required dynamic rawResolution,
+    required String? codec,
+    required int? sizeBytes,
+    required String? resourceId,
+    required String userAgent,
+    String qualityPrefix = '',
+    String providerId = 'moviebox',
+    String providerName = 'MovieBox',
+  }) {
+    final (topRes, resDisplay, qualityList) = parseResolutions(
+      rawResolution?.toString(),
+    );
+    return StreamSource(
+      quality: '$topRes$qualityPrefix Direct',
+      resolution: resDisplay,
+      format: 'MP4',
+      url: url,
+      headers: {'User-Agent': userAgent},
+      codec: codec,
+      sizeBytes: sizeBytes,
+      resourceId: resourceId,
+      server: 'MovieBox Direct',
+      providerId: providerId,
+      providerName: providerName,
+      availableQualities: qualityList,
+    );
+  }
+
+  static int _resolutionRank(StreamSource source) {
+    for (final raw in [source.quality, source.resolution]) {
+      final match = RegExp(r'(\d{3,4})').firstMatch(raw);
+      if (match != null) {
+        final value = int.tryParse(match.group(1)!);
+        if (value != null) return value;
+      }
+    }
+    return 0;
+  }
+
+  static List<StreamSource> dedupeAndSortSources(List<StreamSource> sources) {
+    final unique = <StreamSource>[];
+    final indexByBase = <String, int>{};
+    for (final source in sources) {
+      if (!_isSafeHttpUrl(source.url)) continue;
+      final base = _urlBase(source.url);
+      final existingIndex = indexByBase[base];
+      if (existingIndex != null) {
+        final existing = unique[existingIndex];
+        final existingHasCookie = existing.headers.containsKey('Cookie');
+        final incomingHasCookie = source.headers.containsKey('Cookie');
+        if (!existingHasCookie && incomingHasCookie) {
+          unique[existingIndex] = source;
+        }
+        continue;
+      }
+      indexByBase[base] = unique.length;
+      unique.add(source);
+    }
+    unique.sort((a, b) {
+      final rankDiff = _resolutionRank(b).compareTo(_resolutionRank(a));
+      if (rankDiff != 0) return rankDiff;
+      return (b.sizeBytes ?? 0).compareTo(a.sizeBytes ?? 0);
+    });
+    return unique;
   }
 
   /// Get Homepage feed items by tab
@@ -179,7 +556,7 @@ class MovieBoxProvider {
   }) async {
     try {
       final res = await _client.get(
-        '/wefeed-mobile-bff/tab-operating?page=$page&tabId=$tabId&version=',
+        MovieBoxEndpoints.homepagePath(page: page, tabId: tabId),
       );
 
       if (res == null) return [];
@@ -268,20 +645,19 @@ class MovieBoxProvider {
         'subjectType': 0,
       };
 
-      final res = await _client.post(
-        '/wefeed-mobile-bff/subject-api/search/v2',
-        payload,
-      );
+      final res = await _client.post(MovieBoxEndpoints.search, payload);
 
       if (res == null) return [];
 
       final List<dynamic> subjects;
       if (res is Map &&
           res['results'] is List &&
-          (res['results'] as List).isNotEmpty) {
-        subjects = res['results'][0]['subjects'] ?? [];
+          (res['results'] as List).isNotEmpty &&
+          res['results'][0] is Map &&
+          res['results'][0]['subjects'] is List) {
+        subjects = res['results'][0]['subjects'] as List;
       } else if (res is Map && res['list'] is List) {
-        subjects = res['list'];
+        subjects = res['list'] as List;
       } else {
         subjects = [];
       }
@@ -302,22 +678,22 @@ class MovieBoxProvider {
   Future<MediaDetails?> getDetails(String subjectId) async {
     try {
       final detailsRes = await _client.get(
-        '/wefeed-mobile-bff/subject-api/get?subjectId=$subjectId',
+        MovieBoxEndpoints.subjectGetPath(subjectId),
       );
 
-      if (detailsRes == null) return null;
+      if (detailsRes == null || detailsRes is! Map) return null;
 
       final details = MovieBoxParser.parseMediaDetails(detailsRes);
 
       if (details.isSeries) {
         try {
           final seasonRes = await _client.get(
-            '/wefeed-mobile-bff/subject-api/season-info?subjectId=$subjectId',
+            MovieBoxEndpoints.seasonInfoPath(subjectId),
           );
           if (seasonRes is Map && seasonRes['seasons'] is List) {
             final List<Season> seasons = [];
             for (final s in seasonRes['seasons']) {
-              seasons.add(MovieBoxParser.parseSeason(s));
+              if (s is Map) seasons.add(MovieBoxParser.parseSeason(s));
             }
             return MediaDetails(
               id: details.id,
@@ -348,228 +724,187 @@ class MovieBoxProvider {
     }
   }
 
+  Future<Map<dynamic, dynamic>?> _recoverResourcePosition({
+    required String subjectId,
+    required String resourceId,
+    required String failedUrl,
+  }) async {
+    try {
+      final res = await _client.get(
+        MovieBoxEndpoints.resourcePositionPath(
+          subjectId: subjectId,
+          resourceId: resourceId,
+          failedUrl: failedUrl,
+        ),
+      );
+      if (res is Map) return res;
+      if (res is List) return {'list': res};
+    } catch (e) {
+      debugPrint('MovieBox resource-position recovery error: $e');
+    }
+    return null;
+  }
+
   /// Get streams for movie (season=0, episode=0) or episode (season>0, episode>0)
+  ///
+  /// Queries subject details (for `resourceDetectors` signed CDN files),
+  /// play-info/v2 (direct/DASH manifests) and the resource listing
+  /// (`resource/v2` exact episode for series), then recovers placeholder
+  /// resource links through `resource-position/v2`.
   Future<List<StreamSource>> getStreams({
     required String subjectId,
     int season = 0,
     int episode = 0,
   }) async {
-    final List<StreamSource> sources = [];
+    final isEpisode = season > 0 || episode > 0;
+    final rawSources = <StreamSource>[];
 
     try {
-      final playInfoPath = (season == 0 && episode == 0)
-          ? '/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$subjectId'
-          : '/wefeed-mobile-bff/subject-api/play-info/v2?subjectId=$subjectId&se=$season&ep=$episode';
+      final detailsPath = MovieBoxEndpoints.subjectGetPath(subjectId);
+      final playInfoPath = MovieBoxEndpoints.playInfoPath(
+        subjectId,
+        season: season,
+        episode: episode,
+      );
+      final resourcePath = isEpisode
+          ? MovieBoxEndpoints.episodeResourcePath(subjectId, season, episode)
+          : MovieBoxEndpoints.resourcePagePath(subjectId, page: 1, perPage: 20);
 
-      final resPath = (season == 0 && episode == 0)
-          ? '/wefeed-mobile-bff/subject-api/resource?subjectId=$subjectId&page=1&perPage=10'
-          : '/wefeed-mobile-bff/subject-api/resource?subjectId=$subjectId&se=$season&ep=$episode&page=1&perPage=10';
-
-      // Concurrently query play-info/v2 (for multi-res DASH manifests) and /resource
-      // (for authentic progressive MP4 download links) with zero added latency.
       final results = await Future.wait([
+        _client.get(detailsPath).catchError((e) {
+          debugPrint('MovieBox details-for-streams error: $e');
+          return null;
+        }),
         _client.get(playInfoPath).catchError((e) {
           debugPrint('MovieBox play-info error: $e');
           return null;
         }),
-        _client.get(resPath).catchError((e) {
+        _client.get(resourcePath).catchError((e) {
           debugPrint('MovieBox resource error: $e');
           return null;
         }),
       ]);
 
-      final res = results[0];
-      final rRes = results[1];
+      final detailsRes = results[0];
+      final playInfoRes = results[1];
+      final resourceRes = results[2];
+      final referer = MovieBoxConfigService().streamReferer;
 
-      // 1. Parse play-info/v2 streams
-      if (res is Map && res['streams'] is List) {
-        final rawStreams = res['streams'] as List;
-        final rootDisplayResolutions = res['displayResolutions']?.toString();
+      // 1. Subject details: signed CDN files under resourceDetectors.
+      if (detailsRes is Map) {
+        rawSources.addAll(
+          parseDetectorSources(
+            detailsRes,
+            userAgent: _client.userAgent,
+            season: season,
+            episode: episode,
+          ),
+        );
+      }
 
-        for (int i = 0; i < rawStreams.length; i++) {
-          final stream = rawStreams[i];
-          if (stream is! Map) continue;
+      // 2. play-info/v2: DASH manifests and direct files.
+      if (playInfoRes is Map) {
+        rawSources.addAll(
+          parsePlayInfoSources(
+            playInfoRes,
+            userAgent: _client.userAgent,
+            referer: referer,
+          ),
+        );
+      }
 
-          // play-info answers with a 23-second ad clip for series whose real
-          // files live under /resource: the ad has the same size and URL for
-          // every episode, so it looks like a working source and hands the user
-          // 23 seconds of an advert. Real releases run for minutes.
-          final durationSeconds = int.tryParse(
-            (stream['duration'] ?? '').toString(),
-          );
-          if (durationSeconds != null && durationSeconds <= 45) {
+      // 3. Resource listing: direct files, or recover placeholders through
+      // resource-position/v2 using the resource id.
+      final resourceItems = _extractResourceList(resourceRes);
+      final pendingRecoveries = <Future<StreamSource?>>[];
+      for (final item in resourceItems) {
+        if (item is! Map) continue;
+        final itemSeason = _parseInt(item['se']);
+        final itemEpisode = _parseInt(item['ep']);
+        if (isEpisode) {
+          if ((itemSeason != null && itemSeason != season) ||
+              (itemEpisode != null && itemEpisode != episode)) {
             continue;
           }
+        }
+        final resourceId =
+            item['resourceId']?.toString() ?? item['id']?.toString();
+        final rawLink = _firstString(item, const [
+          'resourceLink',
+          'url',
+          'downloadUrl',
+          'playUrl',
+          'downUrl',
+          'link',
+          'fileUrl',
+        ]);
+        final directLink = _isSafeHttpUrl(rawLink) ? rawLink : null;
 
-          final streamId = stream['id']?.toString();
-          final format = stream['format']?.toString() ?? 'MP4';
-          final codec = stream['codecName'] ?? stream['codec'];
-          final signCookie = stream['signCookie']?.toString() ?? '';
-          final streamUrl = stream['url']?.toString() ?? '';
-          final rawResolutions =
-              stream['resolutions']?.toString() ??
-              rootDisplayResolutions ??
-              '1080,720,480';
-          final (topRes, resDisplay, qualityList) = parseResolutions(
-            rawResolutions,
+        if (directLink != null) {
+          rawSources.add(
+            _resourceStreamSource(
+              url: directLink,
+              rawResolution: item['resolution'],
+              codec: item['codecName']?.toString() ?? item['codec']?.toString(),
+              sizeBytes: _parseInt(item['size']),
+              resourceId: resourceId,
+              userAgent: _client.userAgent,
+            ),
           );
-          final sizeBytes = int.tryParse(stream['size']?.toString() ?? '');
-
-          // Forward authentication headers
-          final cleanCookie = sanitizeCookieString(signCookie);
-          final headers = <String, String>{
-            'User-Agent': _client.userAgent,
-            'Referer': 'https://sportslive.wine',
-            'Origin': 'https://sportslive.wine',
-          };
-          if (cleanCookie.isNotEmpty) {
-            headers['Cookie'] = cleanCookie;
-          }
-
-          final dashUrl = resolveDashManifestFromPolicy(signCookie);
-          final directUrl =
-              (streamUrl.startsWith('http') &&
-                  !isDeprecationNoticeUrl(streamUrl))
-              ? streamUrl
-              : null;
-
-          final serverPrefix = rawStreams.length > 1
-              ? 'MovieBox ${i + 1}'
-              : 'MovieBox';
-
-          // Direct progressive MP4 stream prioritized first: progressive HTTP range requests buffer
-          // continuously with zero chunk re-negotiation, preventing segment drops and stuttering.
-          if (directUrl != null && directUrl != dashUrl) {
-            sources.add(
-              StreamSource(
-                quality: '$topRes Direct',
-                resolution: resDisplay,
-                format: format,
-                url: directUrl,
-                headers: headers,
-                codec: codec?.toString(),
-                sizeBytes: sizeBytes,
-                resourceId: streamId,
-                server: serverPrefix,
-                providerId: 'moviebox',
-                providerName: 'MovieBox',
-                availableQualities: qualityList,
-              ),
-            );
-          }
-
-          // Multi-Res DASH manifest as secondary / adaptive fallback option
-          if (dashUrl != null) {
-            final dashQualityLabel = qualityList.length > 1
-                ? 'Auto (Up to $topRes)'
-                : topRes;
-
-            sources.add(
-              StreamSource(
-                quality: dashQualityLabel,
-                resolution: resDisplay,
-                format: 'DASH',
-                url: dashUrl,
-                headers: headers,
-                codec: codec?.toString(),
-                sizeBytes: sizeBytes,
-                resourceId: streamId,
-                server: directUrl != null
-                    ? '$serverPrefix (DASH)'
-                    : serverPrefix,
-                providerId: 'moviebox',
-                providerName: 'MovieBox',
-                availableQualities: qualityList,
-              ),
-            );
-          }
+          continue;
         }
-      }
 
-      // 2. Parse /resource progressive MP4 streams (authentic downloadable files)
-      final rawResourceList = (rRes is Map
-          ? (rRes['list'] ?? rRes['items'] ?? rRes['resources'])
-          : (rRes is List ? rRes : null));
-
-      if (rawResourceList is List) {
-        final directSources = <StreamSource>[];
-        for (final item in rawResourceList) {
-          if (item is! Map) continue;
-          final link =
-              item['resourceLink'] ??
-              item['url'] ??
-              item['downloadUrl'] ??
-              item['playUrl'] ??
-              item['downUrl'] ??
-              item['link'] ??
-              item['fileUrl'];
-          if (link is String &&
-              link.startsWith('http') &&
-              !isDeprecationNoticeUrl(link)) {
-            if (sources.any((s) => s.url == link) ||
-                directSources.any((s) => s.url == link)) {
-              continue;
-            }
-
-            final rawRes = item['resolution']?.toString() ?? '1080';
-            final (topRes, resDisplay, qualities) = parseResolutions(rawRes);
-            final rawCookie =
-                item['signCookie']?.toString() ??
-                item['cookie']?.toString() ??
-                '';
-            final itemCookie = sanitizeCookieString(rawCookie);
-            final headers = <String, String>{
-              'User-Agent': _client.userAgent,
-              'Referer': 'https://sportslive.wine',
-              'Origin': 'https://sportslive.wine',
-            };
-            if (itemCookie.isNotEmpty) {
-              headers['Cookie'] = itemCookie;
-            } else {
-              // Inherit cookie from existing play-info streams if present
-              final existingCookie = sources
-                  .map((s) => s.headers['Cookie'])
-                  .firstWhere(
-                    (c) => c != null && c.isNotEmpty,
-                    orElse: () => null,
-                  );
-              if (existingCookie != null) {
-                headers['Cookie'] = existingCookie;
-              }
-            }
-
-            final resId =
-                item['resourceId']?.toString() ?? item['id']?.toString();
-
-            directSources.add(
-              StreamSource(
-                quality: '$topRes Direct',
-                resolution: resDisplay,
-                format: 'MP4',
-                url: link,
-                headers: headers,
+        // Only a placeholder URL carries the original resource context needed
+        // for resource-position/v2 recovery.
+        if (resourceId != null &&
+            rawLink != null &&
+            isDeprecationNoticeUrl(rawLink)) {
+          final recoverySeason = itemSeason ?? (season > 0 ? season : null);
+          final recoveryEpisode = itemEpisode ?? (episode > 0 ? episode : null);
+          pendingRecoveries.add(
+            _recoverResourcePosition(
+              subjectId: subjectId,
+              resourceId: resourceId,
+              failedUrl: rawLink,
+            ).then((payload) {
+              if (payload == null) return null;
+              final candidate = findResourceRecoveryCandidate(
+                payload,
+                resourceId: resourceId,
+                season: recoverySeason,
+                episode: recoveryEpisode,
+              );
+              if (candidate == null) return null;
+              final recoveredUrl = _firstHttpUrl(candidate)!;
+              return _resourceStreamSource(
+                url: recoveredUrl,
+                rawResolution: candidate['resolution'] ?? item['resolution'],
                 codec:
-                    item['codecName']?.toString() ?? item['codec']?.toString(),
-                sizeBytes: int.tryParse(item['size']?.toString() ?? ''),
-                resourceId: resId,
-                server: 'MovieBox Direct',
-                providerId: 'moviebox',
-                providerName: 'MovieBox',
-                availableQualities: qualities,
-              ),
-            );
-          }
-        }
-        if (directSources.isNotEmpty) {
-          // Prepend progressive MP4 download links ahead of DASH streams
-          sources.insertAll(0, directSources);
+                    candidate['codecName']?.toString() ??
+                    candidate['codec']?.toString() ??
+                    item['codecName']?.toString() ??
+                    item['codec']?.toString(),
+                sizeBytes:
+                    _parseInt(candidate['size']) ?? _parseInt(item['size']),
+                resourceId: resourceId,
+                userAgent: _client.userAgent,
+              );
+            }),
+          );
         }
       }
+      if (pendingRecoveries.isNotEmpty) {
+        final recovered = await Future.wait(pendingRecoveries);
+        for (final source in recovered) {
+          if (source != null) rawSources.add(source);
+        }
+      }
+
+      return dedupeAndSortSources(rawSources);
     } catch (e) {
       debugPrint('MovieBox getStreams error: $e');
+      return dedupeAndSortSources(rawSources);
     }
-
-    return sources;
   }
 
   /// Get external subtitles for a movie or TV episode
@@ -579,7 +914,7 @@ class MovieBoxProvider {
     int season = 0,
     int episode = 0,
   }) async {
-    final List<SubtitleOption> subs = [];
+    final subs = <SubtitleOption>[];
     final Set<String> seenUrls = {};
 
     void parseCaptions(dynamic captions) {
@@ -588,20 +923,20 @@ class MovieBoxProvider {
         if (cap is! Map) continue;
         final url = cap['url']?.toString();
         if (url == null || url.isEmpty || !seenUrls.add(url)) continue;
+        if (url.contains('aa348f2541d13ffe')) continue;
 
-        final size = int.tryParse(cap['size']?.toString() ?? '0') ?? 0;
+        final size = _parseInt(cap['size']) ?? 0;
         if (size > 0 && size <= 50) {
           continue; // Filter placeholder dummy captions
         }
 
-        final rawName = cap['lanName'] ?? cap['lan'] ?? 'English';
-        subs.add(
-          SubtitleOption(
-            language: cap['lan']?.toString() ?? 'en',
-            name: rawName.toString(),
-            url: url,
-          ),
-        );
+        final rawName = (cap['lanName'] ?? cap['lan'] ?? 'Unknown').toString();
+        final rawLang = (cap['lan'] ?? 'en').toString();
+        if (rawName.toLowerCase() == 'in' && (size == 0 || size <= 100)) {
+          continue;
+        }
+
+        subs.add(SubtitleOption(language: rawLang, name: rawName, url: url));
       }
     }
 
@@ -609,7 +944,7 @@ class MovieBoxProvider {
       // 1. If a resourceId was provided, query get-ext-captions directly
       if (resourceId != null && resourceId.isNotEmpty) {
         final res = await _client.get(
-          '/wefeed-mobile-bff/subject-api/get-ext-captions?subjectId=$subjectId&resourceId=$resourceId',
+          MovieBoxEndpoints.extCaptionsPath(subjectId, resourceId),
         );
         if (res is Map && res['extCaptions'] != null) {
           parseCaptions(res['extCaptions']);
@@ -617,39 +952,42 @@ class MovieBoxProvider {
       }
 
       // 2. If no valid subtitles found (or resourceId was an ephemeral stream ID),
-      // fallback to the /resource endpoint to fetch genuine media resource captions
+      // fallback to the resource endpoint to fetch genuine media resource captions
       if (subs.isEmpty) {
-        final resPath = (season == 0 && episode == 0)
-            ? '/wefeed-mobile-bff/subject-api/resource?subjectId=$subjectId&page=1&perPage=5'
-            : '/wefeed-mobile-bff/subject-api/resource?subjectId=$subjectId&se=$season&ep=$episode&page=1&perPage=5';
+        final isEpisode = season > 0 || episode > 0;
+        final resPath = isEpisode
+            ? MovieBoxEndpoints.episodeResourcePath(subjectId, season, episode)
+            : MovieBoxEndpoints.resourcePagePath(
+                subjectId,
+                page: 1,
+                perPage: 5,
+              );
 
         final rRes = await _client.get(resPath);
-        if (rRes is Map && rRes['list'] is List) {
-          for (final item in rRes['list']) {
-            if (item is! Map) continue;
+        final resourceItems = _extractResourceList(rRes);
+        for (final item in resourceItems) {
+          if (item is! Map) continue;
 
-            // Some items embed extCaptions directly
-            if (item['extCaptions'] is List &&
-                (item['extCaptions'] as List).isNotEmpty) {
-              parseCaptions(item['extCaptions']);
-            }
-
-            // Query get-ext-captions with authentic media resourceId
-            final rId =
-                item['resourceId']?.toString() ?? item['id']?.toString();
-            if (rId != null && rId != resourceId) {
-              try {
-                final capRes = await _client.get(
-                  '/wefeed-mobile-bff/subject-api/get-ext-captions?subjectId=$subjectId&resourceId=$rId',
-                );
-                if (capRes is Map && capRes['extCaptions'] != null) {
-                  parseCaptions(capRes['extCaptions']);
-                }
-              } catch (_) {}
-            }
-
-            if (subs.isNotEmpty) break;
+          // Some items embed extCaptions directly
+          if (item['extCaptions'] is List &&
+              (item['extCaptions'] as List).isNotEmpty) {
+            parseCaptions(item['extCaptions']);
           }
+
+          // Query get-ext-captions with authentic media resourceId
+          final rId = item['resourceId']?.toString() ?? item['id']?.toString();
+          if (rId != null && rId != resourceId) {
+            try {
+              final capRes = await _client.get(
+                MovieBoxEndpoints.extCaptionsPath(subjectId, rId),
+              );
+              if (capRes is Map && capRes['extCaptions'] != null) {
+                parseCaptions(capRes['extCaptions']);
+              }
+            } catch (_) {}
+          }
+
+          if (subs.isNotEmpty) break;
         }
       }
 

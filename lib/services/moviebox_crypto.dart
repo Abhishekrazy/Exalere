@@ -27,6 +27,50 @@ class MovieBoxCrypto {
     return '$tsStr,$hashVal';
   }
 
+  /// Builds the stamp prefix for the dynamic `x-client-build` tag:
+  /// seconds + 3-digit millis + "000" + the unpadded random part (0..999).
+  static String buildTagStamp(int tsMs, int randPart) {
+    final millis = (tsMs % 1000).toString().padLeft(3, '0');
+    return '${tsMs ~/ 1000}${millis}000$randPart';
+  }
+
+  /// `md5(certSha256 + salt + stamp)` formatted as `<stamp>.<hash>`.
+  static String buildTagForCert(
+    int tsMs,
+    int randPart,
+    String certSha256Hex, {
+    String? salt,
+  }) {
+    final effectiveSalt = salt ?? MovieBoxConfigService().buildTagSalt;
+    final stamp = buildTagStamp(tsMs, randPart);
+    final hash = md5Hex(utf8.encode('$certSha256Hex$effectiveSalt$stamp'));
+    return '$stamp.$hash';
+  }
+
+  /// Generates a fresh `x-client-build` tag for [tsMs].
+  static String generateXClientBuild(int tsMs, {int? randPart}) {
+    final cfg = MovieBoxConfigService();
+    final randomPart = randPart ?? Random().nextInt(1000);
+    return buildTagForCert(
+      tsMs,
+      randomPart,
+      cfg.certSha256,
+      salt: cfg.buildTagSalt,
+    );
+  }
+
+  /// Mirrors the build tag into the `x-client-info` JSON payload.
+  static String clientInfoWithBuildTag(String clientInfo, String buildTag) {
+    try {
+      final decoded = jsonDecode(clientInfo);
+      if (decoded is Map<String, dynamic>) {
+        decoded['X-Client-Build'] = buildTag;
+        return jsonEncode(decoded);
+      }
+    } catch (_) {}
+    return clientInfo;
+  }
+
   static String sortedQueryString(String urlStr) {
     final uri = Uri.tryParse(urlStr);
     if (uri == null || uri.queryParametersAll.isEmpty) {
@@ -210,6 +254,8 @@ class MovieBoxCrypto {
       body: body,
       timestampMs: ts,
     );
+    final buildTag = generateXClientBuild(ts);
+    final taggedClientInfo = clientInfoWithBuildTag(clientInfo, buildTag);
 
     final headers = <String, String>{
       'User-Agent': userAgent,
@@ -218,7 +264,8 @@ class MovieBoxCrypto {
       'Connection': 'keep-alive',
       'x-client-token': clientToken,
       'x-tr-signature': signature,
-      'x-client-info': clientInfo,
+      'x-client-build': buildTag,
+      'x-client-info': taggedClientInfo,
       'x-client-status': '0',
       'x-forwarded-for': spoofedIp,
     };
