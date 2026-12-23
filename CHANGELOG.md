@@ -6,6 +6,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.5] - 2026-12-23
+
+Feature release: in-app web playback, a cleaner player, and the refreshed MovieBox engine.
+
+### Added
+- **In-app Web Player for embed/web-player servers.** Sources that cannot be
+  resolved to a direct media URL now open in a built-in WebView (Android
+  WebView / Windows WebView2) with loading progress, retry,
+  open-in-browser, safe URL/subresource filtering, focus-loss pause and clean
+  disposal. The server picker flags these as **May play in Web Player**.
+- **MovieBox engine refreshed to current MovieBox-TUI.** Dynamic
+  `x-client-build` request tags, `resourceDetectors` files, exact-episode
+  `resource/v2` lookups, `resource-position/v2` placeholder recovery,
+  UA-only CDN headers, CloudFront/Edge-Cache manifest resolution, subtitle
+  filtering, URL dedupe and resolution sorting. Runtime config sync now also
+  pulls the build-tag certificate/salt, stream referer and retry codes.
+- **One-command MovieBox updater.** `dart run tool/update_moviebox_api.dart`
+  refreshes pinned defaults from the upstream repository and reports endpoint
+  drift; `--check` powers the nightly monitor. MovieBox is verified again
+  after live self-test and concurrent resolution pass.
+
+### Changed
+- **Cleaner player and My List.** Audio & Subtitles now only picks tracks;
+  audio enhancements, audio/subtitle sync delay, subtitle appearance and
+  playback speed live in the player More options menu / TV Extras. Desktop
+  fullscreen moved to the bottom controls. Downloads is now a My List tab and
+  was removed from the desktop navigation rail.
+
+### Checks
+- Full suite: 1170 tests passed (19 skipped). `flutter analyze`, format
+  verification, theme/shape audits, and the plugin catalog validator pass.
+
+---
+
 ## [2.0.4] - 2026-12-22
 
 Patch release: the player now finds working servers for you and pauses when
