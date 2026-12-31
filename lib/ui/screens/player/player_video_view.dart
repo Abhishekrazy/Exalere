@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -242,6 +244,9 @@ class _PlayerVideoViewState extends State<PlayerVideoView> {
     final tokens = context.tokens;
     final appProv = context.watch<AppProvider>();
     final isTv = appProv.isTvMode;
+    final isOffline = widget.activeSource.isOfflineMedia;
+    final isPortrait =
+        MediaQuery.of(context).orientation == Orientation.portrait;
     final subStyle = appProv.subtitleStyle;
     final cast = context.watch<CastProvider>();
 
@@ -655,6 +660,17 @@ class _PlayerVideoViewState extends State<PlayerVideoView> {
                                                       .onToggleStatsOverlay,
                                                   isStatsOverlayVisible: widget
                                                       .isStatsOverlayVisible,
+                                                  isPortrait: isPortrait,
+                                                  isOffline: isOffline,
+                                                  onRotateScreen:
+                                                      Platform.isWindows
+                                                      ? widget
+                                                            .onToggleScreenOrientation
+                                                      : null,
+                                                  onLockControls:
+                                                      Platform.isWindows
+                                                      ? widget.onLockControls
+                                                      : null,
                                                   onCast: !isTv
                                                       ? () {
                                                           widget
@@ -680,7 +696,7 @@ class _PlayerVideoViewState extends State<PlayerVideoView> {
                                                     widget.onUserActivity,
                                               ),
                                               // Center Quick Action Row (Rewind 10s, Play/Pause CTA, Forward 30s)
-                                              if (!isTv)
+                                              if (!isTv && !isOffline)
                                                 Padding(
                                                   padding:
                                                       const EdgeInsets.symmetric(
@@ -888,13 +904,24 @@ class _PlayerVideoViewState extends State<PlayerVideoView> {
                                                     widget.isFullscreen,
                                                 onToggleFullscreen:
                                                     widget.onToggleFullscreen,
+                                                isOffline: isOffline,
+                                                onQuickSeek: isOffline
+                                                    ? (seconds) {
+                                                        widget.onDoubleTapSeek(
+                                                          seconds,
+                                                        );
+                                                        widget
+                                                            .onStartHideTimer();
+                                                      }
+                                                    : null,
                                               ),
                                             ],
                                           ),
                                   ),
 
-                                  // Side Controls (Screen Rotate & Screen Lock) (Non-TV only)
-                                  if (!isTv)
+                                  // Side Controls (Screen Rotate & Screen Lock)
+                                  // stay on Android; Windows moves them into More.
+                                  if (!isTv && !Platform.isWindows)
                                     PlayerSideControls(
                                       isOrientationLocked:
                                           widget.isOrientationLocked,

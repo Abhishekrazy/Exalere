@@ -444,23 +444,25 @@ class _PlayerTvControlsState extends State<PlayerTvControls> {
             ],
           ),
         ),
-        const SizedBox(width: 16),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: tokens.getShapeDecoration(
-            color: theme.colorScheme.primary,
-            radius: tokens.cardRadius * 0.5,
-            side: BorderSide(color: theme.colorScheme.primary),
-          ),
-          child: Text(
-            widget.activeSource.quality.toUpperCase(),
-            style: TextStyle(
-              color: theme.colorScheme.onPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
+        if (!widget.activeSource.isOfflineMedia) ...[
+          const SizedBox(width: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: tokens.getShapeDecoration(
+              color: theme.colorScheme.primary,
+              radius: tokens.cardRadius * 0.5,
+              side: BorderSide(color: theme.colorScheme.primary),
+            ),
+            child: Text(
+              widget.activeSource.quality.toUpperCase(),
+              style: TextStyle(
+                color: theme.colorScheme.onPrimary,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -1034,8 +1036,9 @@ class _PlayerTvControlsState extends State<PlayerTvControls> {
             // Not every provider offers a quality choice; many expose a single
             // stream, and a dedicated quality button then opened a sheet holding
             // one option. One pill that names both halves avoids that dead end.
-            if (widget.serversCount > 1 ||
-                widget.activeSource.quality.isNotEmpty)
+            if (!widget.activeSource.isOfflineMedia &&
+                (widget.serversCount > 1 ||
+                    widget.activeSource.quality.isNotEmpty))
               TvFocusable(
                 scaleFactor: 1.12,
                 shape: tokens.shapeSm,

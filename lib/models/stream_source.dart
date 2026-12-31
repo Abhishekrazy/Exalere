@@ -139,6 +139,12 @@ class StreamSource {
   bool get isDash => format.toUpperCase() == 'DASH' || url.endsWith('.mpd');
   bool get isHls => format.toUpperCase() == 'HLS' || url.endsWith('.m3u8');
 
+  /// True for a local/USB video handled by the Offline player. These sources
+  /// have exactly one rendition, so quality/server pickers are meaningless.
+  bool get isOfflineMedia =>
+      providerId == 'local' ||
+      (providerName == 'Offline Player' && quality.toLowerCase() == 'offline');
+
   String get formattedSize {
     if (sizeBytes == null || sizeBytes! <= 0) return '';
     final gb = sizeBytes! / (1024 * 1024 * 1024);

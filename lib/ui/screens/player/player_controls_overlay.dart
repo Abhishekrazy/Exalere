@@ -374,9 +374,10 @@ class PlayerTopBar extends StatelessWidget {
           // stream. A dedicated quality button then opens a sheet with one
           // option, which reads as broken. One pill that names both halves
           // avoids that dead end.
-          if (serversCount > 1 ||
-              sourcesCount > 1 ||
-              activeSource.quality.isNotEmpty)
+          if (!activeSource.isOfflineMedia &&
+              (serversCount > 1 ||
+                  sourcesCount > 1 ||
+                  activeSource.quality.isNotEmpty))
             Tooltip(
               message: serversCount > 1
                   ? 'Change server or quality'
@@ -570,6 +571,8 @@ class PlayerBottomControls extends StatelessWidget {
   final bool isLiveTv;
   final bool isFullscreen;
   final VoidCallback? onToggleFullscreen;
+  final bool isOffline;
+  final ValueChanged<int>? onQuickSeek;
   final SkipInterval? activeSkip;
   final VoidCallback? onTriggerSkip;
   final void Function(bool)? onPlayPauseTriggered;
@@ -588,6 +591,8 @@ class PlayerBottomControls extends StatelessWidget {
     this.isLiveTv = false,
     this.isFullscreen = false,
     this.onToggleFullscreen,
+    this.isOffline = false,
+    this.onQuickSeek,
     this.activeSkip,
     this.onTriggerSkip,
     this.onPlayPauseTriggered,
@@ -617,6 +622,16 @@ class PlayerBottomControls extends StatelessWidget {
 
           return Row(
             children: [
+              if (isOffline && onQuickSeek != null) ...[
+                _buildQuickSeekButton(
+                  context,
+                  tokens,
+                  Icons.replay_10_rounded,
+                  'Back 10 seconds',
+                  -10,
+                ),
+                const SizedBox(width: 6),
+              ],
               // 1. Play / Pause Button (Available on all platforms)
               StreamBuilder<bool>(
                 stream: player.stream.playing,
@@ -657,6 +672,16 @@ class PlayerBottomControls extends StatelessWidget {
                   );
                 },
               ),
+              if (isOffline && onQuickSeek != null) ...[
+                const SizedBox(width: 6),
+                _buildQuickSeekButton(
+                  context,
+                  tokens,
+                  Icons.forward_30_rounded,
+                  'Forward 30 seconds',
+                  30,
+                ),
+              ],
               if (isLiveTv) ...[
                 const SizedBox(width: 10),
                 Container(
@@ -939,6 +964,38 @@ class PlayerBottomControls extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildQuickSeekButton(
+    BuildContext context,
+    AppDesignTokens tokens,
+    IconData icon,
+    String tooltip,
+    int seconds,
+  ) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: () {
+          onQuickSeek?.call(seconds);
+          onStartHideTimer();
+        },
+        customBorder: tokens.shapePill,
+        child: Container(
+          width: 30,
+          height: 30,
+          decoration: tokens.getShapeDecoration(
+            color: tokens.surfaceElevated.withValues(alpha: 0.6),
+            radius: tokens.cardRadius * 2,
+            side: BorderSide(
+              color: tokens.borderSubtle,
+              width: AppStroke.border,
+            ),
+          ),
+          child: Icon(icon, color: tokens.textPrimary, size: 18),
+        ),
+      ),
+    );
+  }
 }
 
 /// More Options Menu Popup
@@ -968,6 +1025,10 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
   final VoidCallback? onOpenSubtitleSyncDelay;
   final VoidCallback? onOpenSubtitleStyle;
   final bool isStatsOverlayVisible;
+  final bool isPortrait;
+  final bool isOffline;
+  final VoidCallback? onRotateScreen;
+  final VoidCallback? onLockControls;
 
   const PlayerMoreOptionsMenu({
     super.key,
@@ -996,6 +1057,10 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
     this.onOpenSubtitleSyncDelay,
     this.onOpenSubtitleStyle,
     this.isStatsOverlayVisible = false,
+    this.isPortrait = false,
+    this.isOffline = false,
+    this.onRotateScreen,
+    this.onLockControls,
   });
 
   @override
@@ -1092,6 +1157,12 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
           case 'subtitle_style':
             onOpenSubtitleStyle?.call();
             break;
+          case 'rotate_screen':
+            onRotateScreen?.call();
+            break;
+          case 'lock_controls':
+            onLockControls?.call();
+            break;
         }
       },
       itemBuilder: (context) => [
@@ -1171,7 +1242,7 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
               ],
             ),
           ),
-        if (onOpenSleepTimer != null)
+        if (isPortrait && onOpenSleepTimer != null)
           PopupMenuItem(
             value: 'sleep_timer',
             child: Row(
@@ -1205,59 +1276,62 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
               ],
             ),
           ),
-        PopupMenuItem(
-          value: 'quality',
-          child: Row(
-            children: [
-              Icon(
-                Icons.high_quality_rounded,
-                color: theme.colorScheme.primary,
-                size: 18,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Video Quality ($activeQuality)',
-                  style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+        if (isPortrait && !isOffline)
+          PopupMenuItem(
+            value: 'quality',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.high_quality_rounded,
+                  color: theme.colorScheme.primary,
+                  size: 18,
                 ),
-              ),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'server',
-          child: Row(
-            children: [
-              Icon(Icons.dns_rounded, color: tokens.textSecondary, size: 18),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Streaming Servers',
-                  style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Video Quality ($activeQuality)',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        PopupMenuItem(
-          value: 'audio',
-          child: Row(
-            children: [
-              Icon(
-                Icons.subtitles_rounded,
-                color: tokens.textSecondary,
-                size: 18,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Audio & Subtitles',
-                  style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+        if (isPortrait && !isOffline)
+          PopupMenuItem(
+            value: 'server',
+            child: Row(
+              children: [
+                Icon(Icons.dns_rounded, color: tokens.textSecondary, size: 18),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Streaming Servers',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        if (isPortrait)
+          PopupMenuItem(
+            value: 'audio',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.subtitles_rounded,
+                  color: tokens.textSecondary,
+                  size: 18,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Audio & Subtitles',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (onOpenAudioEnhancements != null)
           PopupMenuItem(
             value: 'audio_enhancements',
@@ -1334,25 +1408,26 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
               ],
             ),
           ),
-        PopupMenuItem(
-          value: 'aspect',
-          child: Row(
-            children: [
-              Icon(
-                Icons.aspect_ratio_rounded,
-                color: tokens.textSecondary,
-                size: 18,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Fit Screen / Aspect Ratio',
-                  style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+        if (isPortrait)
+          PopupMenuItem(
+            value: 'aspect',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.aspect_ratio_rounded,
+                  color: tokens.textSecondary,
+                  size: 18,
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Fit Screen / Aspect Ratio',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
         PopupMenuItem(
           value: 'speed',
           child: Row(
@@ -1368,7 +1443,47 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
             ],
           ),
         ),
-        if (onCast != null)
+        if (onRotateScreen != null)
+          PopupMenuItem(
+            value: 'rotate_screen',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.screen_rotation_rounded,
+                  color: tokens.textSecondary,
+                  size: 18,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Rotate Screen',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (onLockControls != null)
+          PopupMenuItem(
+            value: 'lock_controls',
+            child: Row(
+              children: [
+                Icon(
+                  Icons.lock_outline_rounded,
+                  color: tokens.textSecondary,
+                  size: 18,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Lock Player Controls',
+                    style: TextStyle(color: tokens.textPrimary, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (isPortrait && onCast != null)
           PopupMenuItem(
             value: 'cast',
             child: Row(
@@ -1384,7 +1499,7 @@ class PlayerMoreOptionsMenu extends StatelessWidget {
               ],
             ),
           ),
-        if (Platform.isAndroid)
+        if (isPortrait && Platform.isAndroid)
           PopupMenuItem(
             value: 'pip',
             child: Row(
