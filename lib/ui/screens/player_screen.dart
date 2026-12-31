@@ -49,6 +49,10 @@ class PlayerScreen extends StatefulWidget {
   final MediaDetails? mediaDetails;
   final String? imdbId;
 
+  /// Called when Back is pressed on a root-level player with no route to pop
+  /// (for example an offline video opened directly from Windows Explorer).
+  final VoidCallback? onRootBack;
+
   const PlayerScreen({
     super.key,
     required this.mediaItem,
@@ -59,6 +63,7 @@ class PlayerScreen extends StatefulWidget {
     this.startPositionSeconds,
     this.mediaDetails,
     this.imdbId,
+    this.onRootBack,
   });
 
   @override
@@ -1199,6 +1204,21 @@ class _PlayerScreenState extends State<PlayerScreen>
 
     final pos = _player.state.position.inSeconds;
     final dur = _player.state.duration.inSeconds;
+    // Offline videos have no provider re-resolve step, so always keep their
+    // local stream metadata (even if Back is pressed before duration is known)
+    // so they remain available in Recently played.
+    if (!_isTrailer && _activeSource.isOfflineMedia) {
+      _libraryProvider.recordProgress(
+        item: widget.mediaItem,
+        positionSeconds: pos > 0 ? pos : 0,
+        totalSeconds: dur > 0 ? dur : 0,
+        season: currentSeason ?? widget.season,
+        episode: currentEpisode ?? widget.episode,
+        notify: notify,
+        streamSource: _activeSource,
+      );
+      return;
+    }
     if (!_isTrailer && pos > 0 && dur > 0) {
       _libraryProvider.recordProgress(
         item: widget.mediaItem,
@@ -1213,6 +1233,7 @@ class _PlayerScreenState extends State<PlayerScreen>
   }
 
   DateTime? _lastBackTime;
+  bool _isLeaving = false;
 
   @override
   void hideTvControls() {
@@ -1237,9 +1258,25 @@ class _PlayerScreenState extends State<PlayerScreen>
     if (showControls) {
       hideTvControls();
     } else {
-      _saveProgressNow();
-      Navigator.of(context).pop();
+      _leavePlayer();
     }
+  }
+
+  void _leavePlayer() {
+    if (_isLeaving) return;
+    _isLeaving = true;
+    _saveProgressNow(notify: true);
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+      return;
+    }
+    final rootFallback = widget.onRootBack;
+    if (rootFallback != null) {
+      rootFallback();
+      return;
+    }
+    SystemNavigator.pop();
   }
 
   KeyEventResult _handleKeyEvent(KeyEvent event) {
@@ -1549,7 +1586,7 @@ class _PlayerScreenState extends State<PlayerScreen>
             : null,
         onOpenExternal: _openInExternalPlayer,
         onRetry: _retryPlayback,
-        onBack: () => Navigator.of(context).pop(),
+        onBack: _leavePlayer,
       );
     }
 
@@ -1622,10 +1659,7 @@ class _PlayerScreenState extends State<PlayerScreen>
       onStartHideTimer: startHideTimer,
       onCancelHideTimer: cancelHideTimer,
       onInteractingWithUi: (val) => isInteractingWithUi = val,
-      onBack: () {
-        _saveProgressNow();
-        Navigator.of(context).pop();
-      },
+      onBack: _leavePlayer,
       onSelectServer: () => _showServerSelectionModal(theme),
       onSelectQuality: () => _showQualitySelectionModal(theme),
       onOpenAudioAndSubtitles: showAudioAndSubtitleModal,

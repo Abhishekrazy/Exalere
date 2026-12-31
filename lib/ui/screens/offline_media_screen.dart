@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../providers/library_provider.dart';
 import '../../services/local_media_service.dart';
+import '../../services/offline_recent_playback.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/tv_focusable.dart';
 import 'player_screen.dart';
@@ -163,10 +166,45 @@ class _OfflineMediaScreenState extends State<OfflineMediaScreen>
     }
   }
 
+  Future<void> _playRecent(OfflineRecentPlayback recent) async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    try {
+      final playablePath = await LocalMediaService.instance.preparePlayablePath(
+        recent.item,
+      );
+      if (!mounted) return;
+      final source = recent.source.copyWith(url: playablePath);
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => PlayerScreen(
+            mediaItem: recent.item.toMediaItem(),
+            streamSource: source,
+            availableSources: [source],
+            startPositionSeconds: recent.resumeSeconds > 0
+                ? recent.resumeSeconds
+                : null,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() => _statusMessage = 'Could not open video: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final isTv = MediaQuery.of(context).size.width >= 800;
+    final library = context.watch<LibraryProvider?>();
+    final recents = OfflineRecentPlayback.fromHistory(
+      library?.history ?? const [],
+      limit: isTv ? 4 : 3,
+    );
     final padding = EdgeInsets.symmetric(
       horizontal: isTv ? 32 : 18,
       vertical: isTv ? 24 : 16,
@@ -393,6 +431,8 @@ class _OfflineMediaScreenState extends State<OfflineMediaScreen>
                   ],
                 ),
               ),
+              if (recents.isNotEmpty)
+                _buildRecentSection(context, recents, padding, isTv),
               Expanded(
                 child: _loading
                     ? Center(
@@ -445,6 +485,83 @@ class _OfflineMediaScreenState extends State<OfflineMediaScreen>
     );
   }
 
+  Widget _buildRecentSection(
+    BuildContext context,
+    List<OfflineRecentPlayback> recents,
+    EdgeInsets padding,
+    bool isTv,
+  ) {
+    final tokens = context.tokens;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final availableWidth = (screenWidth - padding.horizontal).clamp(
+      1.0,
+      double.infinity,
+    );
+    final columns = availableWidth >= 1050
+        ? 4
+        : availableWidth >= 760
+        ? 3
+        : availableWidth >= 520
+        ? 2
+        : 1;
+    final cardWidth = (availableWidth - (columns - 1) * 10) / columns;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(padding.left, 0, padding.right, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.history_rounded,
+                size: 18,
+                color: tokens.secondaryAccent,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'Recently played',
+                style: TextStyle(
+                  fontSize: isTv ? 16 : 14,
+                  fontWeight: FontWeight.w800,
+                  color: tokens.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Pick up where you left off',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: isTv ? 12 : 11,
+                    color: tokens.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final recent in recents)
+                SizedBox(
+                  width: cardWidth,
+                  height: 92,
+                  child: _RecentOfflineCard(
+                    recent: recent,
+                    onTap: _opening ? null : () => _playRecent(recent),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildEmpty(BuildContext context, bool isTv) {
     final tokens = context.tokens;
     return Center(
@@ -475,6 +592,99 @@ class _OfflineMediaScreenState extends State<OfflineMediaScreen>
               'Tap Open videos to choose files, or connect a USB drive and refresh.',
               style: TextStyle(fontSize: 13, color: tokens.textSecondary),
               textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RecentOfflineCard extends StatelessWidget {
+  final OfflineRecentPlayback recent;
+  final VoidCallback? onTap;
+
+  const _RecentOfflineCard({required this.recent, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final progress = recent.progress;
+    return TvFocusable(
+      shape: tokens.shapeSm,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: tokens.getShapeDecoration(
+          color: tokens.surfaceCard,
+          radius: tokens.borderRadiusSm.topLeft.x,
+          side: BorderSide(color: tokens.borderSubtle, width: AppStroke.border),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  recent.item.removable
+                      ? Icons.usb_rounded
+                      : Icons.history_rounded,
+                  size: 18,
+                  color: tokens.primaryAccent,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    recent.item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: tokens.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.play_arrow_rounded,
+                  size: 18,
+                  color: tokens.primaryAccent,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              recent.statusLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11, color: tokens.textSecondary),
+            ),
+            const SizedBox(height: 8),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return Stack(
+                  children: [
+                    Container(
+                      height: 3,
+                      width: constraints.maxWidth,
+                      decoration: tokens.getShapeDecoration(
+                        color: tokens.borderSubtle.withValues(alpha: 0.45),
+                        radius: tokens.borderRadiusXs.topLeft.x,
+                      ),
+                    ),
+                    Container(
+                      height: 3,
+                      width: constraints.maxWidth * progress.clamp(0.0, 1.0),
+                      decoration: tokens.getShapeDecoration(
+                        color: tokens.primaryAccent,
+                        radius: tokens.borderRadiusXs.topLeft.x,
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -575,26 +785,6 @@ class _OfflineVideoCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Direct-to-player host for a local file passed on the command line (for
-/// example opening a video from a USB drive on Windows). It shows no launcher
-/// or navigation UI: the first frame is the player itself.
-class LocalVideoLauncher extends StatelessWidget {
-  const LocalVideoLauncher({super.key, required this.path});
-
-  final String path;
-
-  @override
-  Widget build(BuildContext context) {
-    final item = LocalVideoItem.fromFilePath(path);
-    final source = item.toStreamSource(path);
-    return PlayerScreen(
-      mediaItem: item.toMediaItem(),
-      streamSource: source,
-      availableSources: [source],
     );
   }
 }

@@ -20,7 +20,7 @@ import 'services/app_logger.dart';
 import 'services/network/network_bypass_service.dart';
 import 'services/local_media_service.dart';
 import 'services/video_cache_service.dart';
-import 'ui/screens/offline_media_screen.dart';
+import 'ui/screens/local_video_launcher.dart';
 import 'ui/screens/player_screen.dart';
 import 'ui/widgets/app_splash_screen.dart';
 

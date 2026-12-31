@@ -32,6 +32,12 @@ sidebar and the mobile bottom navigation.
   without extra storage. `preparePlayablePath` only normalizes `file://` URLs.
 - Selecting a card launches `PlayerScreen` directly with an `Offline` stream
   source. No network resolution or metadata lookup is required.
+- **Recently played and Back navigation.** The Offline tab shows a persistent
+  Recently played section for local/USB videos, reconstructed from the active
+  profile's watch history with resume position and progress bar. When a video is
+  opened directly as the Windows root player, Back replaces it with the app's
+  Offline tab instead of calling a dead `Navigator.pop`; normal tab-launched
+  players still pop back to their previous route.
 
 ### Windows double-click / Open with
 

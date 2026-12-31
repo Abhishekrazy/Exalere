@@ -28,7 +28,11 @@ import 'offline_media_screen.dart';
 import 'settings_screen.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  const MainScreen({super.key, this.initialIndex = 0});
+
+  /// Optional starting tab, used when returning from a directly launched
+  /// offline player (5 = Offline library).
+  final int initialIndex;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -43,6 +47,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    _currentIndex = widget.initialIndex.clamp(0, 7);
     _profileSidebarFocusNode = FocusNode(debugLabel: 'TvSidebar_Profile');
     _sidebarFocusNodes = List.generate(
       8,
