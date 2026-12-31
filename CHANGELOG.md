@@ -6,6 +6,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.8] - 2027-01-01
+
+Patch release: working Offline-player Back navigation and a Recently played section.
+
+### Added
+- **Recently played for offline media.** The Offline tab now lists recent
+  local/SD/USB videos from the active profile's watch history, with a progress
+  bar, resume timestamp and watched state. Selecting one resumes where the
+  previous session stopped; the metadata survives app restarts.
+
+### Fixed
+- **Offline-player Back button.** When a video is opened directly from Windows
+  Explorer, the player is the root route and Back previously called a no-op
+  `Navigator.pop`. It now saves progress and opens the app on its Offline tab.
+  The same fallback applies to the playback error screen; players opened from
+  the Offline tab still pop back to their previous route as usual.
+- **Immediate Back progress.** Offline stream metadata is saved even when Back
+  is pressed before duration is known or after only a moment of playback, so
+  the video still appears in Recently played.
+
+### Checks
+- Full suite: 1195 tests passed (19 skipped). `flutter analyze`, format
+  verification, theme/shape audits on modified offline files and the Windows
+  debug build pass.
+
+---
+
 ## [2.0.7] - 2027-01-01
 
 Patch release: a cleaner offline player and uninterrupted background playback.
