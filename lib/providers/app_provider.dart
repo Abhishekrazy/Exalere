@@ -40,7 +40,6 @@ class AppProvider extends ChangeNotifier {
   bool _enableSmartSkip = true;
   bool _autoPlayTrailers = true;
   bool _filterAdultContent = true;
-  bool _backgroundPlayback = false;
   bool _pipEnabled = true;
   bool _isTvMode = false;
   bool _isNativeTv = false;
@@ -264,7 +263,6 @@ class AppProvider extends ChangeNotifier {
   bool get enableSmartSkip => _enableSmartSkip;
   bool get autoPlayTrailers => _autoPlayTrailers;
   bool get filterAdultContent => _filterAdultContent;
-  bool get backgroundPlayback => _backgroundPlayback;
   bool get pipEnabled => _pipEnabled;
   bool get isTvMode => _isTvMode;
   bool get isNativeTv => _isNativeTv;
@@ -451,7 +449,6 @@ class AppProvider extends ChangeNotifier {
     );
 
     _filterAdultContent = await _storageService.getFilterAdultContent();
-    _backgroundPlayback = await _storageService.getBackgroundPlayback();
     _pipEnabled = await _storageService.getPipEnabled();
 
     final savedUiScale = await _storageService.getUiScale();
@@ -668,12 +665,6 @@ class AppProvider extends ChangeNotifier {
     } else {
       loadHomeFeeds();
     }
-    notifyListeners();
-  }
-
-  Future<void> setBackgroundPlayback(bool value) async {
-    _backgroundPlayback = value;
-    await _storageService.setBackgroundPlayback(value);
     notifyListeners();
   }
 

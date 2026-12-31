@@ -1,16 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_all/webview_all.dart';
 
 import '../../../models/stream_source.dart';
-import '../../../providers/app_provider.dart';
-import '../../../services/player_focus_pause_policy.dart';
 import '../../../services/web_player_policy.dart';
-import '../../../services/window_service.dart';
 import '../../theme/app_tokens.dart';
 import '../../widgets/tv_focusable.dart';
 
@@ -40,24 +35,19 @@ class WebPlayerScreen extends StatefulWidget {
   State<WebPlayerScreen> createState() => _WebPlayerScreenState();
 }
 
-class _WebPlayerScreenState extends State<WebPlayerScreen>
-    with WidgetsBindingObserver {
+class _WebPlayerScreenState extends State<WebPlayerScreen> {
   final FocusNode _backFocusNode = FocusNode(debugLabel: 'WebPlayerBack');
   final FocusNode _retryFocusNode = FocusNode(debugLabel: 'WebPlayerRetry');
-  final WindowService _windowService = WindowService();
 
   WebViewController? _controller;
   WebViewFullscreenRequest? _fullscreenRequest;
   Widget? _fullscreenContent;
-  Timer? _windowFocusTimer;
   Timer? _loadTimeoutTimer;
   bool _isLoading = true;
   double _progress = 0.0;
   String? _errorMessage;
   String? _lastMainUrl;
   bool _webFullscreen = false;
-  bool _appFocused = true;
-  bool _lastDesktopWindowFocused = true;
 
   bool get _isValidUrl => WebPlayerPolicy.canLoadUrl(widget.source.url);
   bool get _canRetry =>
@@ -66,7 +56,6 @@ class _WebPlayerScreenState extends State<WebPlayerScreen>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     if (!_isValidUrl) {
       _isLoading = false;
       _errorMessage =
@@ -92,15 +81,6 @@ class _WebPlayerScreenState extends State<WebPlayerScreen>
               'Open it in your browser or choose another server.';
         }
       }
-    }
-    if (Platform.isWindows &&
-        !WidgetsBinding.instance.runtimeType.toString().contains('Test')) {
-      _lastDesktopWindowFocused = _windowService.isWindowFocused;
-      _appFocused = _lastDesktopWindowFocused;
-      _windowFocusTimer = Timer.periodic(
-        const Duration(milliseconds: 500),
-        (_) => _pollDesktopWindowFocus(),
-      );
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -199,9 +179,6 @@ class _WebPlayerScreenState extends State<WebPlayerScreen>
           _isLoading = false;
           _progress = 1.0;
         });
-        if (!_appFocused && _shouldPauseOnFocusLoss) {
-          await _pauseWebView();
-        }
       },
       onWebResourceError: (error) {
         if (error.isForMainFrame != true) return;
@@ -268,8 +245,6 @@ class _WebPlayerScreenState extends State<WebPlayerScreen>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _windowFocusTimer?.cancel();
     _loadTimeoutTimer?.cancel();
     final controller = _controller;
     _controller = null;
@@ -306,72 +281,6 @@ class _WebPlayerScreenState extends State<WebPlayerScreen>
         'retry, or open it in your browser.',
       );
     });
-  }
-
-  bool _backgroundPlaybackEnabled() {
-    try {
-      return context.read<AppProvider>().backgroundPlayback;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  bool get _shouldPauseOnFocusLoss => PlayerFocusPausePolicy.shouldPause(
-    backgroundPlayback: _backgroundPlaybackEnabled(),
-    inPip: false,
-  );
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-    if (!mounted) return;
-    if (state == AppLifecycleState.resumed) {
-      _lastDesktopWindowFocused = true;
-      _appFocused = true;
-      unawaited(_resumeWebView());
-      return;
-    }
-    if (PlayerFocusPausePolicy.isFocusLost(state)) {
-      _appFocused = false;
-      if (_shouldPauseOnFocusLoss) unawaited(_pauseWebView());
-    }
-  }
-
-  void _pollDesktopWindowFocus() {
-    if (!mounted || !Platform.isWindows) return;
-    final focused = _windowService.isWindowFocused;
-    if (focused == _lastDesktopWindowFocused) return;
-    _lastDesktopWindowFocused = focused;
-    if (focused) {
-      _appFocused = true;
-      unawaited(_resumeWebView());
-    } else {
-      _appFocused = false;
-      if (_shouldPauseOnFocusLoss) unawaited(_pauseWebView());
-    }
-  }
-
-  Future<void> _pauseWebView() async {
-    final controller = _controller;
-    if (controller == null) return;
-    try {
-      await controller.runJavaScript(WebPlayerPolicy.pauseMediaScript);
-    } catch (_) {}
-    try {
-      await controller.pauseMedia();
-    } catch (_) {}
-    try {
-      // Suspends native media playback/timers on platforms that support it.
-      await controller.setMediaPlaybackSuspended(true);
-    } catch (_) {}
-  }
-
-  Future<void> _resumeWebView() async {
-    final controller = _controller;
-    if (controller == null) return;
-    try {
-      await controller.setMediaPlaybackSuspended(false);
-    } catch (_) {}
   }
 
   void _handleBack() {

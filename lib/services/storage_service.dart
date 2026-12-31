@@ -129,7 +129,6 @@ class StorageService {
   static const String _surfaceMorphismKey = 'user_surface_morphism';
   static const String _fontFamilyKey = 'user_font_family';
   static const String _filterAdultContentKey = 'user_filter_adult_content';
-  static const String _backgroundPlaybackKey = 'user_background_playback';
   static const String _pipEnabledKey = 'user_pip_enabled';
   static const String _defaultAudioLanguageKey = 'user_default_audio_language';
   static const String _hasPromptedInitialLanguageKey =
@@ -1124,16 +1123,6 @@ class StorageService {
   Future<void> setFilterAdultContent(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_filterAdultContentKey, value);
-  }
-
-  Future<bool> getBackgroundPlayback() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_backgroundPlaybackKey) ?? false;
-  }
-
-  Future<void> setBackgroundPlayback(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_backgroundPlaybackKey, value);
   }
 
   Future<bool> getPipEnabled() async {

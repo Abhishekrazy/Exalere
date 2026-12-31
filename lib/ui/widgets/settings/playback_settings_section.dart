@@ -120,15 +120,6 @@ class PlaybackSettingsSection extends StatelessWidget {
               if (!isTv) ...[
                 const SizedBox(height: 6),
                 TvSettingSwitchTile(
-                  icon: Icons.headphones_rounded,
-                  title: 'Background Playback (Audio / Video)',
-                  subtitle:
-                      'Continue audio/video playback when minimizing the app or locking the screen',
-                  value: app.backgroundPlayback,
-                  onChanged: (val) => app.setBackgroundPlayback(val),
-                ),
-                const SizedBox(height: 6),
-                TvSettingSwitchTile(
                   icon: Icons.picture_in_picture_alt_rounded,
                   title: 'Popup Screen / Picture-in-Picture (PiP)',
                   subtitle:
