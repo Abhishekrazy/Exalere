@@ -6,6 +6,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.7] - 2027-01-01
+
+Patch release: a cleaner offline player and uninterrupted background playback.
+
+### Changed
+- **Cleaner offline player.** Removed the distracting center rewind/play/forward
+  overlay. Rewind 10s, play/pause and forward 30s now sit together in the bottom
+  control bar for local/offline videos.
+- **No empty offline quality selector.** The single-rendition offline source
+  no longer shows the top source/quality pill, the TV quality badge, or quality
+  and server entries in More.
+- **Windows controls moved into More.** Rotate Screen and Lock Player Controls
+  no longer float on the right edge; both live in More on Windows. The More menu
+  no longer repeats controls already on screen: Audio & Subtitles, Sleep Timer,
+  Video Quality, Streaming Servers, Cast, Fit Screen / Aspect Ratio and PiP in
+  landscape. Portrait mobile keeps the actions its compact header hides.
+
+### Fixed
+- **Background playback no longer pauses when focus is lost.** Removed the
+  focus-loss/lifecycle auto-pause from both the native player and the embedded
+  Web Player. Video continues while another window is focused, while minimized
+  or while the app is backgrounded; explicit pause and leaving the player still
+  stop playback normally. Removed the now-obsolete Background Playback toggle,
+  stored setting and focus-pause policy.
+
+### Checks
+- Full suite: 1191 tests passed (19 skipped). `flutter analyze`, format
+  verification, theme audit on modified files and the Windows debug build pass.
+
+---
+
 ## [2.0.6] - 2026-12-23
 
 Patch release: more accents, an Offline player for device/SD/USB videos, and the full Vega provider catalogue.
